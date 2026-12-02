@@ -1,0 +1,45 @@
+import { CATEGORIES } from '../core/registry';
+import { registry } from './registry';
+import type { Route } from './router';
+
+export const APP_NAME = 'Everyday Tools';
+export const APP_TAGLINE = 'Calculators, converters and generators that run on your device';
+const APP_DESCRIPTION = 'Free text, developer, data, unit, color and security tools that work offline and never send what you type anywhere. Chain them into workflows.';
+
+export interface PageMeta {
+  title: string;
+  description: string;
+  /** App path of the canonical URL, or null for pages that should not be indexed. */
+  canonicalPath: string | null;
+}
+
+export function pageMeta(route: Route): PageMeta {
+  switch (route.page) {
+    case 'home':
+      return { title: `${APP_NAME}: ${APP_TAGLINE.toLowerCase()}`, description: APP_DESCRIPTION, canonicalPath: '/' };
+    case 'workflow':
+      return { title: `Workflow builder · ${APP_NAME}`, description: 'Chain tools into a workflow: paste JSON, convert it to a table, save it as CSV. Every step shows its result as you type.', canonicalPath: '/workflow' };
+    case 'tool': {
+      const tool = registry.bySlugName(route.slug);
+      if (!tool) return { title: `Page not found · ${APP_NAME}`, description: APP_DESCRIPTION, canonicalPath: null };
+      return { title: `${tool.title}: free and private · ${APP_NAME}`, description: tool.summary, canonicalPath: `/${tool.slug}` };
+    }
+    case 'not-found':
+      return { title: `Page not found · ${APP_NAME}`, description: APP_DESCRIPTION, canonicalPath: null };
+  }
+}
+
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Extra <head> tags for a pre-rendered page. `siteUrl` is the absolute site root ending in "/", or "" when unknown. */
+export function headTags(meta: PageMeta, siteUrl: string): string {
+  const tags = [`<meta property="og:title" content="${escape(meta.title)}" />`, `<meta property="og:description" content="${escape(meta.description)}" />`, `<meta property="og:type" content="website" />`];
+  if (!meta.canonicalPath) tags.push('<meta name="robots" content="noindex" />');
+  else if (siteUrl) {
+    const url = siteUrl + meta.canonicalPath.replace(/^\//, '');
+    tags.push(`<link rel="canonical" href="${escape(url)}" />`, `<meta property="og:url" content="${escape(url)}" />`);
+  }
+  return tags.map((t) => `    ${t}`).join('\n');
+}
+
+export const categoryTitle = (id: string) => CATEGORIES.find((c) => c.id === id)?.title ?? id;

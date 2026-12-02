@@ -1,0 +1,333 @@
+# Everyday Tools: Product and Technical Specification
+
+Status: **Draft v0.1** · Covers the product direction and the architecture. Implemented in this repository: the core engine (registry, typed workflows, share format, isolated runner), pre-rendered tool pages, offline support and the first 14 tools (Phase 1, in progress).
+
+---
+
+## 1. Summary
+
+Everyday Tools is a collection of small, practical tools (counters, formatters, encoders, converters, calculators and generators) that run **entirely in the browser**. People usually use a different website for each of these tasks, and many of those sites are slow, full of ads, or send what you paste to a server. We offer one place that is fast, private and works offline.
+
+What sets it apart is that the tools are **connected**. Every tool is a function with a typed input and output, so tools can be chained into workflows: paste JSON, turn it into a table, save it as CSV. Each step shows its result as you type.
+
+**Positioning.** We do not compete on the number of tools. We compete on four things few competitors combine:
+
+1. **Instant.** Results update as you type. Pages load fast and work offline.
+2. **Private.** Nothing you type leaves the device, and the Content-Security-Policy enforces it (§6).
+3. **Correct.** Edge cases are handled and explained: exact numbers, Unicode, time zones, rounding (§7).
+4. **Composable.** Tools chain into workflows that can be shared as a link (§4.3).
+
+### 1.1 Relationship to Unsent
+
+[Unsent](https://github.com/bowo-prasetyo/files) (`bowo-prasetyo/files`) is the sister app. The line between them is the kind of input:
+
+| | Unsent | Everyday Tools |
+|---|---|---|
+| Input | **Files**: dropped, batched, downloaded | **Values**: typed or pasted text, numbers, colors, dates |
+| Typical size | Megabytes to gigabytes | Bytes to a few megabytes |
+| Interaction | Choose an operation, run, download | Live: the result updates on every keystroke |
+| Heavy machinery | Worker pools, OPFS, WebAssembly codecs | Mostly none; isolation only where input can make work unbounded |
+| Chaining | Recipes over files | Workflows over typed values |
+
+Where the two meet, they link to each other instead of duplicating work. The hash generator hashes text and points to Unsent's streaming checksums for files. Data tools here work on pasted text, and Unsent converts whole files. Image tools here (Phase 3) work on a pasted or dropped single image for inspection, and Unsent does batch conversion.
+
+The two apps share patterns (operation registry, parameter schema, pre-rendering, service worker), not code. Once the patterns have settled in both, a shared package can be extracted (§10).
+
+## 2. Goals and non-goals
+
+### Goals
+- Every tool works without a network connection after the first visit.
+- Every tool has its own fast, pre-rendered page at `/<slug>` (for example `/json-formatter`). These pages are the main way people find the app.
+- One tool definition serves every surface: the tool page, the catalogue, search and workflows.
+- Results are correct and explained. When a tool must make a choice (rounding, encoding, a convention), it says which one.
+- The page never freezes. Work that user input can make unbounded runs in a worker with a time limit.
+- WCAG 2.2 AA throughout, checked automatically.
+- Usable immediately: no account, no sign-up, no cookie banner (no cookies).
+
+### Non-goals (for now)
+- Server-side processing of any kind.
+- File batch processing. That is Unsent's job (§1.1).
+- Accounts, cloud sync, collaboration.
+- A tool count target. "Thousands of tools" is not a goal. Each tool must meet the quality bar in §8.
+
+## 3. Users and key journeys
+
+| Persona | Journey | What success looks like |
+|---|---|---|
+| **Searcher** (most traffic) | Searches "json formatter", lands on `/json-formatter` | Pastes, sees formatted output immediately, copies it. Notices it ran locally. |
+| **Developer** | Needs Base64, URL encoding, a regex check several times a day | Bookmarks tools, uses them from the keyboard, gets precise errors |
+| **Data wrangler** | Has JSON from an API and needs it in a spreadsheet | Builds JSON → table → CSV once, shares the link with a colleague |
+| **Privacy-conscious** | Generates a password, hashes a secret | Can verify that no request leaves the page; the password is never in a URL |
+
+## 4. Product surface
+
+### 4.1 Tool pages
+- Each tool lives at `/<slug>`, where the slug reads like a search query (`password-generator`, `csv-viewer`).
+- Layout: input (or settings, for generators) on one side, the result on the other; stacked on narrow screens.
+- Results update as you type, debounced (about 120 ms). Errors replace the result and say what is wrong and where ("Invalid JSON: trailing comma before "}" at line 1, column 9.").
+- Actions: **Copy** (tables copy as tab-separated values, so they paste into spreadsheets as cells), **Download** (tables as CSV), **Try an example**, **Clear**, and for random tools **Generate again**.
+- An "About this tool" section explains exactly what the tool does and its edge cases. This is user documentation, and it also gives search engines real content.
+- "Use this tool in a workflow" opens the workflow builder with this tool and its current settings.
+
+### 4.2 Catalogue and search
+- The home page lists every tool by category (§7) and has a search box over titles, summaries and keywords.
+- Later: favourites and recently used tools (IndexedDB), and a command palette (Ctrl/Cmd+K).
+
+### 4.3 Workflows
+- A workflow is a linear chain of steps. Its input is text; each step's input type must equal the previous step's output type (§5.2).
+- The builder offers only tools that fit at each point, and explains any step that does not fit ("Table to CSV needs table but the previous step gives text").
+- Every step shows its own result, so you can see where a chain goes wrong.
+- Steps can be reordered and removed. Generators (no input) can only be the first step.
+- Built-in examples: JSON → CSV, CSV → JSON, emails in text → CSV.
+- Later (Phase 2): saved workflows and history in IndexedDB; workflows as reusable "tools" in the catalogue; branching (one output feeding two steps).
+
+### 4.4 Sharing and portable data
+One versioned JSON document describes a workflow:
+
+```json
+{
+  "format": "everyday-tools/workflow",
+  "version": 1,
+  "name": "API export to CSV",
+  "steps": [
+    { "tool": "data.json-to-table", "params": {} },
+    { "tool": "data.table-to-csv", "params": { "delimiter": "semicolon" } }
+  ],
+  "input": "optional: included only when the user chooses"
+}
+```
+
+- **Share links** carry this document base64url-encoded in the URL fragment (`/workflow#w=…`). Browsers never send the fragment to a server, so sharing needs no backend and the static host never sees the content.
+- **Export/import** saves and loads the same document as a `.json` file.
+- The input is included only when the user ticks "Include the input text". Parameters marked `secret` are always left out. Tool outputs are never included.
+- Documents are untrusted input: they are validated, parameters are checked against each tool's schema (invalid values fall back to defaults, unknown keys are dropped), and unknown tool ids are kept and reported, so a document from a newer version still opens.
+- Tool ids (`data.table-to-csv`) are stable once published. Slugs can change; ids cannot. A breaking change to the document means a new `version`, and the importer keeps reading old versions.
+- Later: compress large documents (CompressionStream, `deflate-raw`) before encoding; a version-2 field for workflow-level metadata.
+
+## 5. Architecture
+
+```
+GitHub Pages (static files only)
+  index.html, one pre-rendered HTML page per tool, JS/CSS bundles, sw.js, manifest
+
+Browser
+  React UI ── Tool registry ── Tool functions (pure, typed)
+     │              │
+     │              └─ Workflow engine: type-check, run, per-step results
+     ├─ Isolated runner: disposable Web Worker with a time limit
+     ├─ Service worker: precached app, offline
+     └─ IndexedDB (Phase 2): saved workflows, favourites, history
+```
+
+### 5.1 The tool registry (the core decision)
+
+Every tool is a plain object (`src/core/types.ts`):
+
+```ts
+defineTool({
+  id: 'developer.json-format',   // stable, used in saved workflows
+  slug: 'json-formatter',        // URL: /json-formatter
+  category: 'developer',
+  title: 'JSON formatter',
+  summary: 'Validate, pretty-print or minify JSON…',
+  input: 'text',                 // or null for generators
+  output: 'text',
+  params: [ /* schema: number | select | boolean | text */ ],
+  run: (input, params, ctx) => …,  // pure; may be async
+});
+```
+
+The tool page, catalogue, search, workflow builder and tests are all derived from this definition. Adding a tool means writing a function and its schema; there is no per-tool UI code. A tool that truly needs custom UI (a color picker, a regex highlighter) adds an optional view component later. Its `run` function stays the source of truth, so the tool still works in workflows.
+
+Rules the registry enforces when it is created: ids are `<category>.<name>`; slugs are unique and do not collide with app routes (`workflow`, `404`, `assets`, …); parameter keys are unique.
+
+`run` functions are pure: no DOM, no storage, no network. That makes them testable in Node, runnable in workers and safe to chain.
+
+### 5.2 Value types
+
+Values that flow between tools are typed:
+
+| Type | Representation | Status |
+|---|---|---|
+| `text` | `string` | Implemented |
+| `table` | `{ columns: string[]; rows: string[][] }`, every cell a string, so `00123` stays exact | Implemented |
+| `summary` | `{ label, value, note? }[]`, labelled results such as statistics; displayed but not yet chainable | Implemented |
+| `json` | A parsed JSON tree that keeps numbers exactly as written (`src/tools/lib/json.ts`) | Planned |
+| `number` | A decimal number with its source text | Planned |
+| `color` | sRGB/OKLCH color | Planned |
+| `datetime` | Temporal instant or zoned date-time | Planned |
+| `bytes` | `Uint8Array`, for pasted binary and images | Planned |
+
+There are **no implicit conversions**. Chaining JSON to CSV is two explicit steps (JSON → table, table → CSV). This keeps each step's behaviour visible and makes the type checker simple. Explicit converter tools are cheap to add.
+
+### 5.3 Workflow engine
+`src/core/pipeline.ts`: `checkSteps` type-checks a chain and returns one message per step; `runSteps` runs it, recording each step's result (`ok` with timing, `error`, or `skipped` after a failure). The runner is injectable, so the UI can run isolated tools in workers and tests can run everything directly. Runs are cancelled (AbortSignal) when the input changes.
+
+### 5.4 Execution: main thread by default, isolated where needed
+Most tools finish in microseconds on realistic input, so they run on the main thread, with no worker start-up cost. A tool declares `isolate: { timeoutMs }` when user input can make its work unbounded. Then `src/core/isolate.ts` runs it in a **disposable worker** that is terminated after the time limit or when the run is cancelled:
+- **Regex tester** (implemented): a pattern such as `(a+)+$` backtracks catastrophically on some inputs. JavaScript cannot interrupt a running regular expression, but terminating the worker stops it.
+- Later: formatting or converting very large JSON and CSV inputs, slow password hashes (Argon2, bcrypt).
+
+Memory: inputs are pasted text, so the practical ceiling is what a textarea handles (tens of MB). Tables render at most 500 rows; the full result is still copied and downloaded. Tools that may produce huge outputs (repeat text n times) must cap them and say so.
+
+### 5.5 Routing and pre-rendering
+- Routes: `/` (catalogue), `/workflow`, `/<slug>` (tools), anything else is 404. The app is served from a base path (`/tools/` on GitHub Pages).
+- GitHub Pages has no single-page-app fallback, so `vite build` pre-renders every route to static HTML (`src/entry-prerender.tsx`): `index.html`, `workflow.html`, `<slug>.html` and `404.html`. GitHub Pages serves `/json-formatter` from `json-formatter.html` directly, without a redirect. Each page gets its own title, description, canonical link and Open Graph tags, and the build writes `sitemap.xml` and `robots.txt`.
+- The client hydrates the pre-rendered HTML. State that depends on the URL fragment (shared workflows) is read after hydration, so the server and client render match.
+- Later (Phase 2): split code per tool so a tool page loads only its own code; structured data (`SoftwareApplication`, FAQ) per tool.
+
+### 5.6 Storage
+- Phase 1 stores nothing; state lives in the page and in share links.
+- Phase 2: IndexedDB for saved workflows, favourites and recent tools, with export/import through the format in §4.4. `localStorage` only for small UI preferences.
+- Not planned: OPFS and the File System Access API. Large files are Unsent's domain (§1.1).
+- Never stored: outputs of tools marked `secretOutput` (passwords), and parameters marked `secret`.
+
+### 5.7 Offline
+A service worker (`src/sw.template.js`, filled in by `vite.config.ts`) precaches every built file and every pre-rendered page under the URL people visit. Navigations go to the network first, so a new deploy shows up immediately, and fall back to the cached page, then the app shell. The cache name is derived from the build, so each deploy replaces the old cache. The app is installable (web app manifest).
+
+### 5.8 Technology choices
+
+| Layer | Choice | Notes |
+|---|---|---|
+| Language | TypeScript (strict) | |
+| UI | React 19 | Hydrates pre-rendered pages |
+| Build | Vite | Plugins for CSP, pre-rendering and the service worker |
+| Styling | Plain CSS with custom properties | Light and dark themes; same approach as Unsent |
+| State | React state + URL | Zustand or similar only if cross-page state appears (favourites, history) |
+| Background work | Web Workers | Only for tools that declare `isolate` |
+| Tests | Vitest (unit), Playwright + axe-core (end-to-end, accessibility) | |
+| Hosting, CI | GitHub Pages, GitHub Actions | |
+| Deferred | WebAssembly, IndexedDB, Canvas | When a tool needs them (Argon2, saved workflows, image tools) |
+| Not planned | OPFS, File System Access API, WebGPU, WebGL | File-scale and GPU work belongs to Unsent or nowhere |
+
+Dependencies are kept small. A dependency is added only when doing the work ourselves would be worse (a full date library, an Argon2 WebAssembly build), not to save 50 lines. The JSON and CSV code here is our own because the common libraries change numbers or lose leading zeros.
+
+## 6. Privacy and security
+- **Nothing leaves the device.** Production builds set a Content-Security-Policy with `connect-src 'self'` and no third-party origins, so even a compromised dependency cannot send data elsewhere. There are no analytics, ads or third-party fonts. If anonymous analytics is ever added, it must be self-hosted, cookie-free and documented here first.
+- **WebAssembly** needs `'wasm-unsafe-eval'` in `script-src`. Add it only in the release that first ships WebAssembly.
+- **Secrets stay out of URLs.** Share links never include tool outputs, parameters marked `secret` (HMAC keys, salts) or the input unless the user asks. Password generator output is never stored or put in a link.
+- **Randomness** comes from `crypto.getRandomValues` with rejection sampling to avoid modulo bias (`randomIndex` in `src/tools/security.ts`). `Math.random` is never used for anything a user might rely on.
+- **Hashes:** SHA-1 (and MD5, if added) are labelled as unsuitable for security wherever they are offered.
+- **Untrusted input:** shared and imported workflow documents are validated (§4.4). Tool output is rendered as text by React, never as HTML.
+- **Hosting headers:** GitHub Pages cannot send `frame-ancestors` or other custom headers. A deployment on a host that can should send `Content-Security-Policy: frame-ancestors 'none'` and `X-Content-Type-Options: nosniff`.
+
+## 7. Tool catalogue
+
+Status: ✅ implemented, ◻ planned. Phase in brackets. Notes record the correctness decisions each tool must get right.
+
+### 7.1 Text
+| Tool | Status | Notes |
+|---|---|---|
+| Word counter | ✅ [1] | `Intl.Segmenter` for words and sentences, so Chinese and Japanese count; characters are grapheme clusters (👋🏽 is 1); reading time at 238 wpm |
+| Case converter | ✅ [1] | Identifier styles line by line; splits `parseHTTPResponse` into parse/HTTP/Response; `toLowerCase` is locale-independent (Turkish dotless i: later, as an option) |
+| Text diff | ◻ [2] | Line and word diff (Myers); needs a two-input tool UI |
+| Sort / unique / reverse lines | ◻ [1] | Locale-aware sort with `Intl.Collator`, numeric option |
+| Find and replace | ◻ [2] | Shares the regex isolation with the regex tester |
+| Slug generator, Lorem ipsum | ◻ [2] | |
+
+### 7.2 Developer
+| Tool | Status | Notes |
+|---|---|---|
+| JSON formatter | ✅ [1] | Own parser: keeps number literals exactly (`12345678901234567890`, `1.50`), the same error messages with line/column in every browser, preserves key order; depth limit instead of a stack overflow |
+| Base64 | ✅ [1] | UTF-8 first; accepts both alphabets, wrapped lines, missing padding; says clearly when decoded bytes are not text |
+| URL encoder | ✅ [1] | Component vs full URL vs form decoding (`+` as space) |
+| Regex tester | ✅ [1] | Isolated worker, 2 s limit, 10,000 match cap, named groups as column headers. Later: match highlighting, replace |
+| JWT decoder | ◻ [2] | Decode only; says plainly that the signature is not verified |
+| UUID generator | ◻ [1] | v4 and v7 with `crypto.randomUUID`/`getRandomValues` |
+| Number base converter | ◻ [2] | BigInt, so large values stay exact |
+| Unix timestamp | ◻ [2] | See §7.5 |
+
+### 7.3 Data
+| Tool | Status | Notes |
+|---|---|---|
+| JSON to table | ✅ [1] | Union of keys in first-seen order; nested values as compact JSON; exact numbers |
+| CSV viewer (CSV to table) | ✅ [1] | RFC 4180, delimiter detection, ragged rows padded, every cell text (leading zeros kept) |
+| Table to CSV | ✅ [1] | RFC 4180 quoting, CRLF |
+| Table to JSON | ✅ [1] | Optional type detection; `00123` stays a string because it is not a JSON number |
+| XML / YAML ⇄ JSON | ◻ [2] | Pasted text only; files go to Unsent |
+| Table filter / sort / select columns | ◻ [2] | Makes workflows much more useful |
+
+### 7.4 Mathematics
+| Tool | Status | Notes |
+|---|---|---|
+| Percentage calculator | ◻ [1] | The three common questions (x% of y, x is what % of y, % change) |
+| Statistics | ◻ [2] | Mean, median, mode, sample **and** population standard deviation, labelled; Welford's algorithm for stability |
+| Scientific calculator | ◻ [2] | Own expression parser (no `eval`, which the CSP forbids anyway); decimal display via `formatNumber` |
+
+### 7.5 Date and time
+| Tool | Status | Notes |
+|---|---|---|
+| Date difference | ◻ [2] | Calendar-aware (months and years, not 30-day months); inclusive/exclusive end stated |
+| Time zone converter | ◻ [2] | IANA zones via `Intl`; shows the UTC offset in effect on that date; handles daylight-saving gaps and overlaps explicitly |
+| Unix timestamp | ◻ [2] | Seconds vs milliseconds detected and stated |
+
+Date work uses the Temporal API where the browser has it and a polyfill, loaded only by date tools, where it does not. `Date` arithmetic is not used for calendar math.
+
+### 7.6 Units
+| Tool | Status | Notes |
+|---|---|---|
+| Length | ✅ [1] | Exact factors (1 in = 25.4 mm); results to 12 significant digits, so floating-point noise never shows |
+| Weight, volume, area, speed, data size | ◻ [1–2] | Generated from one unit table per quantity; data size states SI (kB) vs IEC (KiB) |
+| Temperature | ◻ [1] | Offsets, not factors; absolute zero validated |
+
+### 7.7 Color
+| Tool | Status | Notes |
+|---|---|---|
+| Contrast checker | ✅ [1] | WCAG 2.x ratio, **truncated** not rounded (4.499 fails 4.5); AA/AAA for normal and large text and for UI components. APCA later, clearly labelled as not part of WCAG 2.2 |
+| Color converter | ◻ [2] | HEX, RGB, HSL, OKLCH; introduces the `color` type |
+| Palette generator | ◻ [3] | OKLCH-based; checks contrast of each pair |
+
+### 7.8 Security
+| Tool | Status | Notes |
+|---|---|---|
+| Hash generator | ✅ [1] | WebCrypto SHA family; SHA-1 labelled insecure; links to Unsent for files |
+| Password generator | ✅ [1] | Rejection sampling; each chosen set guaranteed by regenerating the whole password (keeps the distribution uniform); entropy shown; never stored or shared |
+| Passphrase generator | ◻ [2] | EFF large word list (bundled, licence noted) |
+| HMAC | ◻ [2] | Key parameter marked `secret` |
+| MD5 | ◻ [2] | Not in WebCrypto; small own implementation; labelled insecure |
+
+### 7.9 Images (pasted or dropped single images)
+| Tool | Status | Notes |
+|---|---|---|
+| Image to Base64 / data URL | ◻ [3] | Introduces the `bytes` type |
+| Image dimensions and type | ◻ [3] | Read from the header, not by decoding the whole image |
+
+Batch image work and format conversion stay in Unsent.
+
+## 8. Quality strategy
+- **Every tool function has unit tests** (Vitest, Node), including published test vectors where they exist (RFC 4648 for Base64, FIPS 180 examples for SHA) and the edge cases its "About" text promises.
+- **Registry-wide tests** check that every tool's default parameters are valid and every tool runs on its own example.
+- **End-to-end tests** (Playwright) run against the production build with its CSP, served under a sub-path by a server that behaves like GitHub Pages (`e2e/static-server.mjs`). They cover live results, worker isolation, workflows, share links, offline use and that no console errors occur (which also catches hydration mismatches and CSP violations).
+- **Accessibility:** axe-core checks WCAG 2.0/2.1/2.2 A and AA rules on representative pages in light and dark mode. Manual checks per release: keyboard-only use, screen reader (NVDA, VoiceOver), 200% zoom and 320 px width.
+- **Performance budget** (Phase 2, enforced in CI): a tool page's JavaScript under 100 kB gzipped once code is split per tool; results within 50 ms of the debounce on 1 MB inputs for main-thread tools.
+- **A tool is done when** it has: a precise summary and About text, an example, tests for its edge cases, keyboard and screen reader support, and correct behaviour in workflows.
+
+## 9. Phases
+
+**Phase 1: Foundation (in progress)**
+- ✅ Registry, value types, parameter schema, workflow engine, share format, isolated runner
+- ✅ Pre-rendered pages, sitemap, CSP, service worker, manifest
+- ✅ 14 tools (§7, marked [1] and ✅)
+- ✅ Workflow builder with per-step results, share links, export/import
+- ✅ CI (typecheck, unit, build, end-to-end with accessibility) and GitHub Pages deployment
+- ◻ Remaining Phase 1 tools: UUID, percentage, sort lines, temperature and the other simple unit converters
+- ◻ Third-party licence notices page (as Unsent does) before the first public release
+
+**Phase 2: Depth**
+- IndexedDB: saved workflows, favourites, recent tools; command palette
+- Per-tool code splitting and the performance budget in CI
+- `json`, `number`, `color` and `datetime` types; date and time tools (Temporal)
+- Two-input tools (diff); table filter/sort; JWT, HMAC, statistics, calculator
+
+**Phase 3: Breadth**
+- `bytes` type and single-image tools
+- Palette generator; WebAssembly where justified (Argon2)
+- Workflows as catalogue entries; branching workflows
+- Translations (the UI copy is already kept out of tool logic)
+
+## 10. Open questions
+1. **Name and brand.** "Everyday Tools" describes the app but is hard to remember and to find. Decide before the first public release, together with a brand guide like Unsent's.
+2. **Shared core with Unsent.** Extract the parameter schema, router, pre-render and service worker code into a shared package once both apps have stabilised? Until then, copy deliberately and keep the patterns aligned.
+3. **Custom domain.** GitHub Pages under `/tools/` works, but a custom domain gives cleaner URLs and allows hosting headers (§6) through a CDN.
+4. **Temporal.** Check browser support at the start of Phase 2 to decide whether the polyfill is still needed.
+5. **Workflow outputs as tools.** How saved workflows appear in the catalogue and in search, and how they are versioned when a tool's parameters change.

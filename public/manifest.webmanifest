@@ -1,0 +1,11 @@
+{
+  "name": "Everyday Tools",
+  "short_name": "Tools",
+  "description": "Calculators, converters and generators that run on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f4",
+  "theme_color": "#0f6b5c",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
