@@ -1,6 +1,6 @@
 # Everyday Tools: Product and Technical Specification
 
-Status: **Draft v0.1** · Covers the product direction and the architecture. Implemented in this repository: the core engine (registry, typed workflows, share format, isolated runner), pre-rendered tool pages, offline support and the first 14 tools (Phase 1, in progress).
+Status: **Draft v0.2** · Covers the product direction and the architecture. Implemented in this repository: Phase 1. That is the core engine (registry, typed workflows, share format, isolated runner), pre-rendered tool pages, offline support, the Licences page and 23 tools.
 
 ---
 
@@ -171,8 +171,8 @@ Most tools finish in microseconds on realistic input, so they run on the main th
 Memory: inputs are pasted text, so the practical ceiling is what a textarea handles (tens of MB). Tables render at most 500 rows; the full result is still copied and downloaded. Tools that may produce huge outputs (repeat text n times) must cap them and say so.
 
 ### 5.5 Routing and pre-rendering
-- Routes: `/` (catalogue), `/workflow`, `/<slug>` (tools), anything else is 404. The app is served from a base path (`/tools/` on GitHub Pages).
-- GitHub Pages has no single-page-app fallback, so `vite build` pre-renders every route to static HTML (`src/entry-prerender.tsx`): `index.html`, `workflow.html`, `<slug>.html` and `404.html`. GitHub Pages serves `/json-formatter` from `json-formatter.html` directly, without a redirect. Each page gets its own title, description, canonical link and Open Graph tags, and the build writes `sitemap.xml` and `robots.txt`.
+- Routes: `/` (catalogue), `/workflow`, `/licences` (also `/licenses`), `/<slug>` (tools), anything else is 404. The app is served from a base path (`/tools/` on GitHub Pages).
+- GitHub Pages has no single-page-app fallback, so `vite build` pre-renders every route to static HTML (`src/entry-prerender.tsx`): `index.html`, `workflow.html`, `licences.html`, `<slug>.html` and `404.html`. GitHub Pages serves `/json-formatter` from `json-formatter.html` directly, without a redirect. Each page gets its own title, description, canonical link and Open Graph tags, and the build writes `sitemap.xml` and `robots.txt`.
 - The client hydrates the pre-rendered HTML. State that depends on the URL fragment (shared workflows) is read after hydration, so the server and client render match.
 - Later (Phase 2): split code per tool so a tool page loads only its own code; structured data (`SoftwareApplication`, FAQ) per tool.
 
@@ -211,6 +211,11 @@ Dependencies are kept small. A dependency is added only when doing the work ours
 - **Untrusted input:** shared and imported workflow documents are validated (§4.4). Tool output is rendered as text by React, never as HTML.
 - **Hosting headers:** GitHub Pages cannot send `frame-ancestors` or other custom headers. A deployment on a host that can should send `Content-Security-Policy: frame-ancestors 'none'` and `X-Content-Type-Options: nosniff`.
 
+### 6.1 Licences and third-party notices
+- The app is MPL-2.0. Everything else the built site contains is listed in `scripts/make-third-party-notices.mjs`, which writes `THIRD_PARTY_NOTICES.md` (with the full licence texts) and `src/legal/thirdParty.json` (the table on the Licences page). The build serves the notices as `third-party-notices.txt`.
+- Versions come from `node_modules`, so updating a dependency only means running the script again. Tests fail until the files are current (`src/legal/notices.test.ts`), and an end-to-end test reads the build's source maps and fails if any npm package in the site is not listed (`e2e/licences.spec.ts`).
+- Adding a dependency that ships in the site means adding it to the catalogue with its licence file. Development-only tools (Vite, TypeScript, test runners) are not shipped and are not listed.
+
 ## 7. Tool catalogue
 
 Status: ✅ implemented, ◻ planned. Phase in brackets. Notes record the correctness decisions each tool must get right.
@@ -221,7 +226,7 @@ Status: ✅ implemented, ◻ planned. Phase in brackets. Notes record the correc
 | Word counter | ✅ [1] | `Intl.Segmenter` for words and sentences, so Chinese and Japanese count; characters are grapheme clusters (👋🏽 is 1); reading time at 238 wpm |
 | Case converter | ✅ [1] | Identifier styles line by line; splits `parseHTTPResponse` into parse/HTTP/Response; `toLowerCase` is locale-independent (Turkish dotless i: later, as an option) |
 | Text diff | ◻ [2] | Line and word diff (Myers); needs a two-input tool UI |
-| Sort / unique / reverse lines | ◻ [1] | Locale-aware sort with `Intl.Collator`, numeric option |
+| Sort lines | ✅ [1] | Locale-aware, stable sort with `Intl.Collator` (é sorts with e); natural number order; by length (code points); reverse; remove duplicates (keeps the first; follows the case setting); trim; drop empty lines; a final line break is kept |
 | Find and replace | ◻ [2] | Shares the regex isolation with the regex tester |
 | Slug generator, Lorem ipsum | ◻ [2] | |
 
@@ -233,7 +238,7 @@ Status: ✅ implemented, ◻ planned. Phase in brackets. Notes record the correc
 | URL encoder | ✅ [1] | Component vs full URL vs form decoding (`+` as space) |
 | Regex tester | ✅ [1] | Isolated worker, 2 s limit, 10,000 match cap, named groups as column headers. Later: match highlighting, replace |
 | JWT decoder | ◻ [2] | Decode only; says plainly that the signature is not verified |
-| UUID generator | ◻ [1] | v4 and v7 with `crypto.randomUUID`/`getRandomValues` |
+| UUID generator | ✅ [1] | RFC 9562 v4 and v7 from `getRandomValues`; v7 batches are strictly increasing (12-bit counter from a random start, borrowing the next millisecond on overflow); 1–1,000 at a time |
 | Number base converter | ◻ [2] | BigInt, so large values stay exact |
 | Unix timestamp | ◻ [2] | See §7.5 |
 
@@ -250,7 +255,7 @@ Status: ✅ implemented, ◻ planned. Phase in brackets. Notes record the correc
 ### 7.4 Mathematics
 | Tool | Status | Notes |
 |---|---|---|
-| Percentage calculator | ◻ [1] | The three common questions (x% of y, x is what % of y, % change) |
+| Percentage calculator | ✅ [1] | X% of Y, X is what % of Y, % change (against the starting value; against its size when negative), add or subtract a percentage; division by zero explained |
 | Statistics | ◻ [2] | Mean, median, mode, sample **and** population standard deviation, labelled; Welford's algorithm for stability |
 | Scientific calculator | ◻ [2] | Own expression parser (no `eval`, which the CSP forbids anyway); decimal display via `formatNumber` |
 
@@ -267,8 +272,13 @@ Date work uses the Temporal API where the browser has it and a polyfill, loaded 
 | Tool | Status | Notes |
 |---|---|---|
 | Length | ✅ [1] | Exact factors (1 in = 25.4 mm); results to 12 significant digits, so floating-point noise never shows |
-| Weight, volume, area, speed, data size | ◻ [1–2] | Generated from one unit table per quantity; data size states SI (kB) vs IEC (KiB) |
-| Temperature | ◻ [1] | Offsets, not factors; absolute zero validated |
+| Weight | ✅ [1] | 1 lb = 0.45359237 kg exactly; US (short) and imperial (long) tons listed apart from the tonne |
+| Volume | ✅ [1] | US customary and imperial units side by side; US cup is the customary 236.59 ml, not the 240 ml label cup |
+| Area | ✅ [1] | Derived from the exact length definitions (1 ac = 4,046.8564224 m²) |
+| Speed | ✅ [1] | Knot = 1,852 m/h; mph = 0.44704 m/s exactly |
+| Data size | ✅ [1] | SI (kB = 1,000 B) and IEC (KiB = 1,024 B) both listed, with why a "500 GB" disk shows 465 GiB |
+| Temperature | ✅ [1] | Offsets, not factors (C, F, K, Rankine); values below absolute zero rejected |
+| Pressure, energy, time | ◻ [2] | Same unit-table pattern (`unitTool` in `src/tools/units.ts`) |
 
 ### 7.7 Color
 | Tool | Status | Notes |
@@ -304,14 +314,13 @@ Batch image work and format conversion stay in Unsent.
 
 ## 9. Phases
 
-**Phase 1: Foundation (in progress)**
+**Phase 1: Foundation (done)**
 - ✅ Registry, value types, parameter schema, workflow engine, share format, isolated runner
 - ✅ Pre-rendered pages, sitemap, CSP, service worker, manifest
-- ✅ 14 tools (§7, marked [1] and ✅)
+- ✅ 23 tools (§7, marked [1])
 - ✅ Workflow builder with per-step results, share links, export/import
 - ✅ CI (typecheck, unit, build, end-to-end with accessibility) and GitHub Pages deployment
-- ◻ Remaining Phase 1 tools: UUID, percentage, sort lines, temperature and the other simple unit converters
-- ◻ Third-party licence notices page (as Unsent does) before the first public release
+- ✅ Licences page (`/licences`) and `THIRD_PARTY_NOTICES.md`, generated from the installed packages (§6.1)
 
 **Phase 2: Depth**
 - IndexedDB: saved workflows, favourites, recent tools; command palette

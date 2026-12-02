@@ -1,0 +1,24 @@
+[
+  {
+    "name": "React",
+    "version": "19.3.1",
+    "license": "MIT",
+    "source": "https://github.com/facebook/react",
+    "usedFor": "User interface"
+  },
+  {
+    "name": "React DOM",
+    "version": "19.3.1",
+    "license": "MIT",
+    "source": "https://github.com/facebook/react",
+    "usedFor": "User interface"
+  },
+  {
+    "name": "Scheduler",
+    "version": "0.28.0",
+    "license": "MIT",
+    "source": "https://github.com/facebook/react",
+    "usedFor": "User interface",
+    "partOf": "React DOM"
+  }
+]

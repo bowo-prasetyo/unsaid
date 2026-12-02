@@ -197,3 +197,73 @@ export const regexTester = defineTool({
       (params.ignoreCase ? 'i' : '') + (params.multiline ? 'm' : '') + (params.dotAll ? 's' : '') + (params.unicode ? 'u' : ''),
     ),
 });
+
+type Random = (bytes: Uint8Array<ArrayBuffer>) => Uint8Array;
+const cryptoRandom: Random = (b) => crypto.getRandomValues(b);
+
+const formatUuid = (b: Uint8Array) => {
+  const hex = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+
+/** Random UUIDs (RFC 9562 version 4): 122 random bits. */
+export function uuidV4(random: Random = cryptoRandom): string {
+  const b = random(new Uint8Array(16));
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  return formatUuid(b);
+}
+
+/**
+ * Time-ordered UUIDs (RFC 9562 version 7): a 48-bit Unix time in
+ * milliseconds, then random bits. Within one batch the 12-bit rand_a field
+ * is a counter that starts at a random value (RFC 9562 §6.2, method 1), so
+ * the UUIDs sort in the order they were made even within one millisecond.
+ */
+export function uuidV7Batch(count: number, now: () => number = Date.now, random: Random = cryptoRandom): string[] {
+  const out: string[] = [];
+  let ms = now();
+  let counter = -1;
+  for (let i = 0; i < count; i++) {
+    const b = random(new Uint8Array(16));
+    const t = now();
+    if (t > ms || counter < 0) {
+      ms = Math.max(t, ms);
+      counter = ((b[6]! << 8) | b[7]!) & 0x7ff; // leave half the space for increments
+    } else if (++counter > 0xfff) {
+      ms++; // counter exhausted: borrow the next millisecond, as the RFC allows
+      counter = ((b[6]! << 8) | b[7]!) & 0x7ff;
+    }
+    for (let j = 0; j < 6; j++) b[j] = Math.floor(ms / 2 ** (8 * (5 - j))) & 0xff;
+    b[6] = 0x70 | (counter >> 8);
+    b[7] = counter & 0xff;
+    b[8] = (b[8]! & 0x3f) | 0x80;
+    out.push(formatUuid(b));
+  }
+  return out;
+}
+
+export const uuidGenerator = defineTool({
+  id: 'developer.uuid',
+  slug: 'uuid-generator',
+  category: 'developer',
+  title: 'UUID generator',
+  summary: 'Generate random (version 4) or time-ordered (version 7) UUIDs, one or many at a time.',
+  about:
+    'Version 4 UUIDs are 122 random bits from the browser’s cryptographic random number generator. Version 7 UUIDs start with the current time in milliseconds, so they sort in creation order, which keeps database indexes compact; within one batch they are strictly increasing. Both follow RFC 9562.',
+  keywords: ['guid', 'uuid v4', 'uuid v7', 'random id', 'unique id'],
+  input: null,
+  output: 'text',
+  random: true,
+  params: [
+    { key: 'version', type: 'select', label: 'Version', default: 'v4', options: [{ value: 'v4', label: 'Version 4 (random)' }, { value: 'v7', label: 'Version 7 (time-ordered)' }] },
+    { key: 'count', type: 'number', label: 'How many', default: 1, min: 1, max: 1000, integer: true },
+    { key: 'uppercase', type: 'boolean', label: 'Upper case', default: false },
+    { key: 'hyphens', type: 'boolean', label: 'Hyphens', default: true },
+  ],
+  run: (_input, params) => {
+    const count = Number(params.count);
+    const ids = params.version === 'v7' ? uuidV7Batch(count) : Array.from({ length: count }, () => uuidV4());
+    return ids.map((id) => (params.uppercase ? id.toUpperCase() : id)).map((id) => (params.hyphens ? id : id.replace(/-/g, ''))).join('\n');
+  },
+});

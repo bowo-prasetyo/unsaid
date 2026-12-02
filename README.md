@@ -4,16 +4,17 @@
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/files)
-- License: MPL-2.0
+- License: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page.
 
 ## Tools
 
 | Category | Tools |
 |---|---|
-| Text | Word counter, case converter |
-| Developer | JSON formatter, Base64, URL encoder, regex tester |
+| Text | Word counter, case converter, sort lines |
+| Developer | JSON formatter, Base64, URL encoder, regex tester, UUID generator |
 | Data | JSON to table, CSV viewer, table to CSV, table to JSON |
-| Units | Length converter |
+| Mathematics | Percentage calculator |
+| Units | Length, weight, volume, area, temperature, speed and data size converters |
 | Color | Contrast checker (WCAG 2.2) |
 | Security | Hash generator (SHA family), password generator |
 
@@ -43,6 +44,8 @@ npm test
 ```bash
 npm run e2e
 ```
+
+After adding or updating a dependency that ships in the site, run `node scripts/make-third-party-notices.mjs` to regenerate `THIRD_PARTY_NOTICES.md` and the Licences page data; the tests fail until it is current.
 
 `npm run e2e` builds the app under the `/tools/` base path and runs Playwright against the production build, including accessibility checks with axe-core. The first time, run `npx playwright install chromium`, or set `CHROMIUM_PATH` to an existing Chromium binary.
 

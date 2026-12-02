@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { contrastChecker, contrastRatio, parseHex } from './color';
 import { generatePassword, hashText, passwordGenerator, randomIndex } from './security';
-import { convertLength } from './units';
+import { convertLinear, LENGTH_UNITS } from './units';
+
+const convertLength = (v: number, from: string) => convertLinear(LENGTH_UNITS, v, from);
 
 describe('hash generator', () => {
   it('matches known SHA vectors', async () => {

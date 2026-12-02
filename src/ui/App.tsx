@@ -3,7 +3,8 @@ import { Home } from './Home';
 import { Link } from './Link';
 import { APP_NAME, pageMeta } from './meta';
 import { registry } from './registry';
-import { homePath, parseRoute, usePathname, workflowPath } from './router';
+import { LicencesPage } from './LicencesPage';
+import { homePath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
 import { ToolPage } from './ToolPage';
 import { WorkflowPage } from './WorkflowPage';
 
@@ -19,6 +20,7 @@ export function App({ path }: { path?: string }) {
   let page;
   if (route.page === 'home') page = <Home />;
   else if (route.page === 'workflow') page = <WorkflowPage />;
+  else if (route.page === 'licences') page = <LicencesPage />;
   else if (tool) page = <ToolPage key={tool.id} tool={tool} />;
   else
     page = (
@@ -60,7 +62,8 @@ export function App({ path }: { path?: string }) {
       <footer className="site-footer">
         <p>Everything runs in your browser. Nothing you type is sent anywhere, and the tools keep working offline.</p>
         <p>
-          Open source under the MPL-2.0. For files (PDFs, images, archives), see <a href="https://bowo-prasetyo.github.io/files/">Unsent</a>.
+          Free software under the MPL-2.0: <a href="https://github.com/bowo-prasetyo/tools">source code</a> · <Link href={licencesPath()}>Licences</Link>. For files (PDFs, images, archives), see{' '}
+          <a href="https://bowo-prasetyo.github.io/files/">Unsent</a>.
         </p>
       </footer>
     </>

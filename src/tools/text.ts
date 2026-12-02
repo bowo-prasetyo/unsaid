@@ -130,3 +130,91 @@ export const caseConverter = defineTool({
   ],
   run: (text, params) => convertCase(text, String(params.mode)),
 });
+
+export interface LineOptions {
+  order: 'keep' | 'asc' | 'desc' | 'reverse' | 'length';
+  natural: boolean;
+  caseSensitive: boolean;
+  unique: boolean;
+  trim: boolean;
+  removeEmpty: boolean;
+}
+
+export function processLines(text: string, o: LineOptions): string {
+  if (text === '') return '';
+  let lines = text.split(/\r\n|\r|\n/);
+  // A final line break ends the last line; it does not start an empty one.
+  const trailingBreak = lines.length > 1 && lines[lines.length - 1] === '';
+  if (trailingBreak) lines.pop();
+  if (o.trim) lines = lines.map((l) => l.trim());
+  if (o.removeEmpty) lines = lines.filter((l) => l.trim() !== '');
+  if (o.unique) {
+    const seen = new Set<string>();
+    lines = lines.filter((l) => {
+      const key = (o.caseSensitive ? l : l.toLowerCase()).normalize('NFC');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  // Sorting is stable: lines the collator considers equal keep their order.
+  const collator = new Intl.Collator(undefined, { numeric: o.natural, sensitivity: o.caseSensitive ? 'variant' : 'accent' });
+  switch (o.order) {
+    case 'asc':
+      lines.sort(collator.compare);
+      break;
+    case 'desc':
+      lines.sort((a, b) => collator.compare(b, a));
+      break;
+    case 'reverse':
+      lines.reverse();
+      break;
+    case 'length':
+      lines.sort((a, b) => [...a].length - [...b].length);
+      break;
+  }
+  return lines.join('\n') + (trailingBreak ? '\n' : '');
+}
+
+export const sortLines = defineTool({
+  id: 'text.lines',
+  slug: 'sort-lines',
+  category: 'text',
+  title: 'Sort lines',
+  summary: 'Sort lines alphabetically or by length, reverse them, remove duplicates, trim spaces and drop empty lines.',
+  about:
+    'Sorting follows your language’s alphabetical rules (Intl.Collator), so “é” sorts with “e”, not after “z”. Natural order puts “item 2” before “item 10”. Sorting is stable: lines that compare as equal keep their original order. Removing duplicates keeps the first occurrence and follows the case setting.',
+  keywords: ['alphabetize', 'sort alphabetically', 'remove duplicate lines', 'dedupe', 'unique lines', 'reverse lines'],
+  input: 'text',
+  output: 'text',
+  example: 'banana\nApple\nitem 10\ncherry\nitem 2\napple\n\n  banana  ',
+  params: [
+    {
+      key: 'order',
+      type: 'select',
+      label: 'Order',
+      default: 'asc',
+      options: [
+        { value: 'asc', label: 'A → Z' },
+        { value: 'desc', label: 'Z → A' },
+        { value: 'length', label: 'Shortest first' },
+        { value: 'reverse', label: 'Reverse current order' },
+        { value: 'keep', label: 'Keep current order' },
+      ],
+    },
+    { key: 'natural', type: 'boolean', label: 'Natural number order (2 before 10)', default: true },
+    { key: 'caseSensitive', type: 'boolean', label: 'Case sensitive', default: false },
+    { key: 'unique', type: 'boolean', label: 'Remove duplicate lines', default: false },
+    { key: 'trim', type: 'boolean', label: 'Trim spaces at both ends', default: false },
+    { key: 'removeEmpty', type: 'boolean', label: 'Remove empty lines', default: false },
+  ],
+  run: (text, params) =>
+    processLines(text, {
+      order: params.order as LineOptions['order'],
+      natural: params.natural === true,
+      caseSensitive: params.caseSensitive === true,
+      unique: params.unique === true,
+      trim: params.trim === true,
+      removeEmpty: params.removeEmpty === true,
+    }),
+});
