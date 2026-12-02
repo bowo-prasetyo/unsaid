@@ -1,7 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { toDocument } from '../core/share';
-import { registry } from './registry';
+import { createRegistry } from '../tools';
+
+const registry = createRegistry();
 import { clearLibrary, deleteWorkflow, getLibraryState, importLibrary, loadLibrary, recordRecent, saveWorkflow, toggleFavourite } from './storage';
 
 describe('IndexedDB library', () => {

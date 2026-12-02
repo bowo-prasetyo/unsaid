@@ -101,3 +101,6 @@ export const timestampConverter = defineTool({
   params: [zoneParam('zone', 'Time zone', '', 'Your time zone')],
   run: async (text, params) => (await impl()).describeTimestamp(text, String(params.zone)),
 });
+
+/** This category's tools, in catalogue order. */
+export default [dateDifferenceTool, timeZoneConverter, timestampConverter];

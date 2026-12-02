@@ -214,3 +214,6 @@ export const numberBaseConverter = defineTool({
   ],
   run: async (text, params) => (await impl()).convertBase(text, params.from === 'auto' ? 'auto' : Number(params.from), Number(params.custom)),
 });
+
+/** This category's tools, in catalogue order. */
+export default [jsonFormatter, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];

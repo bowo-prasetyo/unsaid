@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRegistry, TOOLS } from '../tools';
 import { sanitizeParams } from './params';
+import { fromText, jsonAsText } from '../tools/adapters';
 import { checkSteps, compatibleTools, runSteps, type Step } from './pipeline';
 import { Registry } from './registry';
 import { decodeFragment, encodeFragment, fromDocument, toDocument } from './share';
@@ -50,7 +51,12 @@ describe('workflows', () => {
 
   it('type-checks chains', () => {
     expect(checkSteps(jsonToCsv, registry)).toEqual([null, null]);
-    expect(checkSteps([{ tool: 'data.table-to-csv', params: {} }], registry)[0]).toMatch('needs table but the previous step gives text');
+    // A table or JSON tool can start a workflow: its text input is read as CSV or JSON.
+    expect(checkSteps([{ tool: 'data.table-to-csv', params: {} }], registry)).toEqual([null]);
+    expect(checkSteps([{ tool: 'images.info', params: {} }], registry)[0]).toMatch('cannot be typed as text');
+    expect(checkSteps([{ tool: 'data.json-to-table', params: {} }, { tool: 'data.json-query', params: {} }], registry)[1]).toMatch('needs json but the previous step gives table');
+    // JSON feeds text tools as formatted JSON.
+    expect(checkSteps([{ tool: 'data.xml-to-json', params: {} }, { tool: 'text.case', params: {} }], registry)).toEqual([null, null]);
     expect(checkSteps([{ tool: 'text.case', params: {} }, { tool: 'security.password', params: {} }], registry)[1]).toMatch('only be the first step');
     expect(checkSteps([{ tool: 'nope', params: {} }, { tool: 'text.case', params: {} }], registry)).toEqual(['Unknown tool "nope"', null]);
   });
@@ -59,6 +65,18 @@ describe('workflows', () => {
     const results = await runSteps('[{"a":"x;y","b":2}]', jsonToCsv, registry, { signal });
     expect(results.map((r) => r.status)).toEqual(['ok', 'ok']);
     expect(results[1]).toMatchObject({ result: { type: 'text', value: 'a;b\r\n"x;y";2' } });
+  });
+
+  it('reads the first step’s input from text and turns JSON into text between steps', async () => {
+    const adapters = { fromText, jsonAsText };
+    const steps: Step[] = [
+      { tool: 'data.json-query', params: { path: 'a[*]' } },
+      { tool: 'data.json-to-table', params: {} },
+    ];
+    const results = await runSteps('{"a":[{"x":1},{"x":12345678901234567890}]}', steps, registry, { signal, adapters });
+    expect(results[1]).toMatchObject({ status: 'ok', result: { type: 'table', value: { columns: ['x'], rows: [['1'], ['12345678901234567890']] } } });
+    const csv = await runSteps('name,age\nAda,36', [{ tool: 'data.table-to-json', params: {} }], registry, { signal, adapters });
+    expect(csv[0]).toMatchObject({ status: 'ok', result: { value: '[\n  {"name": "Ada", "age": 36}\n]' } });
   });
 
   it('stops at the first error and skips the rest', async () => {
@@ -70,6 +88,9 @@ describe('workflows', () => {
   it('offers only compatible next tools', () => {
     const afterTable = compatibleTools(registry, 'table', false).map((t) => t.id);
     expect(afterTable).toEqual(['data.table-query', 'data.table-to-csv', 'data.table-to-json']);
+    expect(compatibleTools(registry, 'json', false).map((t) => t.id)).toContain('data.json-query');
+    expect(compatibleTools(registry, 'json', false).map((t) => t.id)).toContain('text.case');
+    expect(compatibleTools(registry, 'text', true).map((t) => t.id)).not.toContain('images.info');
     expect(compatibleTools(registry, 'text', true).map((t) => t.id)).toContain('security.password');
   });
 });

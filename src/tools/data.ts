@@ -57,8 +57,11 @@ export const tableToCsvTool = defineTool({
   keywords: ['export csv'],
   input: 'table',
   output: 'text',
-  params: [{ key: 'delimiter', type: 'select', label: 'Delimiter', default: 'comma', options: delimiterOptions }],
-  run: (table, params) => tableToCsv(table, DELIMITERS[params.delimiter as keyof typeof DELIMITERS]),
+  params: [
+    { key: 'delimiter', type: 'select', label: 'Delimiter', default: 'comma', options: delimiterOptions },
+    { key: 'header', type: 'boolean', label: 'Start with the header row', default: true },
+  ],
+  run: (table, params) => tableToCsv(params.header === false ? { columns: [], rows: table.rows } : table, DELIMITERS[params.delimiter as keyof typeof DELIMITERS]),
 });
 
 export const tableToJsonTool = defineTool({
@@ -163,3 +166,58 @@ export const tableQuery = defineTool({
       limit: Number(params.limit),
     }),
 });
+
+export const jsonQuery = defineTool({
+  id: 'data.json-query',
+  slug: 'json-query',
+  category: 'data',
+  title: 'JSON query',
+  summary: 'Pick values out of JSON with a path such as items[*].name, and get JSON back.',
+  about:
+    'Paths use a small part of JSONPath: keys (items.name or ["key with spaces"]), indexes (items[0], items[-1] for the last), every element (items[*]), slices (items[1:3], end not included) and “..id” for every id at any depth. A leading $ is optional. A path with *, .. or a slice gives a list of all matches; a plain path gives the one value it names, or says where it stopped. Numbers are kept exactly as written. In a workflow, follow it with JSON to table to get a table.',
+  keywords: ['jsonpath', 'json path', 'extract json', 'jq', 'json filter'],
+  input: 'json',
+  output: 'json',
+  example: '{"store":{"books":[{"title":"Emma","price":8.95,"id":"b1"},{"title":"Dune","price":12.50,"id":"b2"}],"owner":{"name":"Ada","id":"o1"}}}',
+  params: [{ key: 'path', type: 'text', label: 'Path', default: 'store.books[*].title', code: true, placeholder: 'e.g. items[*].name' }],
+  run: async (json, params) => (await import('./impl/jsonquery')).queryJson(json, String(params.path)),
+});
+
+export const xmlToJsonTool = defineTool({
+  id: 'data.xml-to-json',
+  slug: 'xml-to-json',
+  category: 'data',
+  title: 'XML to JSON',
+  summary: 'Convert XML to JSON: attributes become “@name” keys, and repeated elements become lists.',
+  about:
+    'Attributes are written as keys starting with @ (id="1" becomes "@id": "1"), and the text of an element that also has attributes or children as "#text". Every value stays text, as it is in XML, so 08.95 is not turned into 8.95. An element that appears more than once becomes a list; choose “Lists for records” so every element that contains other elements is a list, and the shape does not depend on how many there are. Text mixed with elements (<p>a <b>b</b> c</p>) loses its order. Entity definitions (<!ENTITY>) are refused rather than expanded. For XML files, Unsent converts whole files.',
+  keywords: ['xml parser', 'xml converter', 'xml to json online'],
+  input: 'text',
+  output: 'json',
+  inputLabel: 'XML',
+  example: '<?xml version="1.0"?>\n<catalog lang="en">\n  <book id="b1"><title>Emma</title><price>08.95</price></book>\n  <book id="b2"><title>Dune &amp; more</title></book>\n</catalog>',
+  params: [{ key: 'alwaysLists', type: 'boolean', label: 'Lists for records (elements that contain elements)', default: false }],
+  run: async (text, params) => (await import('./impl/xml')).xmlToJson(text, params.alwaysLists === true),
+});
+
+export const jsonToXmlTool = defineTool({
+  id: 'data.json-to-xml',
+  slug: 'json-to-xml',
+  category: 'data',
+  title: 'JSON to XML',
+  summary: 'Convert JSON to indented XML, with “@name” keys as attributes.',
+  about:
+    'Follows the same conventions as XML to JSON, so the two round-trip: keys starting with @ become attributes, "#text" becomes element text, and a list becomes repeated elements. Numbers are written exactly as in the JSON. If the JSON is an object with a single key, that key is the root element; otherwise everything is wrapped in a root element you name. Keys that cannot be XML names (such as “2nd” or “a b”) are reported.',
+  keywords: ['json to xml online', 'xml builder'],
+  input: 'json',
+  output: 'text',
+  example: '{"catalog":{"@lang":"en","book":[{"@id":"b1","title":"Emma","price":8.95},{"@id":"b2","title":"Dune & more"}]}}',
+  params: [
+    { key: 'declaration', type: 'boolean', label: 'Start with an XML declaration', default: true },
+    { key: 'root', type: 'text', label: 'Root element (when one is needed)', default: 'root', code: true },
+  ],
+  run: async (json, params) => (await import('./impl/xml')).jsonToXml(json, params.declaration === true, String(params.root)),
+});
+
+/** This category's tools, in catalogue order. */
+export default [jsonQuery, jsonToTableTool, csvToTable, tableQuery, tableToCsvTool, tableToJsonTool, yamlToJsonTool, jsonToYamlTool, xmlToJsonTool, jsonToXmlTool];

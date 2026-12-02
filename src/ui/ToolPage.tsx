@@ -2,11 +2,12 @@ import { useEffect, useId, useState } from 'react';
 import { defaultParams, paramErrors, publicParams } from '../core/params';
 import { runIsolated } from '../core/isolate';
 import { encodeFragment, toDocument } from '../core/share';
-import type { AnyTool, ParamValues, TypedValue } from '../core/types';
+import type { AnyTool, Bytes, ParamValues, TypedValue } from '../core/types';
+import { fromDataUrl, fromText } from '../tools/adapters';
+import { BytesInput } from './BytesInput';
 import { Link } from './Link';
 import { categoryTitle } from './meta';
 import { ParamForm } from './ParamForm';
-import { registry } from './registry';
 import { homePath, workflowPath } from './router';
 import { recordRecent, toggleFavourite, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
@@ -15,6 +16,7 @@ import { ValueActions, ValueView } from './ValueView';
 export function ToolPage({ tool }: { tool: AnyTool }) {
   // Keyed by tool id in App, so state resets when moving between tools.
   const [input, setInput] = useState('');
+  const [bytes, setBytes] = useState<Bytes | null>(null);
   const [params, setParams] = useState<ParamValues>(() => defaultParams(tool.params));
   const [nonce, setNonce] = useState(0);
   const errors = paramErrors(tool.params, params);
@@ -30,15 +32,16 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   const state = useLiveResult<TypedValue>(
     (signal) => {
       if (!valid) return undefined;
-      if (tool.input !== null && input === '') return undefined;
-      return runIsolated(tool, tool.input === null ? null : input, params, signal).then((value) => ({ type: tool.output, value }) as TypedValue);
+      if (tool.input === 'bytes' ? bytes === null : tool.input !== null && input === '') return undefined;
+      const value = tool.input === null ? Promise.resolve(null) : tool.input === 'bytes' ? Promise.resolve(bytes) : fromText(tool.input, input);
+      return value.then((v) => runIsolated(tool, v, params, signal)).then((out) => ({ type: tool.output, value: out }) as TypedValue);
     },
-    [input, params, nonce, valid],
+    [input, bytes, params, nonce, valid],
   );
 
   const hint = tool.hint?.(params);
   const shown = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
-  const workflowLink = workflowPath(encodeFragment(toDocument([{ tool: tool.id, params: publicParams(tool.params, params) }], registry)));
+  const workflowLink = workflowPath(encodeFragment(toDocument([{ tool: tool.id, params: publicParams(tool.params, params) }], { get: (id) => (id === tool.id ? tool : undefined) })));
 
   return (
     <article className="tool">
@@ -56,10 +59,27 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
       <div className="workspace">
         <section className="panel" aria-labelledby={`${id}-in`}>
           <h2 id={`${id}-in`}>{tool.input === null ? 'Settings' : 'Input'}</h2>
-          {tool.input !== null && (
+          {tool.input === 'bytes' && (
             <>
-              <label htmlFor={`${id}-input`} className="visually-hidden">
-                {tool.inputLabel ?? 'Input'}
+              <BytesInput label={tool.inputLabel ?? 'File'} value={bytes} onChange={setBytes} />
+              <div className="actions">
+                {tool.example && (
+                  <button type="button" onClick={() => setBytes(fromDataUrl(tool.example!, 'example'))}>
+                    Try an example
+                  </button>
+                )}
+                {bytes && (
+                  <button type="button" onClick={() => setBytes(null)}>
+                    Clear
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          {tool.input !== null && tool.input !== 'bytes' && (
+            <>
+              <label htmlFor={`${id}-input`} className={tool.input === 'text' ? 'visually-hidden' : undefined}>
+                {tool.inputLabel ?? (tool.input === 'table' ? 'Table as CSV or tab-separated text, with a header row' : tool.input === 'json' ? 'JSON' : 'Input')}
               </label>
               <textarea
                 id={`${id}-input`}
@@ -67,7 +87,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 spellCheck={false}
-                placeholder={tool.inputLabel ? `Paste or type ${tool.inputLabel.toLowerCase()} here` : 'Paste or type here'}
+                placeholder={tool.inputLabel ? `Paste or type ${tool.inputLabel.toLowerCase()} here` : tool.input === 'table' ? 'name,city\nAda,London' : 'Paste or type here'}
                 rows={10}
               />
               <div className="actions">

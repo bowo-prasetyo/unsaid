@@ -4,8 +4,8 @@
  * (docs/SPEC.md §5.3).
  */
 import { sanitizeParams } from './params';
-import type { Registry } from './registry';
-import { ToolError, type AnyTool, type ParamValues, type TypedValue, type ValueType } from './types';
+import type { Registry, ToolLookup } from './registry';
+import { canFeed, FROM_TEXT, ToolError, type AnyTool, type ParamValues, type TypedValue, type ValueType } from './types';
 
 export interface Step {
   tool: string;
@@ -25,7 +25,7 @@ export const WORKFLOW_INPUT: ValueType = 'text';
  * when the step is valid. A step after an invalid one is checked against the
  * invalid step's declared output, so one mistake reports one error.
  */
-export function checkSteps(steps: readonly Step[], registry: Registry): (string | null)[] {
+export function checkSteps(steps: readonly Step[], registry: ToolLookup): (string | null)[] {
   let previous: ValueType | null = WORKFLOW_INPUT;
   return steps.map((step, i) => {
     const tool = registry.get(step.tool);
@@ -36,15 +36,22 @@ export function checkSteps(steps: readonly Step[], registry: Registry): (string 
     const expected = previous;
     previous = tool.output;
     if (tool.input === null) return i === 0 ? null : `${tool.title} takes no input, so it can only be the first step`;
+    if (i === 0) return FROM_TEXT.includes(tool.input) ? null : `${tool.title} needs ${tool.input}, which cannot be typed as text, so it cannot be the first step`;
     if (expected === null) return null;
-    if (tool.input !== expected) return `${tool.title} needs ${tool.input} but the previous step gives ${expected}`;
+    if (!canFeed(expected, tool.input)) return `${tool.title} needs ${tool.input} but the previous step gives ${expected}`;
     return null;
   });
 }
 
 /** Tools that can follow a step producing `type` (or start a workflow when `first`). */
 export function compatibleTools(registry: Registry, type: ValueType, first: boolean): AnyTool[] {
-  return registry.list().filter((t) => t.input === type || (first && t.input === null));
+  return registry.list().filter((t) => (first ? t.input === null || FROM_TEXT.includes(t.input) : t.input !== null && canFeed(type, t.input)));
+}
+
+/** How a workflow turns its text input into the first step's input, and JSON into text between steps. */
+export interface Adapters {
+  fromText: (type: ValueType, text: string) => Promise<unknown>;
+  jsonAsText: (value: never) => string;
 }
 
 export type StepResult =
@@ -57,13 +64,14 @@ export type StepResult =
 export async function runSteps(
   input: string,
   steps: readonly Step[],
-  registry: Registry,
-  options: { signal: AbortSignal; runner?: ToolRunner },
+  registry: ToolLookup,
+  options: { signal: AbortSignal; runner?: ToolRunner; adapters?: Adapters },
 ): Promise<StepResult[]> {
   const runner = options.runner ?? runDirect;
   const errors = checkSteps(steps, registry);
   const results: StepResult[] = [];
   let current: unknown = input;
+  let currentType: ValueType = WORKFLOW_INPUT;
   let failed = false;
   for (const [i, step] of steps.entries()) {
     const tool = registry.get(step.tool);
@@ -75,7 +83,13 @@ export async function runSteps(
     const started = performance.now();
     try {
       const params = sanitizeParams(tool.params, step.params);
-      current = await runner(tool, tool.input === null ? null : current, params, options.signal);
+      let value = current;
+      if (tool.input !== null && tool.input !== currentType) {
+        if (!options.adapters) throw new ToolError(`${tool.title} needs ${tool.input}`);
+        value = i === 0 ? await options.adapters.fromText(tool.input, current as string) : options.adapters.jsonAsText(current as never);
+      }
+      current = await runner(tool, tool.input === null ? null : value, params, options.signal);
+      currentType = tool.output;
       results.push({ status: 'ok', result: { type: tool.output, value: current } as TypedValue, ms: performance.now() - started });
     } catch (error) {
       if (options.signal.aborted) throw error;

@@ -10,6 +10,16 @@ The site built from this repository includes the third-party software below, wit
 | React DOM | 19.3.1 | MIT |  | https://github.com/facebook/react |
 | Scheduler | 0.28.0 | MIT | React DOM | https://github.com/facebook/react |
 | YAML | 2.9.1 | ISC |  | https://github.com/eemeli/yaml |
+| fast-xml-parser | 5.12.1 | MIT |  | https://github.com/NaturalIntelligence/fast-xml-parser |
+| fast-xml-builder | 1.3.2 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/fast-xml-builder |
+| strnum | 2.5.1 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/strnum |
+| anynum | 1.0.1 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/anynum |
+| is-unsafe | 2.0.3 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/is-unsafe |
+| path-expression-matcher | 1.6.2 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/path-expression-matcher |
+| xml-naming | 0.3.1 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/xml-naming |
+| @nodable/entities | 3.1.0 | MIT | fast-xml-parser | https://github.com/nodable/val-parsers |
+| hash-wasm | 4.13.0 | MIT |  | https://github.com/Daninet/hash-wasm |
+| EFF Large Wordlist | 2016 | CC BY 3.0 US |  | https://www.eff.org/dice |
 
 ---
 
@@ -77,4 +87,247 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+~~~~
+
+---
+
+## fast-xml-parser 5.12.1
+
+Licence: MIT. Source: https://github.com/NaturalIntelligence/fast-xml-parser
+
+~~~~text
+MIT License
+
+Copyright (c) 2017 Amit Kumar Gupta
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+---
+
+## fast-xml-builder 1.3.2
+
+Licence: MIT. Source: https://github.com/NaturalIntelligence/fast-xml-builder. Part of fast-xml-parser.
+
+~~~~text
+MIT License
+
+Copyright (c) 2026 Natural Intelligence
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+---
+
+## strnum 2.5.1
+
+Licence: MIT. Source: https://github.com/NaturalIntelligence/strnum. Part of fast-xml-parser.
+
+~~~~text
+MIT License
+
+Copyright (c) 2021 Natural Intelligence
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+---
+
+## anynum 1.0.1
+
+Licence: MIT. Source: https://github.com/NaturalIntelligence/anynum. Part of fast-xml-parser.
+
+Licence text: the same as for fast-xml-builder above.
+
+---
+
+## is-unsafe 2.0.3
+
+Licence: MIT. Source: https://github.com/NaturalIntelligence/is-unsafe. Part of fast-xml-parser.
+
+Licence text: the same as for fast-xml-builder above.
+
+---
+
+## path-expression-matcher 1.6.2
+
+Licence: MIT. Source: https://github.com/NaturalIntelligence/path-expression-matcher. Part of fast-xml-parser.
+
+~~~~text
+MIT License
+
+Copyright (c) 2024
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+---
+
+## xml-naming 0.3.1
+
+Licence: MIT. Source: https://github.com/NaturalIntelligence/xml-naming. Part of fast-xml-parser.
+
+Licence text: the same as for fast-xml-builder above.
+
+---
+
+## @nodable/entities 3.1.0
+
+Licence: MIT. Source: https://github.com/nodable/val-parsers. Part of fast-xml-parser.
+
+~~~~text
+MIT License (as declared in the package's package.json; the published
+package contains no licence file). Author: Amit Gupta.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+---
+
+## hash-wasm 4.13.0
+
+Licence: MIT. Source: https://github.com/Daninet/hash-wasm
+
+hash-wasm compiles C implementations to WebAssembly: Argon2 from the reference implementation by the Argon2 authors (CC0-1.0 or Apache-2.0, https://github.com/P-H-C/phc-winner-argon2) and bcrypt from crypt_blowfish by Solar Designer (public domain, or the cut-down BSD licence where that is not possible, https://www.openwall.com/crypt/). Only these two are included in this site.
+
+~~~~text
+MIT License
+
+Copyright (c) 2020 Dani Biró
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Embedded C implementations might use other, similarly permissive licenses.
+Check the beginning of the files from the /src directory.
+
+Special thank you to the authors of original C algorithms:
+- Alexander Peslyak <solar@openwall.com>
+- Aleksey Kravchenko <rhash.admin@gmail.com>
+- Colin Percival
+- Stephan Brumme <create@stephan-brumme.com>
+- Steve Reid <steve@edmweb.com>
+- Samuel Neves <sneves@dei.uc.pt>
+- Solar Designer <solar@openwall.com>
+- Project Nayuki
+- ARM Limited
+- Yanbo Li dreamfly281@gmail.com, goldboar@163.comYanbo Li
+- Mark Adler
+- Yann Collet
+~~~~
+
+---
+
+## EFF Large Wordlist 2016
+
+Licence: CC BY 3.0 US. Source: https://www.eff.org/dice
+
+Copied unchanged into src/tools/wordlists/eff-large.ts from the npm package @wordlist/english-eff 1.0.1.
+
+~~~~text
+EFF Large Wordlist for passphrases
+Copyright Electronic Frontier Foundation (https://www.eff.org/dice).
+
+Licensed under the Creative Commons Attribution 3.0 United States License
+(CC BY 3.0 US): https://creativecommons.org/licenses/by/3.0/us/
+
+The list is used unchanged, as published by the EFF in 2016 and as packaged
+in the npm package @wordlist/english-eff 1.0.1 (dist/data/long.json), which
+declares the MIT licence for its own code. Everyday Tools copies the word
+list into src/tools/wordlists/eff-large.ts.
 ~~~~

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { encodeFragment } from '../core/share';
 import { categoryTitle } from './meta';
-import { registry } from './registry';
+import { catalogue } from './registry';
 import { homePath, libraryPath, licencesPath, navigate, toolPath, workflowPath } from './router';
 import { useLibrary } from './storage';
 
@@ -31,18 +31,18 @@ export function CommandPalette() {
   const id = useId();
 
   const items = useMemo<Item[]>(() => {
-    const tool = (t: NonNullable<ReturnType<typeof registry.get>>): Item => ({ key: t.id, label: t.title, detail: categoryTitle(t.category), href: toolPath(t.slug) });
+    const tool = (t: NonNullable<ReturnType<typeof catalogue.get>>): Item => ({ key: t.id, label: t.title, detail: t.recipe ? `Workflow · ${categoryTitle(t.category)}` : categoryTitle(t.category), href: toolPath(t.slug) });
     const q = query.trim().toLowerCase();
     if (!q) {
       // Favourites and recent tools first, then the pages.
       const ids = [...new Set([...library.favourites, ...library.recent])];
-      return [...ids.flatMap((i) => (registry.get(i) ? [tool(registry.get(i)!)] : [])), ...PAGES].slice(0, MAX_ITEMS);
+      return [...ids.flatMap((i) => (catalogue.get(i) ? [tool(catalogue.get(i)!)] : [])), ...PAGES].slice(0, MAX_ITEMS);
     }
     const workflows = library.workflows
       .filter((w) => w.name.toLowerCase().includes(q))
       .map<Item>((w) => ({ key: `wf:${w.id}`, label: w.name, detail: 'Saved workflow', href: workflowPath(`${encodeFragment(w.document)}&saved=${encodeURIComponent(w.id)}`) }));
     const pages = PAGES.filter((p) => p.label.toLowerCase().includes(q));
-    return [...registry.search(q).map(tool), ...workflows, ...pages].slice(0, MAX_ITEMS);
+    return [...catalogue.search(q).map(tool), ...workflows, ...pages].slice(0, MAX_ITEMS);
   }, [query, library]);
 
   const open = () => {

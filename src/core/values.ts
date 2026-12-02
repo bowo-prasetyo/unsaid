@@ -1,10 +1,11 @@
 /** Turning values into text for copying and files for downloading. */
+import { stringifyJson } from '../tools/lib/json';
 import type { Diff, Table, TypedValue } from './types';
 
 /** RFC 4180 CSV: fields with the delimiter, quotes or line breaks are quoted; lines end with CRLF. */
 export function tableToCsv(table: Table, delimiter = ','): string {
   const field = (s: string) => (s.includes(delimiter) || /["\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  return [table.columns, ...table.rows].map((row) => row.map(field).join(delimiter)).join('\r\n');
+  return (table.columns.length ? [table.columns, ...table.rows] : table.rows).map((row) => row.map(field).join(delimiter)).join('\r\n');
 }
 
 /**
@@ -22,8 +23,16 @@ export function diffToText(diff: Diff): string {
     .join('\n');
 }
 
-/** What "Copy" puts on the clipboard. Tables are tab-separated, so they paste into spreadsheets as cells. */
-export function valueToClipboard(v: TypedValue): string {
+/** File extensions for common media types, for naming downloads. */
+const EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/bmp': 'bmp', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico', 'application/pdf': 'pdf', 'text/plain': 'txt' };
+export const extensionFor = (type: string) => EXTENSIONS[type] ?? 'bin';
+
+/**
+ * What "Copy" puts on the clipboard, or null when the value is not text
+ * (bytes: download them instead). Tables are tab-separated, so they paste
+ * into spreadsheets as cells.
+ */
+export function valueToClipboard(v: TypedValue): string | null {
   switch (v.type) {
     case 'text':
       return v.value;
@@ -33,20 +42,28 @@ export function valueToClipboard(v: TypedValue): string {
       return v.value.map((i) => (i.code ? `${i.label}:\n${i.value}` : `${i.label}: ${i.value}${i.note ? ` (${i.note})` : ''}`)).join('\n');
     case 'diff':
       return diffToText(v.value);
+    case 'json':
+      return stringifyJson(v.value, { indent: '  ' });
+    case 'bytes':
+      return null;
   }
 }
 
 /** What "Download" saves. */
-export function valueToFile(v: TypedValue, baseName: string): { name: string; type: string; content: string } {
+export function valueToFile(v: TypedValue, baseName: string): { name: string; type: string; content: string | Uint8Array<ArrayBuffer> } {
   switch (v.type) {
     case 'text':
       return { name: `${baseName}.txt`, type: 'text/plain;charset=utf-8', content: v.value };
     case 'table':
       return { name: `${baseName}.csv`, type: 'text/csv;charset=utf-8', content: tableToCsv(v.value) };
     case 'summary':
-      return { name: `${baseName}.txt`, type: 'text/plain;charset=utf-8', content: valueToClipboard(v) };
+      return { name: `${baseName}.txt`, type: 'text/plain;charset=utf-8', content: valueToClipboard(v)! };
     case 'diff':
       return { name: `${baseName}.${v.value.granularity === 'line' ? 'diff' : 'txt'}`, type: 'text/plain;charset=utf-8', content: diffToText(v.value) };
+    case 'json':
+      return { name: `${baseName}.json`, type: 'application/json', content: `${stringifyJson(v.value, { indent: '  ' })}\n` };
+    case 'bytes':
+      return { name: v.value.name ?? `${baseName}.${extensionFor(v.value.type)}`, type: v.value.type || 'application/octet-stream', content: new Uint8Array(v.value.bytes) };
   }
 }
 

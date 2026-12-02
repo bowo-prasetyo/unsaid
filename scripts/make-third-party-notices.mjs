@@ -22,24 +22,52 @@ export const REPOSITORY = 'https://github.com/bowo-prasetyo/tools';
 
 /**
  * Everything the built site contains that this project did not write.
- * - npm: the package (its version is read from node_modules)
+ * - npm: the package (its version is read from node_modules), or
+ *   version: for a component that is not an npm package of its own
  * - texts: licence files, relative to the repository root
  * - partOf: the component that brings it in
+ * - note: anything else the reader should know (provenance, embedded code)
  */
 const CATALOGUE = [
   { name: 'React', npm: 'react', license: 'MIT', source: 'https://github.com/facebook/react', usedFor: 'User interface', texts: ['node_modules/react/LICENSE'] },
   { name: 'React DOM', npm: 'react-dom', license: 'MIT', source: 'https://github.com/facebook/react', usedFor: 'User interface', texts: ['node_modules/react-dom/LICENSE'] },
   { name: 'Scheduler', npm: 'scheduler', license: 'MIT', source: 'https://github.com/facebook/react', usedFor: 'User interface', partOf: 'React DOM', texts: ['node_modules/scheduler/LICENSE'] },
   { name: 'YAML', npm: 'yaml', license: 'ISC', source: 'https://github.com/eemeli/yaml', usedFor: 'YAML to JSON and JSON to YAML', texts: ['node_modules/yaml/LICENSE'] },
+  { name: 'fast-xml-parser', npm: 'fast-xml-parser', license: 'MIT', source: 'https://github.com/NaturalIntelligence/fast-xml-parser', usedFor: 'XML to JSON and JSON to XML', texts: ['node_modules/fast-xml-parser/LICENSE'] },
+  { name: 'fast-xml-builder', npm: 'fast-xml-builder', license: 'MIT', source: 'https://github.com/NaturalIntelligence/fast-xml-builder', usedFor: 'JSON to XML', partOf: 'fast-xml-parser', texts: ['node_modules/fast-xml-builder/LICENSE'] },
+  { name: 'strnum', npm: 'strnum', license: 'MIT', source: 'https://github.com/NaturalIntelligence/strnum', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['node_modules/strnum/LICENSE'] },
+  { name: 'anynum', npm: 'anynum', license: 'MIT', source: 'https://github.com/NaturalIntelligence/anynum', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['node_modules/anynum/LICENSE'] },
+  { name: 'is-unsafe', npm: 'is-unsafe', license: 'MIT', source: 'https://github.com/NaturalIntelligence/is-unsafe', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['node_modules/is-unsafe/LICENSE'] },
+  { name: 'path-expression-matcher', npm: 'path-expression-matcher', license: 'MIT', source: 'https://github.com/NaturalIntelligence/path-expression-matcher', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['node_modules/path-expression-matcher/LICENSE'] },
+  { name: 'xml-naming', npm: 'xml-naming', license: 'MIT', source: 'https://github.com/NaturalIntelligence/xml-naming', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['node_modules/xml-naming/LICENSE'] },
+  { name: '@nodable/entities', npm: '@nodable/entities', license: 'MIT', source: 'https://github.com/nodable/val-parsers', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['scripts/licenses/nodable-entities.txt'] },
+  {
+    name: 'hash-wasm',
+    npm: 'hash-wasm',
+    license: 'MIT',
+    source: 'https://github.com/Daninet/hash-wasm',
+    usedFor: 'Argon2id and bcrypt password hashing (WebAssembly)',
+    note: 'hash-wasm compiles C implementations to WebAssembly: Argon2 from the reference implementation by the Argon2 authors (CC0-1.0 or Apache-2.0, https://github.com/P-H-C/phc-winner-argon2) and bcrypt from crypt_blowfish by Solar Designer (public domain, or the cut-down BSD licence where that is not possible, https://www.openwall.com/crypt/). Only these two are included in this site.',
+    texts: ['node_modules/hash-wasm/LICENSE'],
+  },
+  {
+    name: 'EFF Large Wordlist',
+    version: '2016',
+    license: 'CC BY 3.0 US',
+    source: 'https://www.eff.org/dice',
+    usedFor: 'Passphrase generator',
+    note: 'Copied unchanged into src/tools/wordlists/eff-large.ts from the npm package @wordlist/english-eff 1.0.1.',
+    texts: ['scripts/licenses/eff-large-wordlist.txt'],
+  },
 ];
 
 /** npm package names the catalogue covers. */
-export const listedPackages = () => CATALOGUE.map((c) => c.npm);
+export const listedPackages = () => CATALOGUE.filter((c) => c.npm).map((c) => c.npm);
 
 function resolved() {
   return CATALOGUE.map((c) => {
     for (const t of c.texts) if (!existsSync(new URL(t, ROOT))) throw new Error(`${c.name}: licence file ${t} is missing`);
-    return { ...c, version: installed(c.npm) };
+    return { ...c, version: c.npm ? installed(c.npm) : c.version };
   });
 }
 
@@ -66,6 +94,7 @@ export function notices() {
   const seen = new Map();
   for (const c of items) {
     out.push('---', '', `## ${c.name} ${c.version}`, '', `Licence: ${c.license}. Source: ${c.source}${c.partOf ? `. Part of ${c.partOf}.` : ''}`, '');
+    if (c.note) out.push(c.note, '');
     for (const t of c.texts) {
       const text = read(t);
       const same = seen.get(text);

@@ -57,3 +57,42 @@ export function generatePassword(params: ParamValues): string {
   }
   throw new ToolError('Could not generate a password with these settings.');
 }
+
+/** Random words from the EFF Large Wordlist (loaded on first use). */
+export async function generatePassphrase(count: number, separator: string, capitalize: boolean, digit: boolean, pick: (n: number) => number = randomIndex): Promise<string> {
+  const { EFF_LARGE_WORDLIST: list } = await import('../wordlists/eff-large');
+  const words = Array.from({ length: count }, () => list[pick(list.length)]!);
+  const shaped = capitalize ? words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)) : words;
+  if (digit) {
+    const i = pick(shaped.length);
+    shaped[i] += String(pick(10));
+  }
+  return shaped.join(separator);
+}
+
+/** OWASP's recommended minimums (Password Storage Cheat Sheet): Argon2id with 19 MiB, 2 passes, 1 lane; bcrypt cost 10. */
+export async function passwordHash(password: string, o: { mode: string; algorithm: string; hash: string; memory: number; iterations: number; parallelism: number; cost: number }): Promise<string> {
+  if (password === '') throw new ToolError('Enter a password.');
+  const { argon2id, argon2Verify, bcrypt, bcryptVerify } = await import('hash-wasm');
+  if (o.mode === 'verify') {
+    const hash = o.hash.trim();
+    if (hash === '') throw new ToolError('Paste the hash to check the password against.');
+    let ok: boolean;
+    try {
+      if (hash.startsWith('$argon2')) ok = await argon2Verify({ password, hash });
+      else if (/^\$2[abxy]\$\d\d\$/.test(hash)) ok = await bcryptVerify({ password, hash });
+      else throw new ToolError('This is not an Argon2 ($argon2…) or bcrypt ($2b$…) hash.');
+    } catch (error) {
+      if (error instanceof ToolError) throw error;
+      throw new ToolError(`The hash could not be read: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    return ok ? 'Match: the password is correct for this hash.' : 'No match: the password does not fit this hash.';
+  }
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  if (o.algorithm === 'bcrypt') {
+    // bcrypt silently ignores everything after 72 bytes; say so instead.
+    if (new TextEncoder().encode(password).length > 72) throw new ToolError('bcrypt only uses the first 72 bytes of a password. Use a shorter password or Argon2id.');
+    return bcrypt({ password, salt, costFactor: o.cost, outputType: 'encoded' });
+  }
+  return argon2id({ password, salt, parallelism: o.parallelism, iterations: o.iterations, memorySize: o.memory * 1024, hashLength: 32, outputType: 'encoded' });
+}

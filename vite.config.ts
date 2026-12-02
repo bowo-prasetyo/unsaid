@@ -17,12 +17,13 @@ const SITE_URL = process.env.SITE_URL?.replace(/\/?$/, '/') ?? '';
  * Content-Security-Policy for production builds: the page may not contact
  * any other origin, so what users type cannot leave the device even if a
  * dependency tried. Not applied in development, where Vite's client needs
- * inline scripts. Add 'wasm-unsafe-eval' to script-src only when a tool
- * ships WebAssembly (docs/SPEC.md §6).
+ * inline scripts. 'wasm-unsafe-eval' is there for the WebAssembly password
+ * hashing; it allows compiling WebAssembly, not eval() (docs/SPEC.md §6).
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // 'wasm-unsafe-eval' lets the page compile WebAssembly (the password hash tool). It does not allow eval().
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "connect-src 'self'",

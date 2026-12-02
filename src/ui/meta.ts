@@ -1,5 +1,5 @@
 import { CATEGORIES } from '../core/registry';
-import { registry } from './registry';
+import { catalogue } from './registry';
 import type { Route } from './router';
 
 export const APP_NAME = 'Everyday Tools';
@@ -25,7 +25,7 @@ export function pageMeta(route: Route): PageMeta {
     case 'licences':
       return { title: `Licences · ${APP_NAME}`, description: `${APP_NAME} is free software under the Mozilla Public License 2.0. The open-source software it includes, with versions and licences.`, canonicalPath: '/licences' };
     case 'tool': {
-      const tool = registry.bySlugName(route.slug);
+      const tool = catalogue.bySlugName(route.slug);
       if (!tool) return { title: `Page not found · ${APP_NAME}`, description: APP_DESCRIPTION, canonicalPath: null };
       return { title: `${tool.title}: free and private · ${APP_NAME}`, description: tool.summary, canonicalPath: `/${tool.slug}` };
     }
@@ -43,7 +43,7 @@ export function headTags(meta: PageMeta, siteUrl: string, route?: Route): string
   else if (siteUrl) {
     const url = siteUrl + meta.canonicalPath.replace(/^\//, '');
     tags.push(`<link rel="canonical" href="${escape(url)}" />`, `<meta property="og:url" content="${escape(url)}" />`);
-    const tool = route?.page === 'tool' ? registry.bySlugName(route.slug) : undefined;
+    const tool = route?.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
     if (tool) {
       // Structured data for search engines. A data block, not a script: the CSP does not need to allow it.
       const data = {

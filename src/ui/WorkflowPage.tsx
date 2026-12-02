@@ -6,7 +6,11 @@ import { decodeFragment, encodeFragment, fromDocument, toDocument, WorkflowForma
 import type { ValueType } from '../core/types';
 import { Link } from './Link';
 import { ParamForm } from './ParamForm';
-import { registry } from './registry';
+import { fromText, jsonAsText } from '../tools/adapters';
+import { getRegistry } from './registry';
+
+/** The full registry: pages.ts loads every category before this page renders. */
+const reg = getRegistry;
 import { downloadText as download } from './download';
 import { libraryPath, toolPath, workflowPath } from './router';
 import { saveWorkflow, useLibrary } from './storage';
@@ -20,7 +24,7 @@ interface EditorStep extends Step {
 
 let nextKey = 1;
 const editorStep = (tool: string, params?: Step['params']): EditorStep => {
-  const def = registry.get(tool);
+  const def = reg().get(tool);
   return { key: nextKey++, tool, params: params ?? (def ? defaultParams(def.params) : {}) };
 };
 
@@ -45,7 +49,7 @@ const EXAMPLES: { name: string; input: string; steps: [string, Step['params']?][
 /** The type flowing out of step `i` (or into the first step when i = -1), when the chain up to it is valid. */
 function typeAfter(steps: readonly Step[], i: number): ValueType {
   let type: ValueType = WORKFLOW_INPUT;
-  for (let j = 0; j <= i; j++) type = registry.get(steps[j]!.tool)?.output ?? type;
+  for (let j = 0; j <= i; j++) type = reg().get(steps[j]!.tool)?.output ?? type;
   return type;
 }
 
@@ -66,7 +70,7 @@ export function WorkflowPage() {
   useEffect(() => {
     const load = () => {
       try {
-        const doc = decodeFragment(window.location.hash, registry);
+        const doc = decodeFragment(window.location.hash, reg());
         if (!doc) return;
         setSteps(doc.steps.map((s) => editorStep(s.tool, s.params)));
         if (doc.input !== undefined) setInput(doc.input);
@@ -85,16 +89,16 @@ export function WorkflowPage() {
     return () => window.removeEventListener('hashchange', load);
   }, []);
 
-  const checks = checkSteps(steps, registry);
+  const checks = checkSteps(steps, reg());
   const paramProblems = steps.map((s) => {
-    const tool = registry.get(s.tool);
+    const tool = reg().get(s.tool);
     return tool ? paramErrors(tool.params, s.params) : {};
   });
   const runnable = steps.length > 0 && checks.every((c) => c === null) && paramProblems.every((p) => Object.keys(p).length === 0);
-  const needsInput = registry.get(steps[0]?.tool ?? '')?.input !== null;
+  const needsInput = reg().get(steps[0]?.tool ?? '')?.input !== null;
 
   const state = useLiveResult<StepResult[]>(
-    (signal) => (runnable && (!needsInput || input !== '') ? runSteps(input, steps, registry, { signal, runner: runIsolated }) : undefined),
+    (signal) => (runnable && (!needsInput || input !== '') ? runSteps(input, steps, reg(), { signal, runner: runIsolated, adapters: { fromText, jsonAsText } }) : undefined),
     [input, steps, runnable, needsInput],
   );
   const results = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
@@ -108,7 +112,7 @@ export function WorkflowPage() {
     });
 
   const loadExample = (ex: (typeof EXAMPLES)[number]) => {
-    setSteps(ex.steps.map(([tool, params]) => editorStep(tool, params ? { ...defaultParams(registry.get(tool)!.params), ...params } : undefined)));
+    setSteps(ex.steps.map(([tool, params]) => editorStep(tool, params ? { ...defaultParams(reg().get(tool)!.params), ...params } : undefined)));
     setInput(ex.input);
     setSavedId(undefined);
     setName(ex.name);
@@ -116,7 +120,7 @@ export function WorkflowPage() {
   };
 
   const share = async () => {
-    const fragment = encodeFragment(toDocument(steps, registry, shareInput ? { input } : {}));
+    const fragment = encodeFragment(toDocument(steps, reg(), shareInput ? { input } : {}));
     const url = new URL(workflowPath(fragment), window.location.href).href;
     window.history.replaceState(null, '', url);
     try {
@@ -129,7 +133,7 @@ export function WorkflowPage() {
 
   const importFile = async (file: File) => {
     try {
-      const doc = fromDocument(JSON.parse(await file.text()), registry);
+      const doc = fromDocument(JSON.parse(await file.text()), reg());
       setSteps(doc.steps.map((s) => editorStep(s.tool, s.params)));
       if (doc.input !== undefined) setInput(doc.input);
       setMessage({ kind: 'info', text: `Imported ${doc.name ?? file.name}.` });
@@ -140,14 +144,14 @@ export function WorkflowPage() {
 
   const save = async (asNew: boolean) => {
     const finalName = name.trim() || 'Untitled workflow';
-    const id = await saveWorkflow(finalName, toDocument(steps, registry, { name: finalName, ...(shareInput ? { input } : {}) }), asNew ? undefined : savedId);
+    const id = await saveWorkflow(finalName, toDocument(steps, reg(), { name: finalName, ...(shareInput ? { input } : {}) }), asNew ? undefined : savedId);
     setSavedId(id);
     setName(finalName);
     setMessage({ kind: 'info', text: `Saved “${finalName}” in your library, in this browser.` });
   };
 
   const lastType = typeAfter(steps, steps.length - 1);
-  const addable = compatibleTools(registry, lastType, steps.length === 0);
+  const addable = compatibleTools(reg(), lastType, steps.length === 0);
 
   return (
     <article className="workflow">
@@ -181,9 +185,9 @@ export function WorkflowPage() {
 
       <ol className="steps">
         {steps.map((step, i) => {
-          const tool = registry.get(step.tool);
+          const tool = reg().get(step.tool);
           const result = results?.[i];
-          const choices = compatibleTools(registry, typeAfter(steps, i - 1), i === 0);
+          const choices = compatibleTools(reg(), typeAfter(steps, i - 1), i === 0);
           const prefix = `${id}-s${step.key}`;
           return (
             <li key={step.key} className="panel step" aria-labelledby={`${prefix}-h`}>
@@ -195,7 +199,7 @@ export function WorkflowPage() {
                 <select
                   id={`${prefix}-tool`}
                   value={step.tool}
-                  onChange={(e) => update(i, { tool: e.target.value, params: defaultParams(registry.get(e.target.value)?.params ?? []) })}
+                  onChange={(e) => update(i, { tool: e.target.value, params: defaultParams(reg().get(e.target.value)?.params ?? []) })}
                 >
                   {!choices.some((t) => t.id === step.tool) && <option value={step.tool}>{tool?.title ?? step.tool} (does not fit here)</option>}
                   {choices.map((t) => (
@@ -300,7 +304,7 @@ export function WorkflowPage() {
             <button type="button" onClick={share}>
               Copy share link
             </button>
-            <button type="button" onClick={() => download('workflow.json', JSON.stringify(toDocument(steps, registry, { ...(name.trim() ? { name: name.trim() } : {}), ...(shareInput ? { input } : {}) }), null, 2), 'application/json')}>
+            <button type="button" onClick={() => download('workflow.json', JSON.stringify(toDocument(steps, reg(), { ...(name.trim() ? { name: name.trim() } : {}), ...(shareInput ? { input } : {}) }), null, 2), 'application/json')}>
               Export as file
             </button>
           </div>

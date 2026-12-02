@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import type { TypedValue } from '../core/types';
-import { valueToClipboard, valueToFile } from '../core/values';
+import { useEffect, useState } from 'react';
+import type { Bytes, TypedValue } from '../core/types';
+import { formatNumber, valueToClipboard, valueToFile } from '../core/values';
+import { stringifyJson } from '../tools/lib/json';
 
 const MAX_ROWS = 500;
 
@@ -48,6 +49,14 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
         </div>
       );
     }
+    case 'json':
+      return (
+        <pre className="output-text" tabIndex={0} aria-label={label}>
+          {stringifyJson(value.value, { indent: '  ' })}
+        </pre>
+      );
+    case 'bytes':
+      return <BytesView value={value.value} label={label} />;
     case 'table': {
       const { columns, rows } = value.value;
       return (
@@ -85,9 +94,10 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
 /** Copy and Download buttons for a result. */
 export function ValueActions({ value, fileName }: { value: TypedValue; fileName: string }) {
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const text = valueToClipboard(value);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(valueToClipboard(value));
+      await navigator.clipboard.writeText(text ?? '');
       setCopied('copied');
     } catch {
       setCopied('failed');
@@ -105,15 +115,41 @@ export function ValueActions({ value, fileName }: { value: TypedValue; fileName:
   };
   return (
     <div className="actions">
-      <button type="button" onClick={copy}>
-        Copy
-      </button>
+      {text !== null && (
+        <button type="button" onClick={copy}>
+          Copy
+        </button>
+      )}
       <button type="button" onClick={download}>
-        Download {value.type === 'table' ? 'CSV' : ''}
+        Download {value.type === 'table' ? 'CSV' : value.type === 'json' ? 'JSON' : value.type === 'bytes' ? 'file' : ''}
       </button>
       <span role="status" className="muted">
         {copied === 'copied' ? 'Copied' : copied === 'failed' ? 'Could not copy: select the text and copy it yourself' : ''}
       </span>
     </div>
+  );
+}
+
+export const formatBytes = (n: number) => (n < 1024 ? `${formatNumber(n)} bytes` : n < 1024 ** 2 ? `${formatNumber(n / 1024, 3)} KiB` : `${formatNumber(n / 1024 ** 2, 3)} MiB`);
+
+/** Bytes: a preview when they are a raster image the browser can show, and always the size and type. */
+function BytesView({ value, label }: { value: Bytes; label: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  // SVG is not previewed: an <img> would not run its scripts, but there is no need to take the chance.
+  const previewable = /^image\/(png|jpeg|gif|webp|bmp|avif|x-icon|vnd\.microsoft\.icon)$/.test(value.type);
+  useEffect(() => {
+    if (!previewable) return;
+    const u = URL.createObjectURL(new Blob([new Uint8Array(value.bytes)], { type: value.type }));
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [value, previewable]);
+  return (
+    <figure className="bytes" aria-label={label}>
+      {url && <img src={url} alt={value.name ? `Preview of ${value.name}` : 'Preview of the image'} />}
+      <figcaption className="muted">
+        {value.name ? `${value.name} · ` : ''}
+        {value.type || 'unknown type'} · {formatBytes(value.bytes.length)}
+      </figcaption>
+    </figure>
   );
 }

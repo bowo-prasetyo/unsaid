@@ -130,3 +130,66 @@ export function describeColor(input: string): SummaryItem[] {
     { label: 'Contrast with black', value: ratio(vsBlack), note: vsBlack >= 4.5 ? 'Pass for text (AA)' : vsBlack >= 3 ? 'Large text only (AA)' : 'Fail for text' },
   ];
 }
+
+/** The most saturated in-gamut color at this lightness and hue, up to `chroma` (binary search on chroma). */
+export function gamutMap(l: number, chroma: number, h: number): [number, number, number] {
+  let lo = 0;
+  let hi = chroma;
+  if (oklchToRgb(l, hi, h).inGamut) return oklchToRgb(l, hi, h).rgb;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (oklchToRgb(l, mid, h).inGamut) lo = mid;
+    else hi = mid;
+  }
+  return oklchToRgb(l, lo, h).rgb;
+}
+
+const toHex = (rgb: readonly number[]) => `#${rgb.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')}`;
+
+/** Lightness of each step of a 50–950 scale, evenly spaced in perceived lightness. */
+export const SCALE = [
+  [50, 0.97],
+  [100, 0.93],
+  [200, 0.87],
+  [300, 0.78],
+  [400, 0.69],
+  [500, 0.6],
+  [600, 0.51],
+  [700, 0.43],
+  [800, 0.35],
+  [900, 0.27],
+  [950, 0.2],
+] as const;
+
+export function palette(input: string, scheme: string): SummaryItem[] {
+  const { color } = parseColor(input);
+  const base = rgbToOklch(color);
+  const swatch = (label: string, l: number, c: number, h: number): SummaryItem => {
+    const rgb = gamutMap(l, c, h);
+    const hex = toHex(rgb);
+    const ok = rgbToOklch({ r: rgb[0], g: rgb[1], b: rgb[2], a: 1 });
+    const white = contrastRatio(rgb.map(Math.round) as [number, number, number], [255, 255, 255]);
+    const black = contrastRatio(rgb.map(Math.round) as [number, number, number], [0, 0, 0]);
+    const [text, ratio] = white >= black ? ['white', white] : ['black', black];
+    return {
+      label,
+      value: hex,
+      swatch: hex,
+      note: `oklch(${round(ok.l, 3)} ${round(ok.c, 3)} ${round(ok.h, 1)}) · ${text}\u00a0text ${(Math.floor(ratio * 100) / 100).toFixed(2)}\u00a0:\u00a01${ratio >= 4.5 ? '' : ratio >= 3 ? ', large text only' : ', too low for text'}`,
+    };
+  };
+  if (scheme === 'scale') {
+    // Chroma tapers towards white and black, where strong colors cannot exist.
+    return SCALE.map(([step, l]) => swatch(String(step), l, base.c * (1 - Math.abs(l - 0.6) * 0.9), base.h));
+  }
+  const turns: Record<string, [string, number][]> = {
+    complementary: [['Base', 0], ['Complement', 180]],
+    analogous: [['−30°', -30], ['Base', 0], ['+30°', 30]],
+    triadic: [['Base', 0], ['+120°', 120], ['+240°', 240]],
+    tetradic: [['Base', 0], ['+90°', 90], ['+180°', 180], ['+270°', 270]],
+    split: [['Base', 0], ['+150°', 150], ['+210°', 210]],
+  };
+  const t = turns[scheme];
+  if (!t) throw new ToolError(`Unknown scheme “${scheme}”.`);
+  return t.map(([label, turn]) => swatch(label, base.l, base.c, (base.h + turn + 360) % 360));
+}

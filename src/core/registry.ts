@@ -1,3 +1,4 @@
+import type { Step } from './pipeline';
 import type { AnyTool, CategoryId } from './types';
 
 export interface Category {
@@ -28,41 +29,58 @@ export const RESERVED_SLUGS = new Set(['workflow', 'workflows', 'library', 'abou
 const ID = /^[a-z]+\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export class Registry {
-  private readonly byId = new Map<string, AnyTool>();
-  private readonly bySlug = new Map<string, AnyTool>();
+/**
+ * What the catalogue needs to know about a tool: enough to list it, find
+ * it, link to it and type-check a workflow, but not to run it. The page
+ * bundle carries this for every tool (src/tools/catalogue.json); full
+ * definitions load per category (docs/SPEC.md §5.5).
+ */
+export type CatalogueEntry = Pick<AnyTool, 'id' | 'slug' | 'category' | 'title' | 'summary' | 'keywords' | 'input' | 'output'> & {
+  /** Set for recipes: ready-made workflows listed like tools (src/tools/recipes.ts). */
+  recipe?: { steps: Step[]; about: string; example: string; inputLabel: string };
+};
 
-  constructor(tools: readonly AnyTool[]) {
-    for (const tool of tools) {
+export const toEntry = (t: AnyTool): CatalogueEntry => ({
+  id: t.id,
+  slug: t.slug,
+  category: t.category,
+  title: t.title,
+  summary: t.summary,
+  ...(t.keywords?.length ? { keywords: t.keywords } : {}),
+  input: t.input,
+  output: t.output,
+});
+
+export class Catalogue<T extends CatalogueEntry = CatalogueEntry> {
+  private readonly byId = new Map<string, T>();
+  private readonly bySlug = new Map<string, T>();
+
+  constructor(entries: readonly T[]) {
+    for (const tool of entries) {
       if (!ID.test(tool.id)) throw new Error(`Invalid tool id "${tool.id}"`);
       if (!SLUG.test(tool.slug)) throw new Error(`Invalid slug "${tool.slug}"`);
       if (!tool.id.startsWith(`${tool.category}.`)) throw new Error(`Tool id "${tool.id}" must start with its category "${tool.category}."`);
       if (RESERVED_SLUGS.has(tool.slug)) throw new Error(`Slug "${tool.slug}" is reserved`);
       if (this.byId.has(tool.id)) throw new Error(`Duplicate tool id "${tool.id}"`);
       if (this.bySlug.has(tool.slug)) throw new Error(`Duplicate slug "${tool.slug}"`);
-      const keys = new Set<string>();
-      for (const p of tool.params) {
-        if (keys.has(p.key)) throw new Error(`Duplicate parameter "${p.key}" in ${tool.id}`);
-        keys.add(p.key);
-      }
       this.byId.set(tool.id, tool);
       this.bySlug.set(tool.slug, tool);
     }
   }
 
-  get(id: string): AnyTool | undefined {
+  get(id: string): T | undefined {
     return this.byId.get(id);
   }
 
-  bySlugName(slug: string): AnyTool | undefined {
+  bySlugName(slug: string): T | undefined {
     return this.bySlug.get(slug);
   }
 
-  list(): AnyTool[] {
+  list(): T[] {
     return [...this.byId.values()];
   }
 
-  inCategory(category: CategoryId): AnyTool[] {
+  inCategory(category: CategoryId): T[] {
     return this.list().filter((t) => t.category === category);
   }
 
@@ -71,7 +89,7 @@ export class Registry {
    * match somewhere; results are ordered by where they matched (title first,
    * then keywords, then the summary), keeping catalogue order for ties.
    */
-  search(query: string): AnyTool[] {
+  search(query: string): T[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length === 0) return this.list();
     const scored = this.list().flatMap((t, index) => {
@@ -91,3 +109,20 @@ export class Registry {
     return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((x) => x.t);
   }
 }
+
+/** Fully defined tools: what workflows and tool pages run. */
+export class Registry extends Catalogue<AnyTool> {
+  constructor(tools: readonly AnyTool[]) {
+    super(tools);
+    for (const tool of tools) {
+      const keys = new Set<string>();
+      for (const p of tool.params) {
+        if (keys.has(p.key)) throw new Error(`Duplicate parameter "${p.key}" in ${tool.id}`);
+        keys.add(p.key);
+      }
+    }
+  }
+}
+
+/** Anything that can look a tool up by id. */
+export type ToolLookup = Pick<Registry, 'get'>;
