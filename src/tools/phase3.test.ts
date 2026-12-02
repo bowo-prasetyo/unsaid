@@ -4,7 +4,7 @@ import { palette } from './impl/color';
 import { base64ToImage, detectImage, imageInfo, imageToBase64 } from './impl/images';
 import { queryJson } from './impl/jsonquery';
 import { generatePassphrase, passwordHash } from './impl/security';
-import { jsonToXml, xmlToJson } from './impl/xml';
+import { jsonToXml, tableToXml, xmlElementName, xmlToJson } from './impl/xml';
 import { parseJson, stringifyJson } from './lib/json';
 import { EFF_LARGE_WORDLIST } from './wordlists/eff-large';
 
@@ -45,6 +45,13 @@ describe('XML ⇄ JSON', () => {
     expect(out).toBe('<catalog lang="en">\n  <book id="b1">\n    <price>12345678901234567890</price>\n  </book>\n  <book id="b2">\n    <title>A &amp; B</title>\n  </book>\n</catalog>\n');
     expect(jsonToXml(parseJson('[1,2]'), true, 'list')).toBe('<?xml version="1.0" encoding="UTF-8"?>\n<list>\n  <item>1</item>\n  <item>2</item>\n</list>\n');
     expect(() => jsonToXml(parseJson('{"2nd":1}'), false, 'root')).toThrow('cannot be an XML element name');
+  });
+  it('writes a table as XML, adjusting headers that cannot be element names', () => {
+    expect(['first name', '2024', '', 'a/b', 'xmlns', 'ok.v-2'].map(xmlElementName)).toEqual(['first_name', '_2024', 'column_3', 'a_b', '_xmlns', 'ok.v-2']);
+    const table = { columns: ['id', 'note'], rows: [['00123', '<b>'], ['7', '']] };
+    expect(tableToXml(table, false, 'books', 'book')).toBe('<books>\n  <book>\n    <id>00123</id>\n    <note>&lt;b&gt;</note>\n  </book>\n  <book>\n    <id>7</id>\n    <note/>\n  </book>\n</books>\n');
+    expect(tableToXml({ columns: ['a'], rows: [] }, false, 'root', 'item')).toBe('<root/>\n');
+    expect(() => tableToXml(table, false, 'root', 'a b')).toThrow('Row element: “a b” cannot be an XML element name.');
   });
 });
 

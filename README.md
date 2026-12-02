@@ -11,7 +11,7 @@
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
-- Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/files)
+- Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/files). Matching pages link to each other; the links are in `src/ui/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
 - License: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page.
 
 ## Tools
@@ -20,14 +20,14 @@
 |---|---|
 | Text | Word counter, case converter, text compare, find and replace, sort lines, slug generator, lorem ipsum |
 | Developer | JSON formatter, Base64, URL encoder, regex tester, JWT decoder, UUID generator, number base converter |
-| Data | JSON query, JSON to table, CSV viewer, filter and sort a table, table to CSV, table to JSON, YAML to JSON, JSON to YAML, XML to JSON, JSON to XML |
+| Data | JSON query, JSON to table, CSV viewer, filter and sort a table, table to CSV, table to JSON, table to XML, YAML to JSON, JSON to YAML, XML to JSON, JSON to XML |
 | Mathematics | Calculator, percentage calculator, statistics |
 | Date and time | Date difference, time zone converter, Unix timestamp converter |
 | Units | Length, weight, volume, area, temperature, speed, pressure, energy, time duration and data size converters |
 | Color | Color converter (HEX, RGB, HSL, OKLCH), color palette generator, contrast checker (WCAG 2.2) |
 | Security | Hash generator (SHA family, MD5), HMAC generator, password generator, passphrase generator (EFF word list), password hash generator (Argon2id, bcrypt) |
 | Images | Image info, image to Base64, Base64 to image |
-| Ready-made workflows | CSV to JSON, JSON to CSV, XML to CSV, YAML to CSV, XML to YAML, extract email addresses, extract URLs (ready-made workflows with their own pages) |
+| Ready-made workflows | CSV to JSON, JSON to CSV, CSV to XML, CSV to YAML, XML to CSV, YAML to CSV, XML to YAML, extract email addresses, extract URLs (ready-made workflows with their own pages) |
 
 Each tool has its own page at `/<slug>`, for example `/json-formatter`. Press Ctrl+K (⌘K on a Mac) anywhere to jump to a tool. Favourite tools and saved workflows are kept in your browser's library (`/library`), which you can export and import; nothing is uploaded. What you type on a page, and the workflow you are building, are kept in the tab, so going Back or reloading loses nothing; passwords, tokens and secret keys are never kept.
 

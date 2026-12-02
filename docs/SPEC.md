@@ -1,6 +1,6 @@
 # Unsaid: Product and Technical Specification
 
-Status: **Draft v0.4** · Covers the product direction and the architecture. Implemented in this repository: Phases 1 to 3. That is the core engine (registry, typed workflows with `json` and `bytes` values, share format, isolated runner), a page bundle that carries only a catalogue while definitions, implementations and pages load on demand, pre-rendered tool and recipe pages, offline support, the local library, the command palette, the Licences page, 51 tools and 7 recipes.
+Status: **Draft v0.4** · Covers the product direction and the architecture. Implemented in this repository: Phases 1 to 3. That is the core engine (registry, typed workflows with `json` and `bytes` values, share format, isolated runner), a page bundle that carries only a catalogue while definitions, implementations and pages load on demand, pre-rendered tool and recipe pages, offline support, the local library, the command palette, the Licences page, 52 tools and 9 recipes.
 
 ---
 
@@ -29,7 +29,7 @@ What sets it apart is that the tools are **connected**. Every tool is a function
 | Heavy machinery | Worker pools, OPFS, WebAssembly codecs | Mostly none; isolation only where input can make work unbounded |
 | Chaining | Workflows over files | Workflows over typed values |
 
-Where the two meet, they link to each other instead of duplicating work. A tool or recipe here that Unsent does for whole files ends with a "Working with files?" note linking to Unsent's page for it (`src/ui/sister.tsx`, which also holds Unsent's address), and Unsent's matching pages link back. The two lists name each other's slugs, so a rename in either app means updating both. The hash generator hashes text and points to Unsent's streaming checksums for files. Data tools here work on pasted text, and Unsent converts whole files. Image tools here (Phase 3) work on a pasted or dropped single image for inspection, and Unsent does batch conversion.
+Where the two meet, they link to each other instead of duplicating work. A tool or recipe here that Unsent does for whole files ends with a "Working with files?" note linking to Unsent's page for it (`src/ui/sister.tsx`), and Unsent's matching pages link back. The links, and Unsent's address, are data in `src/ui/sister-links.json` (Unsent's are in its `src/landing/sister-links.json`). `scripts/check-sister-links.mjs`, the same script in both repositories, checks them in CI (`.github/workflows/sister-links.yml`): every page Unsent links to, as listed on Unsent's main branch, must exist in this build, so renaming or removing one fails the pull request; and every page linked here must be in Unsent's live sitemap, which warns on pull requests (Unsent may not have deployed a new page yet) and fails the daily run. To rename a linked page, keep the old one until Unsent links to the new one. Table tools point to Unsent's Excel conversions, and image info to Unsent's file type checker. The hash generator hashes text and points to Unsent's streaming checksums for files. Data tools here work on pasted text, and Unsent converts whole files. Image tools here (Phase 3) work on a pasted or dropped single image for inspection, and Unsent does batch conversion.
 
 The two apps share patterns (operation registry, parameter schema, pre-rendering, service worker), not code. Once the patterns have settled in both, a shared package can be extracted (§10).
 
@@ -311,6 +311,7 @@ Status: ✅ implemented, ◻ planned. Phase in brackets. Notes record the correc
 | CSV viewer (CSV to table) | ✅ [1] | RFC 4180, delimiter detection, ragged rows padded, every cell text (leading zeros kept) |
 | Table to CSV | ✅ [1] | RFC 4180 quoting, CRLF |
 | Table to JSON | ✅ [1] | Optional type detection; `00123` stays a string because it is not a JSON number |
+| Table to XML | ✅ | One element per row (`item` by default) in a root you name, one child per column; headers that are not XML names are adjusted (`first name` → `first_name`, `2024` → `_2024`, empty → `column_3`); every value text |
 | YAML ⇄ JSON | ✅ [2] | The `yaml` package (ISC), loaded lazily; YAML 1.2 (so `yes` stays text); integers of any size exact; several documents become a list; alias expansion capped at 1,000 (no "billion laughs"); JSON → YAML quotes strings that would change meaning |
 | XML ⇄ JSON | ✅ [3] | `fast-xml-parser`, loaded lazily. Attributes as `@name`, element text next to attributes as `#text`, repeated elements as lists; optional "lists for records" so the shape does not depend on the count; every value stays text (08.95 is not 8.95); `<!ENTITY>` definitions refused; JSON → XML uses the same conventions so the two round-trip, keeps numbers exact, picks or wraps a root element, and rejects keys that cannot be XML names |
 | JSON query | ✅ [3] | A documented subset of JSONPath: keys, quoted keys, indexes (negative from the end), `[*]`, slices, `..` descent; a path with a wildcard returns a list, a plain path its one value or where it stopped; exact numbers |
@@ -379,6 +380,8 @@ Batch image work and format conversion stay in Unsent.
 | XML to CSV | XML to JSON (lists for records) → JSON query `*[*].*[*]` → JSON to table → Table to CSV |
 | YAML to CSV | YAML to JSON → JSON to table → Table to CSV |
 | XML to YAML | XML to JSON → JSON to YAML |
+| CSV to XML | CSV viewer → Table to XML |
+| CSV to YAML | CSV viewer → Table to JSON → JSON to YAML |
 | Extract email addresses | Regex tester → Filter and sort (keep Match) → Table to CSV (no header) → Sort lines (keep order, unique, ignoring case) |
 | Extract URLs | The same with a URL pattern that leaves out trailing punctuation |
 
@@ -418,6 +421,11 @@ A recipe is a good fit when people search for the conversion by name and the cha
 - ✅ Bug fixed on the way: pages of tools that take a table passed text to them and failed; they now read CSV
 - Decided against, with reasons: the `number`, `color` and `datetime` types (§5.2)
 - Not done, see §10: branching workflows, translations
+
+**Sister links (done)**
+- ✅ Links to Unsent as data shared with Unsent's CI, checked both ways by `scripts/check-sister-links.mjs` (§1.1)
+- ✅ Table to XML, and the CSV to XML and CSV to YAML recipes, matching Unsent's pages
+- ✅ Table tools link to Unsent's Excel conversions; image info to its file type checker
 
 **Possible Phase 4**
 - Translations, once the questions in §10 are answered

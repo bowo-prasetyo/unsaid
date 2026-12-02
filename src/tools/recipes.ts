@@ -99,6 +99,37 @@ export const RECIPES: RecipeDef[] = [
     ],
   },
   {
+    slug: 'csv-to-xml',
+    category: 'data',
+    title: 'CSV to XML',
+    summary: 'Convert CSV (or tab-separated text) to XML, with one element per row.',
+    about:
+      'Reads the CSV with the CSV viewer (delimiter detected, quoted fields handled, first row as the header), then writes each row as an <item> element with Table to XML, one child element per column. Headers that cannot be XML names are adjusted (“first name” becomes first_name). Every value stays text, so codes with leading zeros such as 00123 keep them.',
+    keywords: ['csv to xml converter', 'tsv to xml', 'spreadsheet to xml'],
+    inputLabel: 'CSV',
+    example: 'id,first name,city\n00123,Ada,"London, UK"\n00124,Grace,New York',
+    steps: [
+      { tool: 'data.csv-to-table', params: { delimiter: 'auto', header: true } },
+      { tool: 'data.table-to-xml', params: { declaration: true, root: 'root', row: 'item' } },
+    ],
+  },
+  {
+    slug: 'csv-to-yaml',
+    category: 'data',
+    title: 'CSV to YAML',
+    summary: 'Convert CSV (or tab-separated text) to a YAML list, one mapping per row.',
+    about:
+      'Reads the CSV with the CSV viewer, writes each row as a JSON object with Table to JSON, then writes YAML. Numbers, true and false become YAML values; codes with leading zeros such as 00123 are quoted, so they stay text when the YAML is read back.',
+    keywords: ['csv to yml', 'csv to yaml converter', 'spreadsheet to yaml'],
+    inputLabel: 'CSV',
+    example: 'id,name,active\n00123,Ada,true\n00124,Grace,false',
+    steps: [
+      { tool: 'data.csv-to-table', params: { delimiter: 'auto', header: true } },
+      { tool: 'data.table-to-json', params: { detectTypes: true } },
+      { tool: 'data.json-to-yaml', params: { indent: '2' } },
+    ],
+  },
+  {
     slug: 'extract-email-addresses',
     category: 'text',
     title: 'Extract email addresses',

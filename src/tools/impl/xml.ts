@@ -79,3 +79,27 @@ export function jsonToXml(json: JsonNode, declaration: boolean, rootName: string
   const xml = String(builder.build(value)).trim();
   return declaration ? `<?xml version="1.0" encoding="UTF-8"?>\n${xml}\n` : `${xml}\n`;
 }
+
+/**
+ * A header cell as an XML element name: runs of characters XML names cannot
+ * hold become "_", a name that cannot start one gets a leading "_", and an
+ * empty header is named after its column ("first name" → first_name,
+ * "2024" → _2024, "" in the third column → column_3).
+ */
+export function xmlElementName(header: string, index: number): string {
+  let name = header.trim().replace(/[^\w.-]+/g, '_');
+  if (name === '' || name === '_') return `column_${index + 1}`;
+  if (!/^[A-Za-z_]/.test(name) || /^xml/i.test(name)) name = `_${name}`;
+  return name;
+}
+
+/** A table as XML: one row element per row, one child element per column, every value as text. */
+export function tableToXml(table: { columns: string[]; rows: string[][] }, declaration: boolean, rootName: string, rowName: string): string {
+  for (const [what, name] of [['Root', rootName], ['Row', rowName]] as const) {
+    if (!NAME.test(name)) throw new ToolError(`${what} element: “${name}” cannot be an XML element name.`);
+  }
+  const names = table.columns.map(xmlElementName);
+  const rows: JsonNode[] = table.rows.map((r) => ({ t: 'object', entries: names.map((n, i): [string, JsonNode] => [n, { t: 'string', v: r[i] ?? '' }]) }));
+  const body: JsonNode = rows.length === 0 ? { t: 'string', v: '' } : { t: 'object', entries: [[rowName, { t: 'array', items: rows }]] };
+  return jsonToXml({ t: 'object', entries: [[rootName, body]] }, declaration, rootName);
+}

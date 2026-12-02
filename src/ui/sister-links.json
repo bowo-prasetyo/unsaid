@@ -1,0 +1,29 @@
+{
+  "$comment": "Pages of Unsent (the sister app for files) that pages here link to, keyed by this app's slug (tools and recipes). Unsent keeps the links back in bowo-prasetyo/files, src/landing/sister-links.json. scripts/check-sister-links.mjs checks both directions in CI (docs/SPEC.md §1.1).",
+  "sister": "Unsent",
+  "repo": "bowo-prasetyo/files",
+  "list": "src/landing/sister-links.json",
+  "site": "https://bowo-prasetyo.github.io/files/",
+  "page": "tools/{slug}",
+  "links": {
+    "json-formatter": { "slug": "json-formatter", "title": "JSON formatter and validator" },
+    "yaml-to-json": { "slug": "yaml-to-json", "title": "YAML to JSON converter" },
+    "json-to-yaml": { "slug": "json-to-yaml", "title": "JSON to YAML converter" },
+    "xml-to-json": { "slug": "xml-to-json", "title": "XML to JSON converter" },
+    "json-to-xml": { "slug": "json-to-xml", "title": "JSON to XML converter" },
+    "csv-to-json": { "slug": "csv-to-json", "title": "CSV to JSON converter" },
+    "json-to-csv": { "slug": "json-to-csv", "title": "JSON to CSV converter" },
+    "xml-to-csv": { "slug": "xml-to-csv", "title": "XML to CSV converter" },
+    "yaml-to-csv": { "slug": "yaml-to-csv", "title": "YAML to CSV converter" },
+    "csv-to-xml": { "slug": "csv-to-xml", "title": "CSV to XML converter" },
+    "csv-to-yaml": { "slug": "csv-to-yaml", "title": "CSV to YAML converter" },
+    "xml-to-yaml": { "slug": "xml-to-yaml", "title": "XML to YAML converter" },
+    "table-to-xml": { "slug": "csv-to-xml", "title": "CSV to XML converter", "does": "converts whole CSV files to XML, many at once" },
+    "table-to-json": { "slug": "csv-to-json", "title": "CSV to JSON converter", "does": "converts whole CSV files to JSON, many at once" },
+    "csv-viewer": { "slug": "csv-to-excel", "title": "CSV to Excel converter", "does": "turns whole CSV files into Excel workbooks, leading zeros and all" },
+    "json-to-table": { "slug": "json-to-excel", "title": "JSON to Excel converter", "does": "turns whole JSON files into Excel workbooks" },
+    "table-to-csv": { "slug": "excel-to-csv", "title": "Excel to CSV converter", "does": "turns Excel workbooks into CSV files, many at once" },
+    "hash-generator": { "slug": "checksum-calculator", "title": "file checksum calculator", "does": "hashes files of any size, streaming them, many at once" },
+    "image-info": { "slug": "file-type-checker", "title": "file type checker", "does": "identifies many files at once by their content, and shows the camera details and GPS location in photos" }
+  }
+}
