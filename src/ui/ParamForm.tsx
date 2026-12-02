@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { TextParam } from '../core/types';
 import type { ParamDef, ParamValues } from '../core/types';
 
 interface Props {
@@ -44,7 +45,7 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
           );
         }
         return (
-          <div key={def.key} className="field">
+          <div key={def.key} className={def.type === 'text' && def.multiline ? 'field field-wide' : 'field'}>
             <label htmlFor={id}>{def.label}</label>
             {def.type === 'select' ? (
               <select {...common} value={String(values[def.key])} onChange={(e) => set(def.key, e.target.value)}>
@@ -56,10 +57,21 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
               </select>
             ) : def.type === 'number' ? (
               <NumberInput common={common} value={values[def.key]} onChange={(v) => set(def.key, v)} />
+            ) : def.multiline ? (
+              <textarea
+                {...common}
+                className="input"
+                rows={8}
+                spellCheck={false}
+                placeholder={def.placeholder}
+                value={String(values[def.key] ?? '')}
+                onChange={(e) => set(def.key, e.target.value)}
+              />
             ) : (
               <input
                 type="text"
                 {...common}
+                list={def.suggestions ? `${id}-list` : undefined}
                 className={def.code ? 'code' : undefined}
                 spellCheck={def.code ? false : undefined}
                 autoComplete="off"
@@ -68,6 +80,7 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
                 onChange={(e) => set(def.key, e.target.value)}
               />
             )}
+            {def.type === 'text' && def.suggestions && <Suggestions id={`${id}-list`} def={def} />}
             {extras}
           </div>
         );
@@ -95,5 +108,18 @@ function NumberInput({ common, value, onChange }: { common: object; value: unkno
         onChange(n);
       }}
     />
+  );
+}
+
+/** A datalist filled after mounting, so pre-rendered markup does not depend on the browser (time zone lists differ). */
+function Suggestions({ id, def }: { id: string; def: TextParam }) {
+  const [values, setValues] = useState<readonly string[]>([]);
+  useEffect(() => setValues(def.suggestions?.() ?? []), [def]);
+  return (
+    <datalist id={id}>
+      {values.map((v) => (
+        <option key={v} value={v} />
+      ))}
+    </datalist>
   );
 }

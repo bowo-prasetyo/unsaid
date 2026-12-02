@@ -1,5 +1,7 @@
-import { defineTool, ToolError, type Table } from '../core/types';
-import { parseJson, stringifyJson } from './lib/json';
+import { defineTool, ToolError } from '../core/types';
+
+/** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
+const impl = () => import('./impl/developer');
 
 export const jsonFormatter = defineTool({
   id: 'developer.json-format',
@@ -28,39 +30,11 @@ export const jsonFormatter = defineTool({
     },
     { key: 'sortKeys', type: 'boolean', label: 'Sort keys', default: false },
   ],
-  run: (text, params) => {
+  run: async (text, params) => {
     const indent = params.indent === 'minify' ? '' : params.indent === 'tab' ? '\t' : ' '.repeat(Number(params.indent));
-    return stringifyJson(parseJson(text), { indent, sortKeys: params.sortKeys === true });
+    return (await impl()).formatJson(text, indent, params.sortKeys === true);
   },
 });
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(binary);
-}
-
-export function base64Encode(text: string, urlSafe: boolean): string {
-  const b64 = bytesToBase64(new TextEncoder().encode(text));
-  return urlSafe ? b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b64;
-}
-
-export function base64Decode(text: string): string {
-  // Accept both alphabets, any whitespace (wrapped lines) and missing padding.
-  const clean = text.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
-  const invalid = /[^A-Za-z0-9+/=]/.exec(clean);
-  if (invalid) throw new ToolError(`Not Base64: "${invalid[0]}" is not a Base64 character.`);
-  const body = clean.replace(/=+$/, '');
-  if (body.includes('=')) throw new ToolError('Not Base64: "=" padding can only appear at the end.');
-  if (body.length % 4 === 1) throw new ToolError('Not Base64: the length is wrong, so some characters are missing.');
-  const binary = atob(body + '='.repeat((4 - (body.length % 4)) % 4));
-  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    throw new ToolError(`The decoded data (${bytes.length} bytes) is not UTF-8 text, so it may be a file or an image rather than text.`);
-  }
-}
 
 export const base64 = defineTool({
   id: 'developer.base64',
@@ -86,7 +60,10 @@ export const base64 = defineTool({
     },
     { key: 'urlSafe', type: 'boolean', label: 'URL-safe alphabet (- and _, no padding)', default: false, help: 'Used when encoding.' },
   ],
-  run: (text, params) => (params.mode === 'decode' ? base64Decode(text) : base64Encode(text, params.urlSafe === true)),
+  run: async (text, params) => {
+    const { base64Decode, base64Encode } = await impl();
+    return params.mode === 'decode' ? base64Decode(text) : base64Encode(text, params.urlSafe === true);
+  },
 });
 
 export const urlEncoder = defineTool({
@@ -133,42 +110,6 @@ export const urlEncoder = defineTool({
   },
 });
 
-const MAX_MATCHES = 10_000;
-
-export function regexMatches(text: string, pattern: string, flags: string): Table {
-  if (pattern === '') throw new ToolError('Enter a pattern.');
-  let re: RegExp;
-  try {
-    re = new RegExp(pattern, flags.includes('g') ? flags : `${flags}g`);
-  } catch (error) {
-    throw new ToolError(`Invalid pattern: ${error instanceof Error ? error.message.replace(/^Invalid regular expression: /, '') : String(error)}`);
-  }
-  const rows: string[][] = [];
-  let groupNames: string[] = [];
-  let groupCount = 0;
-  for (const m of text.matchAll(re)) {
-    if (rows.length === 0) {
-      groupCount = m.length - 1;
-      groupNames = m.groups ? Object.keys(m.groups) : [];
-    }
-    rows.push([String(rows.length + 1), String(m.index), m[0], ...m.slice(1).map((g) => g ?? '')]);
-    if (rows.length >= MAX_MATCHES) break;
-  }
-  // Named groups are also numbered; label each numbered column with its name where it has one.
-  const names = new Map<number, string>();
-  if (rows.length > 0 && groupNames.length > 0) {
-    const source = re.source;
-    let n = 0;
-    for (const g of source.matchAll(/\\.|\[(?:\\.|[^\]])*\]|\((\?<([A-Za-z_$][\w$]*)>|\?[:=!]|\?<[=!])?/g)) {
-      if (!g[0].startsWith('(')) continue;
-      if (g[1] === undefined || g[2] !== undefined) n++;
-      if (g[2] !== undefined) names.set(n, g[2]);
-    }
-  }
-  const columns = ['#', 'Index', 'Match', ...Array.from({ length: groupCount }, (_, i) => names.get(i + 1) ?? `Group ${i + 1}`)];
-  return { columns, rows };
-}
-
 export const regexTester = defineTool({
   id: 'developer.regex',
   slug: 'regex-tester',
@@ -190,58 +131,13 @@ export const regexTester = defineTool({
     { key: 'dotAll', type: 'boolean', label: '. matches line breaks (s)', default: false },
     { key: 'unicode', type: 'boolean', label: 'Unicode (u)', default: true },
   ],
-  run: (text, params) =>
-    regexMatches(
+  run: async (text, params) =>
+    (await impl()).regexMatches(
       text,
       String(params.pattern),
       (params.ignoreCase ? 'i' : '') + (params.multiline ? 'm' : '') + (params.dotAll ? 's' : '') + (params.unicode ? 'u' : ''),
     ),
 });
-
-type Random = (bytes: Uint8Array<ArrayBuffer>) => Uint8Array;
-const cryptoRandom: Random = (b) => crypto.getRandomValues(b);
-
-const formatUuid = (b: Uint8Array) => {
-  const hex = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-};
-
-/** Random UUIDs (RFC 9562 version 4): 122 random bits. */
-export function uuidV4(random: Random = cryptoRandom): string {
-  const b = random(new Uint8Array(16));
-  b[6] = (b[6]! & 0x0f) | 0x40;
-  b[8] = (b[8]! & 0x3f) | 0x80;
-  return formatUuid(b);
-}
-
-/**
- * Time-ordered UUIDs (RFC 9562 version 7): a 48-bit Unix time in
- * milliseconds, then random bits. Within one batch the 12-bit rand_a field
- * is a counter that starts at a random value (RFC 9562 §6.2, method 1), so
- * the UUIDs sort in the order they were made even within one millisecond.
- */
-export function uuidV7Batch(count: number, now: () => number = Date.now, random: Random = cryptoRandom): string[] {
-  const out: string[] = [];
-  let ms = now();
-  let counter = -1;
-  for (let i = 0; i < count; i++) {
-    const b = random(new Uint8Array(16));
-    const t = now();
-    if (t > ms || counter < 0) {
-      ms = Math.max(t, ms);
-      counter = ((b[6]! << 8) | b[7]!) & 0x7ff; // leave half the space for increments
-    } else if (++counter > 0xfff) {
-      ms++; // counter exhausted: borrow the next millisecond, as the RFC allows
-      counter = ((b[6]! << 8) | b[7]!) & 0x7ff;
-    }
-    for (let j = 0; j < 6; j++) b[j] = Math.floor(ms / 2 ** (8 * (5 - j))) & 0xff;
-    b[6] = 0x70 | (counter >> 8);
-    b[7] = counter & 0xff;
-    b[8] = (b[8]! & 0x3f) | 0x80;
-    out.push(formatUuid(b));
-  }
-  return out;
-}
 
 export const uuidGenerator = defineTool({
   id: 'developer.uuid',
@@ -261,9 +157,60 @@ export const uuidGenerator = defineTool({
     { key: 'uppercase', type: 'boolean', label: 'Upper case', default: false },
     { key: 'hyphens', type: 'boolean', label: 'Hyphens', default: true },
   ],
-  run: (_input, params) => {
+  run: async (_input, params) => {
+    const { uuidV4, uuidV7Batch } = await impl();
     const count = Number(params.count);
     const ids = params.version === 'v7' ? uuidV7Batch(count) : Array.from({ length: count }, () => uuidV4());
     return ids.map((id) => (params.uppercase ? id.toUpperCase() : id)).map((id) => (params.hyphens ? id : id.replace(/-/g, ''))).join('\n');
   },
+});
+
+export const jwtDecoder = defineTool({
+  id: 'developer.jwt',
+  slug: 'jwt-decoder',
+  category: 'developer',
+  title: 'JWT decoder',
+  summary: 'Decode a JSON Web Token to read its header, payload and expiry time.',
+  about:
+    'Shows the header and payload as formatted JSON and turns the iat, nbf and exp times into dates. The signature is not verified: decoding only reads what the token says, and anyone can write a token that says anything. Tokens are decoded on this page and never sent anywhere, but treat real tokens as passwords.',
+  keywords: ['jwt', 'json web token', 'decode token', 'bearer token'],
+  input: 'text',
+  output: 'summary',
+  inputLabel: 'Token',
+  example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI5MjAwfQ.c2lnbmF0dXJl',
+  params: [],
+  run: async (text) => (await impl()).decodeJwt(text),
+});
+
+export const numberBaseConverter = defineTool({
+  id: 'developer.number-base',
+  slug: 'number-base-converter',
+  category: 'developer',
+  title: 'Number base converter',
+  summary: 'Convert whole numbers between decimal, hexadecimal, octal, binary and any base from 2 to 36.',
+  about:
+    'Works with integers of any size, exactly (BigInt), so 2^128 converts without rounding. With “Detect”, a 0x prefix means hexadecimal, 0b binary and 0o octal; anything else is decimal. Spaces, underscores and apostrophes between digits are ignored.',
+  keywords: ['hex to decimal', 'binary to decimal', 'decimal to hex', 'radix', 'base converter'],
+  input: 'text',
+  output: 'summary',
+  inputLabel: 'Number',
+  example: '0xFF_FF',
+  params: [
+    {
+      key: 'from',
+      type: 'select',
+      label: 'Input base',
+      default: 'auto',
+      options: [
+        { value: 'auto', label: 'Detect (0x, 0b, 0o prefixes)' },
+        { value: '2', label: 'Binary (2)' },
+        { value: '8', label: 'Octal (8)' },
+        { value: '10', label: 'Decimal (10)' },
+        { value: '16', label: 'Hexadecimal (16)' },
+        { value: '36', label: 'Base 36' },
+      ],
+    },
+    { key: 'custom', type: 'number', label: 'Also show base', default: 36, min: 2, max: 36, integer: true },
+  ],
+  run: async (text, params) => (await impl()).convertBase(text, params.from === 'auto' ? 'auto' : Number(params.from), Number(params.custom)),
 });

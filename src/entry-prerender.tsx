@@ -26,6 +26,7 @@ export function routes(): { path: string; file: string }[] {
     { path: '/', file: 'index.html' },
     { path: '/workflow', file: 'workflow.html' },
     { path: '/licences', file: 'licences.html' },
+    { path: '/library', file: 'library.html' },
     // "x.html", not "x/index.html": GitHub Pages serves /x from x.html directly, while a folder would redirect /x to /x/.
     ...registry.list().map((t) => ({ path: `/${t.slug}`, file: `${t.slug}.html` })),
     { path: '/404', file: '404.html' },
@@ -35,12 +36,13 @@ export function routes(): { path: string; file: string }[] {
 export function prerender(siteUrl: string): PrerenderedPage[] {
   return routes().map(({ path, file }) => {
     const urlPath = withBase(path);
-    const meta = pageMeta(parseRoute(urlPath));
+    const route = parseRoute(urlPath);
+    const meta = pageMeta(route);
     const html = renderToString(
       <StrictMode>
         <App path={urlPath} />
       </StrictMode>,
     );
-    return { path, file, html, title: meta.title, description: meta.description, head: headTags(meta, siteUrl), indexable: meta.canonicalPath === path };
+    return { path, file, html, title: meta.title, description: meta.description, head: headTags(meta, siteUrl, route), indexable: meta.canonicalPath === path };
   });
 }

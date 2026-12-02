@@ -19,7 +19,7 @@ test('home lists tools and search filters them', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1, name: 'Everyday tools' })).toBeVisible();
   await expect(page.getByRole('link', { name: /JSON formatter/ })).toBeVisible();
-  await page.getByLabel('Find a tool').fill('sha256');
+  await page.getByLabel('Find a tool').fill('md5');
   await expect(page.getByRole('heading', { name: '1 tool' })).toBeVisible();
   await page.getByRole('link', { name: /Hash generator/ }).click();
   await expect(page).toHaveURL(/\/tools\/hash-generator$/);

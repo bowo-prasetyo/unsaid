@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { contrastChecker, contrastRatio, parseHex } from './color';
-import { generatePassword, hashText, passwordGenerator, randomIndex } from './security';
+import { passwordGenerator } from './security';
+import { randomIndex } from './lib/random';
+import { generatePassword, hashText } from './impl/security';
 import { convertLinear, LENGTH_UNITS } from './units';
 
 const convertLength = (v: number, from: string) => convertLinear(LENGTH_UNITS, v, from);

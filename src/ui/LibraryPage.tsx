@@ -1,0 +1,147 @@
+import { useRef, useState } from 'react';
+import { toExport } from '../core/library';
+import { encodeFragment, WorkflowFormatError } from '../core/share';
+import { downloadText } from './download';
+import { Link } from './Link';
+import { registry } from './registry';
+import { homePath, toolPath, workflowPath } from './router';
+import { clearLibrary, deleteWorkflow, importLibrary, toggleFavourite, useLibrary } from './storage';
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+/** Saved workflows and favourite tools, stored in this browser, with export, import and clearing. */
+export function LibraryPage() {
+  const { library, loaded, persistent } = useLibrary();
+  const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const empty = library.workflows.length === 0 && library.favourites.length === 0;
+
+  const importFile = async (file: File) => {
+    try {
+      const r = await importLibrary(JSON.parse(await file.text()));
+      setMessage({
+        kind: 'info',
+        text: `Imported ${file.name}: ${r.added} ${r.added === 1 ? 'workflow' : 'workflows'} added${r.skipped ? `, ${r.skipped} already here` : ''}${r.favourites ? `, ${r.favourites} new ${r.favourites === 1 ? 'favourite' : 'favourites'}` : ''}.`,
+      });
+    } catch (error) {
+      setMessage({ kind: 'error', text: error instanceof WorkflowFormatError ? error.message : `Could not read ${file.name}: it is not a library or workflow file.` });
+    }
+  };
+
+  return (
+    <article>
+      <nav aria-label="Breadcrumb" className="breadcrumb">
+        <Link href={homePath()}>All tools</Link> <span aria-hidden="true">›</span> Library
+      </nav>
+      <h1>Your library</h1>
+      <p className="lead">Favourite tools and saved workflows. They are stored in this browser only, never uploaded. Export them to keep a copy or move them to another browser.</p>
+
+      {loaded && !persistent && (
+        <p className="error" role="alert">
+          This browser does not let the site store data (private browsing can do this), so your library will be lost when you close the page. Export it to keep it.
+        </p>
+      )}
+      {message && (
+        <p className={message.kind === 'error' ? 'error' : 'info'} role={message.kind === 'error' ? 'alert' : 'status'}>
+          {message.text}
+        </p>
+      )}
+
+      <section className="panel" aria-labelledby="workflows-heading">
+        <h2 id="workflows-heading">Saved workflows</h2>
+        {!loaded ? (
+          <p className="muted">Loading…</p>
+        ) : library.workflows.length === 0 ? (
+          <p className="muted">
+            None yet. Build one in the <Link href={workflowPath()}>workflow builder</Link> and choose “Save”.
+          </p>
+        ) : (
+          <ul className="list">
+            {library.workflows.map((w) => (
+              <li key={w.id}>
+                <div>
+                  <Link href={workflowPath(`${encodeFragment(w.document)}&saved=${encodeURIComponent(w.id)}`)}>{w.name}</Link>
+                  <span className="muted">
+                    {' '}
+                    · {w.document.steps.map((s) => registry.get(s.tool)?.title ?? s.tool).join(' → ')} · saved {dateFormat.format(w.updated)}
+                  </span>
+                </div>
+                <button type="button" onClick={() => void deleteWorkflow(w.id)} aria-label={`Delete ${w.name}`}>
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="panel" aria-labelledby="favourites-heading">
+        <h2 id="favourites-heading">Favourite tools</h2>
+        {library.favourites.length === 0 ? (
+          <p className="muted">None yet. Use “Add to favourites” on any tool page; favourites appear first on the home page.</p>
+        ) : (
+          <ul className="list">
+            {library.favourites.map((id) => {
+              const tool = registry.get(id)!;
+              return (
+                <li key={id}>
+                  <Link href={toolPath(tool.slug)}>{tool.title}</Link>
+                  <button type="button" onClick={() => void toggleFavourite(id)} aria-label={`Remove ${tool.title} from favourites`}>
+                    Remove
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="panel" aria-labelledby="data-heading">
+        <h2 id="data-heading">Your data</h2>
+        <div className="actions">
+          <button type="button" className="primary" disabled={empty} onClick={() => downloadText('everyday-tools-library.json', JSON.stringify(toExport(library), null, 2), 'application/json')}>
+            Export library
+          </button>
+          <button type="button" onClick={() => fileInput.current?.click()}>
+            Import a file…
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void importFile(file);
+              e.target.value = '';
+            }}
+          />
+          {confirmClear ? (
+            <>
+              <button
+                type="button"
+                className="danger"
+                onClick={() => {
+                  void clearLibrary();
+                  setConfirmClear(false);
+                  setMessage({ kind: 'info', text: 'Everything this site stored in this browser has been removed.' });
+                }}
+              >
+                Yes, remove everything
+              </button>
+              <button type="button" onClick={() => setConfirmClear(false)}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setConfirmClear(true)}>
+              Clear all data…
+            </button>
+          )}
+        </div>
+        <p className="help">Importing adds to your library: nothing is overwritten. Recently used tools are not exported.</p>
+      </section>
+    </article>
+  );
+}

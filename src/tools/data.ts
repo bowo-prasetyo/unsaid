@@ -1,7 +1,8 @@
-import { defineTool, ToolError, type Table } from '../core/types';
+import { defineTool } from '../core/types';
 import { tableToCsv } from '../core/values';
-import { detectDelimiter, parseCsv } from './lib/csv';
-import { nodeToCell, parseJson, type JsonNode } from './lib/json';
+
+/** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
+const impl = () => import('./impl/data');
 
 const DELIMITERS = { comma: ',', semicolon: ';', tab: '\t', pipe: '|' } as const;
 const delimiterOptions = [
@@ -10,36 +11,6 @@ const delimiterOptions = [
   { value: 'tab', label: 'Tab' },
   { value: 'pipe', label: 'Pipe ( | )' },
 ];
-
-/** Make every row as wide as the header, padding short rows and naming extra columns. */
-function rectangular(columns: string[], rows: string[][]): Table {
-  const width = Math.max(columns.length, ...rows.map((r) => r.length));
-  const cols = [...columns];
-  for (let i = cols.length; i < width; i++) cols.push(`Column ${i + 1}`);
-  return { columns: cols, rows: rows.map((r) => (r.length === width ? r : [...r, ...Array<string>(width - r.length).fill('')])) };
-}
-
-export function jsonToTable(text: string): Table {
-  const root = parseJson(text);
-  const records: JsonNode[] = root.t === 'array' ? root.items : [root];
-  if (records.length === 0) return { columns: [], rows: [] };
-  if (records.every((r) => r.t === 'array')) {
-    return rectangular([], records.map((r) => (r.t === 'array' ? r.items.map(nodeToCell) : [])));
-  }
-  if (!records.every((r) => r.t === 'object')) throw new ToolError('To make a table, the JSON must be an object, a list of objects or a list of lists.');
-  // Columns: every key, in the order first seen.
-  const columns: string[] = [];
-  const seen = new Set<string>();
-  for (const r of records) if (r.t === 'object') for (const [k] of r.entries) if (!seen.has(k)) seen.add(k), columns.push(k);
-  const rows = records.map((r) => {
-    const map = new Map(r.t === 'object' ? r.entries : []);
-    return columns.map((c) => {
-      const v = map.get(c);
-      return v ? nodeToCell(v) : '';
-    });
-  });
-  return { columns, rows };
-}
 
 export const jsonToTableTool = defineTool({
   id: 'data.json-to-table',
@@ -54,7 +25,7 @@ export const jsonToTableTool = defineTool({
   inputLabel: 'JSON',
   example: '[\n  {"id": "00123", "name": "Ada", "score": 98.50},\n  {"id": "00124", "name": "Grace", "tags": ["navy", "cobol"]}\n]',
   params: [],
-  run: (text) => jsonToTable(text),
+  run: async (text) => (await impl()).jsonToTable(text),
 });
 
 export const csvToTable = defineTool({
@@ -73,12 +44,7 @@ export const csvToTable = defineTool({
     { key: 'delimiter', type: 'select', label: 'Delimiter', default: 'auto', options: [{ value: 'auto', label: 'Detect' }, ...delimiterOptions] },
     { key: 'header', type: 'boolean', label: 'First row is a header', default: true },
   ],
-  run: (text, params) => {
-    const delimiter = params.delimiter === 'auto' ? detectDelimiter(text) : DELIMITERS[params.delimiter as keyof typeof DELIMITERS];
-    const rows = parseCsv(text, delimiter);
-    if (rows.length === 0) return { columns: [], rows: [] };
-    return params.header ? rectangular(rows[0]!, rows.slice(1)) : rectangular([], rows);
-  },
+  run: async (text, params) => (await impl()).csvToTable(text, params.delimiter === 'auto' ? null : DELIMITERS[params.delimiter as keyof typeof DELIMITERS], params.header === true),
 });
 
 export const tableToCsvTool = defineTool({
@@ -95,21 +61,6 @@ export const tableToCsvTool = defineTool({
   run: (table, params) => tableToCsv(table, DELIMITERS[params.delimiter as keyof typeof DELIMITERS]),
 });
 
-const JSON_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
-
-export function tableToJson(table: Table, detectTypes: boolean): string {
-  const cell = (v: string) => {
-    if (detectTypes) {
-      if (JSON_NUMBER.test(v)) return v;
-      if (v === 'true' || v === 'false') return v;
-      if (v === '') return 'null';
-    }
-    return JSON.stringify(v);
-  };
-  const lines = table.rows.map((r) => `  {${table.columns.map((c, i) => `${JSON.stringify(c)}: ${cell(r[i] ?? '')}`).join(', ')}}`);
-  return lines.length === 0 ? '[]' : `[\n${lines.join(',\n')}\n]`;
-}
-
 export const tableToJsonTool = defineTool({
   id: 'data.table-to-json',
   slug: 'table-to-json',
@@ -121,5 +72,94 @@ export const tableToJsonTool = defineTool({
   input: 'table',
   output: 'text',
   params: [{ key: 'detectTypes', type: 'boolean', label: 'Detect numbers, true/false and empty cells', default: true }],
-  run: (table, params) => tableToJson(table, params.detectTypes === true),
+  run: async (table, params) => (await impl()).tableToJson(table, params.detectTypes === true),
+});
+
+const indentOptions = [
+  { value: '2', label: '2 spaces' },
+  { value: '4', label: '4 spaces' },
+];
+
+export const yamlToJsonTool = defineTool({
+  id: 'data.yaml-to-json',
+  slug: 'yaml-to-json',
+  category: 'data',
+  title: 'YAML to JSON',
+  summary: 'Convert YAML (Kubernetes manifests, CI configs, front matter) to JSON, with errors pointing to the line.',
+  about:
+    'Follows YAML 1.2, so “yes” and “no” stay text, as in modern parsers. Integers of any size stay exact. Several documents separated by --- become a JSON list. Anchors and aliases are expanded (at most 1,000, so a “billion laughs” file cannot exhaust memory). For YAML files, Unsent converts whole files.',
+  keywords: ['yml to json', 'yaml parser', 'yaml converter'],
+  input: 'text',
+  output: 'text',
+  inputLabel: 'YAML',
+  example: 'name: everyday-tools\nversion: 2\nid: 12345678901234567890\nsteps:\n  - checkout\n  - run: npm test\n    env: { CI: true }\nenabled: yes',
+  params: [{ key: 'indent', type: 'select', label: 'Indentation', default: '2', options: [...indentOptions, { value: 'minify', label: 'Minify' }] }],
+  run: async (text, params) => (await import('./impl/yaml')).yamlToJson(text, params.indent === 'minify' ? '' : ' '.repeat(Number(params.indent))),
+});
+
+export const jsonToYamlTool = defineTool({
+  id: 'data.json-to-yaml',
+  slug: 'json-to-yaml',
+  category: 'data',
+  title: 'JSON to YAML',
+  summary: 'Convert JSON to readable YAML.',
+  about: 'Strings that YAML would otherwise read as something else (“true”, “1.0”, “null”, “2026-01-01”) are quoted so the YAML means exactly what the JSON did. Whole numbers of any size stay exact; long lines are never folded.',
+  keywords: ['json to yml', 'yaml converter'],
+  input: 'text',
+  output: 'text',
+  inputLabel: 'JSON',
+  example: '{"name":"everyday-tools","version":"1.0","id":12345678901234567890,"tags":["data","yaml"],"nested":{"enabled":true,"note":null}}',
+  params: [{ key: 'indent', type: 'select', label: 'Indentation', default: '2', options: indentOptions }],
+  run: async (text, params) => (await import('./impl/yaml')).jsonToYaml(text, Number(params.indent)),
+});
+
+export const tableQuery = defineTool({
+  id: 'data.table-query',
+  slug: 'table-filter-sort',
+  category: 'data',
+  title: 'Filter and sort a table',
+  summary: 'Keep the rows that match a condition, sort by a column, and choose which columns to keep.',
+  about:
+    'Columns can be named (in any case) or numbered from 1. Numbers are compared and sorted by value, so 9 comes before 10; text is compared without regard to case. Empty cells always sort last. Use it in a workflow after the CSV viewer or JSON to table, then save the result as CSV or JSON.',
+  keywords: ['csv filter', 'sort csv', 'select columns', 'table query'],
+  input: 'table',
+  output: 'table',
+  params: [
+    { key: 'filterColumn', type: 'text', label: 'Filter on column', default: '', placeholder: 'Name or number (empty for no filter)' },
+    {
+      key: 'operator',
+      type: 'select',
+      label: 'Condition',
+      default: 'contains',
+      options: [
+        { value: 'contains', label: 'contains' },
+        { value: 'not-contains', label: 'does not contain' },
+        { value: 'equals', label: 'equals' },
+        { value: 'not-equals', label: 'does not equal' },
+        { value: 'starts-with', label: 'starts with' },
+        { value: 'ends-with', label: 'ends with' },
+        { value: '>', label: 'is greater than' },
+        { value: '>=', label: 'is at least' },
+        { value: '<', label: 'is less than' },
+        { value: '<=', label: 'is at most' },
+        { value: 'empty', label: 'is empty' },
+        { value: 'not-empty', label: 'is not empty' },
+      ],
+    },
+    { key: 'value', type: 'text', label: 'Value', default: '' },
+    { key: 'sortColumn', type: 'text', label: 'Sort by column', default: '', placeholder: 'Name or number (empty to keep the order)' },
+    { key: 'sortOrder', type: 'select', label: 'Sort order', default: 'asc', options: [{ value: 'asc', label: 'Ascending (A → Z, 1 → 9)' }, { value: 'desc', label: 'Descending (Z → A, 9 → 1)' }] },
+    { key: 'columns', type: 'text', label: 'Keep columns', default: '', placeholder: 'e.g. name, city (empty for all)' },
+    { key: 'limit', type: 'number', label: 'Keep the first rows (0 for all)', default: 0, min: 0, integer: true },
+  ],
+  run: async (table, params) =>
+    (await impl()).queryTable(table, {
+      columns: String(params.columns),
+      filterColumn: String(params.filterColumn),
+      operator: String(params.operator),
+      value: String(params.value),
+      sortColumn: String(params.sortColumn),
+      sortOrder: params.sortOrder === 'desc' ? 'desc' : 'asc',
+      limit: Number(params.limit),
+    }),
 });

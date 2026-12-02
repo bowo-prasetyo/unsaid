@@ -16,16 +16,38 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
       return (
         <dl className="summary" aria-label={label}>
           {value.value.map((item) => (
-            <div key={item.label}>
+            <div key={item.label} className={item.code ? 'summary-code' : undefined}>
               <dt>{item.label}</dt>
               <dd>
-                {item.value}
+                {item.swatch && <span className="swatch" style={{ background: item.swatch }} aria-hidden="true" />}
+                {item.code ? <pre tabIndex={0}>{item.value}</pre> : item.value}
                 {item.note && <span className={`note ${item.note === 'Pass' ? 'pass' : item.note === 'Fail' ? 'fail' : ''}`}>{item.note}</span>}
               </dd>
             </div>
           ))}
         </dl>
       );
+    case 'diff': {
+      const { ops, granularity } = value.value;
+      // A removal directly followed by an addition is one change (a replacement).
+      const changes = ops.filter((o, i) => o.op !== 'equal' && !(o.op === 'insert' && ops[i - 1]?.op === 'delete')).length;
+      return (
+        <div className={`diff diff-${granularity}`} tabIndex={0} role="region" aria-label={label}>
+          <p className="muted diff-summary">{changes === 0 ? 'No differences.' : `${changes} ${changes === 1 ? 'change' : 'changes'}. Removed text is struck through, added text is underlined.`}</p>
+          <pre>
+            {ops.map((o, i) =>
+              o.op === 'equal' ? (
+                <span key={i}>{o.text}</span>
+              ) : o.op === 'insert' ? (
+                <ins key={i}>{o.text}</ins>
+              ) : (
+                <del key={i}>{o.text}</del>
+              ),
+            )}
+          </pre>
+        </div>
+      );
+    }
     case 'table': {
       const { columns, rows } = value.value;
       return (

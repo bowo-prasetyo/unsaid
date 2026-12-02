@@ -231,3 +231,77 @@ export const temperatureConverter = defineTool({
   ],
   run: (_input, params) => convertTemperature(Number(params.value), String(params.from) as keyof typeof TEMPERATURE),
 });
+
+/** Pascals. */
+export const PRESSURE_UNITS: readonly Unit[] = [
+  { value: 'Pa', label: 'Pascals', factor: 1 },
+  { value: 'hPa', label: 'Hectopascals', factor: 100 },
+  { value: 'kPa', label: 'Kilopascals', factor: 1e3 },
+  { value: 'MPa', label: 'Megapascals', factor: 1e6 },
+  { value: 'bar', label: 'Bars', factor: 1e5 },
+  { value: 'mbar', label: 'Millibars', factor: 100 },
+  { value: 'atm', label: 'Standard atmospheres', factor: 101325 },
+  { value: 'psi', label: 'Pounds per square inch', factor: (0.45359237 * 9.80665) / 0.0254 ** 2 },
+  { value: 'mmHg', label: 'Millimetres of mercury', factor: 133.322387415 },
+  { value: 'inHg', label: 'Inches of mercury', factor: 3386.388640341 },
+  { value: 'Torr', label: 'Torr', factor: 101325 / 760 },
+];
+
+/** Joules. */
+export const ENERGY_UNITS: readonly Unit[] = [
+  { value: 'J', label: 'Joules', factor: 1 },
+  { value: 'kJ', label: 'Kilojoules', factor: 1e3 },
+  { value: 'MJ', label: 'Megajoules', factor: 1e6 },
+  { value: 'cal', label: 'Calories', factor: 4.184 },
+  { value: 'kcal', label: 'Kilocalories (food Calories)', factor: 4184 },
+  { value: 'Wh', label: 'Watt-hours', factor: 3600 },
+  { value: 'kWh', label: 'Kilowatt-hours', factor: 3.6e6 },
+  { value: 'BTU', label: 'British thermal units', factor: 1055.05585262 },
+  { value: 'ft·lbf', label: 'Foot-pounds', factor: 0.3048 * 0.45359237 * 9.80665 },
+  { value: 'eV', label: 'Electronvolts', factor: 1.602176634e-19 },
+];
+
+/** Seconds. */
+export const DURATION_UNITS: readonly Unit[] = [
+  { value: 'ms', label: 'Milliseconds', factor: 0.001 },
+  { value: 's', label: 'Seconds', factor: 1 },
+  { value: 'min', label: 'Minutes', factor: 60 },
+  { value: 'h', label: 'Hours', factor: 3600 },
+  { value: 'd', label: 'Days', factor: 86400 },
+  { value: 'wk', label: 'Weeks', factor: 604800 },
+  { value: 'mo', label: 'Months (average)', factor: 2629746 },
+  { value: 'yr', label: 'Years (average)', factor: 31556952 },
+];
+
+export const pressureConverter = unitTool({
+  name: 'pressure',
+  slug: 'pressure-converter',
+  title: 'Pressure converter',
+  summary: 'Convert between pascals, bar, atmospheres, psi, mmHg and inHg.',
+  about: 'A standard atmosphere is exactly 101,325 Pa and a bar exactly 100,000 Pa; psi follows from the exact pound and inch and standard gravity (9.80665 m/s²). Tyre pressures in psi are gauge pressures, above the surrounding air.',
+  keywords: ['psi to bar', 'bar to psi', 'kpa', 'tyre pressure', 'atm'],
+  units: PRESSURE_UNITS,
+  defaultFrom: 'bar',
+});
+
+export const energyConverter = unitTool({
+  name: 'energy',
+  slug: 'energy-converter',
+  title: 'Energy converter',
+  summary: 'Convert between joules, calories, kilocalories, kilowatt-hours, BTU and electronvolts.',
+  about: 'Calories are thermochemical calories (exactly 4.184 J); the “Calories” on food labels are kilocalories. The BTU is the international table BTU. An electronvolt is exactly 1.602176634 × 10⁻¹⁹ J since the 2019 SI redefinition.',
+  keywords: ['kcal to kj', 'calories to joules', 'kwh', 'btu'],
+  units: ENERGY_UNITS,
+  defaultFrom: 'kcal',
+});
+
+export const durationConverter = unitTool({
+  name: 'duration',
+  slug: 'time-duration-converter',
+  title: 'Time duration converter',
+  summary: 'Convert between milliseconds, seconds, minutes, hours, days, weeks, months and years.',
+  about: 'Months and years have different lengths, so averages over the 400-year Gregorian cycle are used: a year is 365.2425 days and a month a twelfth of that (30.436875 days). For the exact span between two dates, use the date difference tool.',
+  keywords: ['seconds to hours', 'minutes to hours', 'days to weeks', 'time converter'],
+  units: DURATION_UNITS,
+  defaultFrom: 'h',
+});

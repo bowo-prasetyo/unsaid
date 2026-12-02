@@ -3,8 +3,10 @@ import { Home } from './Home';
 import { Link } from './Link';
 import { APP_NAME, pageMeta } from './meta';
 import { registry } from './registry';
+import { CommandPalette, openCommandPalette } from './CommandPalette';
+import { LibraryPage } from './LibraryPage';
 import { LicencesPage } from './LicencesPage';
-import { homePath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
+import { homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
 import { ToolPage } from './ToolPage';
 import { WorkflowPage } from './WorkflowPage';
 
@@ -17,10 +19,16 @@ export function App({ path }: { path?: string }) {
     document.title = pageMeta(route).title;
   }, [pathname]);
 
+  // Marks the page as interactive (hydrated), for tests and tools that need to know.
+  useEffect(() => {
+    document.documentElement.dataset.ready = 'true';
+  }, []);
+
   let page;
   if (route.page === 'home') page = <Home />;
   else if (route.page === 'workflow') page = <WorkflowPage />;
   else if (route.page === 'licences') page = <LicencesPage />;
+  else if (route.page === 'library') page = <LibraryPage />;
   else if (tool) page = <ToolPage key={tool.id} tool={tool} />;
   else
     page = (
@@ -54,11 +62,18 @@ export function App({ path }: { path?: string }) {
           <Link href={workflowPath()} aria-current={route.page === 'workflow' ? 'page' : undefined}>
             Workflows
           </Link>
+          <Link href={libraryPath()} aria-current={route.page === 'library' ? 'page' : undefined}>
+            Library
+          </Link>
+          <button type="button" className="search-button" onClick={openCommandPalette} aria-keyshortcuts="Control+K Meta+K">
+            Search <kbd>Ctrl K</kbd>
+          </button>
         </nav>
       </header>
       <main id="main" tabIndex={-1}>
         {page}
       </main>
+      <CommandPalette />
       <footer className="site-footer">
         <p>Everything runs in your browser. Nothing you type is sent anywhere, and the tools keep working offline.</p>
         <p>

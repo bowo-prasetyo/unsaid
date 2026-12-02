@@ -5,9 +5,10 @@ import { useSyncExternalStore } from 'react';
  * - /            catalogue
  * - /workflow    workflow builder (a shared workflow is in the URL fragment)
  * - /licences    licences of the software the site includes
+ * - /library     favourites and saved workflows (stored in this browser)
  * - /<slug>      a tool, e.g. /json-formatter
  */
-export type Route = { page: 'home' } | { page: 'workflow' } | { page: 'licences' } | { page: 'tool'; slug: string } | { page: 'not-found' };
+export type Route = { page: 'home' } | { page: 'workflow' } | { page: 'licences' } | { page: 'library' } | { page: 'tool'; slug: string } | { page: 'not-found' };
 
 /** Where the app is served from, always ending in "/": "/" in development, "/tools/" on GitHub Pages. */
 export const BASE: string = import.meta.env.BASE_URL;
@@ -20,6 +21,7 @@ export function parseRoute(pathname: string, base = BASE): Route {
   const path = pathname.slice(baseNoSlash.length).replace(/\/(index\.html)?$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   if (path === '/') return { page: 'home' };
   if (path === '/workflow') return { page: 'workflow' };
+  if (path === '/library') return { page: 'library' };
   // US spelling too, for people who type it.
   if (path === '/licences' || path === '/licenses') return { page: 'licences' };
   const tool = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
@@ -29,6 +31,7 @@ export function parseRoute(pathname: string, base = BASE): Route {
 
 export const homePath = () => withBase('/');
 export const toolPath = (slug: string) => withBase(`/${slug}`);
+export const libraryPath = () => withBase('/library');
 export const licencesPath = () => withBase('/licences');
 export const workflowPath = (fragment = '') => withBase('/workflow') + (fragment ? `#${fragment}` : '');
 

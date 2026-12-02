@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertCase, countText, splitWords } from './text';
+import { convertCase, countText, splitWords } from './impl/text';
 
 describe('word counter', () => {
   it('counts words, characters and lines', () => {

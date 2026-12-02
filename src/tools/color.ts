@@ -11,7 +11,7 @@ export function parseHex(value: string): [number, number, number] {
 }
 
 /** WCAG 2.x relative luminance of an sRGB color. */
-export function luminance([r, g, b]: [number, number, number]): number {
+export function luminance([r, g, b]: readonly [number, number, number]): number {
   const lin = (c: number) => {
     const s = c / 255;
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -19,7 +19,7 @@ export function luminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
-export function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
+export function contrastRatio(a: readonly [number, number, number], b: readonly [number, number, number]): number {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (l1 + 0.05) / (l2 + 0.05);
 }
@@ -51,4 +51,19 @@ export const contrastChecker = defineTool({
       check('AAA, large text', 4.5),
     ];
   },
+});
+
+export const colorConverter = defineTool({
+  id: 'color.convert',
+  slug: 'color-converter',
+  category: 'color',
+  title: 'Color converter',
+  summary: 'Convert colors between HEX, RGB, HSL and OKLCH, and see their contrast with white and black.',
+  about:
+    'Accepts the CSS forms: #rgb, #rrggbb (with optional alpha), rgb(), hsl() and oklch(), in both the modern space-separated and the older comma syntax. OKLCH is a perceptual color space: equal steps in lightness look equal, which makes it good for palettes. Colors outside the sRGB range are clipped and marked. Contrast ratios follow WCAG 2.x and ignore transparency.',
+  keywords: ['hex to rgb', 'rgb to hex', 'hsl', 'oklch', 'color picker', 'colour converter'],
+  input: null,
+  output: 'summary',
+  params: [{ key: 'color', type: 'text', label: 'Color', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' }],
+  run: async (_input, params) => (await import('./impl/color')).describeColor(String(params.color)),
 });

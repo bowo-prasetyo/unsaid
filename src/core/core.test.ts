@@ -31,12 +31,13 @@ describe('registry', () => {
 
   it('every text tool runs on its example', async () => {
     for (const tool of registry.list().filter((t) => t.input === 'text')) {
-      await expect(Promise.resolve(tool.run(tool.example, sanitizeParams(tool.params), { signal })), tool.id).resolves.toBeDefined();
+      await expect(Promise.resolve(tool.run(tool.example, sanitizeParams(tool.params, tool.exampleParams), { signal })), tool.id).resolves.toBeDefined();
     }
   });
 
   it('searches titles and keywords', () => {
-    expect(registry.search('sha256').map((t) => t.id)).toEqual(['security.hash']);
+    expect(registry.search('sha256').map((t) => t.id)).toEqual(['security.hash', 'security.hmac']);
+    expect(registry.search('md5').map((t) => t.id)).toEqual(['security.hash']);
     expect(registry.search('json csv').map((t) => t.id)).toContain('data.json-to-table');
   });
 });
@@ -68,7 +69,7 @@ describe('workflows', () => {
 
   it('offers only compatible next tools', () => {
     const afterTable = compatibleTools(registry, 'table', false).map((t) => t.id);
-    expect(afterTable).toEqual(['data.table-to-csv', 'data.table-to-json']);
+    expect(afterTable).toEqual(['data.table-query', 'data.table-to-csv', 'data.table-to-json']);
     expect(compatibleTools(registry, 'text', true).map((t) => t.id)).toContain('security.password');
   });
 });
@@ -102,5 +103,12 @@ describe('formatNumber', () => {
     expect(formatNumber(0.1 + 0.2)).toBe('0.3');
     expect(formatNumber(1234567.5)).toBe('1,234,567.5');
     expect(formatNumber(1.5e-10)).toBe('1.5e-10');
+  });
+});
+
+describe('search ranking', () => {
+  it('puts title matches first', () => {
+    expect(registry.search('time').slice(0, 3).map((t) => t.title)).toEqual(['Time zone converter', 'Unix timestamp converter', 'Time duration converter']);
+    expect(registry.search('json')[0]!.title).toBe('JSON formatter');
   });
 });

@@ -5,6 +5,7 @@ import { Link } from './Link';
 import { APP_TAGLINE } from './meta';
 import { registry } from './registry';
 import { toolPath, workflowPath } from './router';
+import { useLibrary } from './storage';
 
 function ToolCard({ tool }: { tool: AnyTool }) {
   return (
@@ -21,6 +22,13 @@ export function Home() {
   const [query, setQuery] = useState('');
   const searchId = useId();
   const results = query.trim() ? registry.search(query) : null;
+  const { library } = useLibrary();
+  const favourites = library.favourites.map((id) => registry.get(id)).filter((t): t is AnyTool => t !== undefined);
+  const recent = library.recent
+    .filter((id) => !library.favourites.includes(id))
+    .map((id) => registry.get(id))
+    .filter((t): t is AnyTool => t !== undefined)
+    .slice(0, 4);
   return (
     <>
       <section className="hero">
@@ -45,6 +53,26 @@ export function Home() {
         </section>
       ) : (
         <>
+          {favourites.length > 0 && (
+            <section aria-labelledby="favourites-heading">
+              <h2 id="favourites-heading">Your favourites</h2>
+              <ul className="cards">
+                {favourites.map((t) => (
+                  <ToolCard key={t.id} tool={t} />
+                ))}
+              </ul>
+            </section>
+          )}
+          {recent.length > 0 && (
+            <section aria-labelledby="recent-heading">
+              <h2 id="recent-heading">Recently used</h2>
+              <ul className="cards">
+                {recent.map((t) => (
+                  <ToolCard key={t.id} tool={t} />
+                ))}
+              </ul>
+            </section>
+          )}
           {CATEGORIES.map((c) => {
             const tools = registry.inCategory(c.id);
             if (tools.length === 0) return null;
