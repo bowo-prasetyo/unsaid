@@ -1,19 +1,19 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Home } from './Home';
 import { Link } from './Link';
 import { APP_NAME, pageMeta } from './meta';
-import { registry } from './registry';
+import { RecipePage } from './RecipePage';
+import { catalogue, loadedTool, loadRecipeTools, loadTool } from './registry';
+import type { CatalogueEntry } from '../core/registry';
 import { CommandPalette, openCommandPalette } from './CommandPalette';
-import { LibraryPage } from './LibraryPage';
-import { LicencesPage } from './LicencesPage';
 import { homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
 import { ToolPage } from './ToolPage';
-import { WorkflowPage } from './WorkflowPage';
+import { LibraryPage, LicencesPage, WorkflowPage } from './pages';
 
 export function App({ path }: { path?: string }) {
   const pathname = usePathname(path);
   const route = parseRoute(pathname);
-  const tool = route.page === 'tool' ? registry.bySlugName(route.slug) : undefined;
+  const entry = route.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
 
   useEffect(() => {
     document.title = pageMeta(route).title;
@@ -26,10 +26,11 @@ export function App({ path }: { path?: string }) {
 
   let page;
   if (route.page === 'home') page = <Home />;
-  else if (route.page === 'workflow') page = <WorkflowPage />;
-  else if (route.page === 'licences') page = <LicencesPage />;
-  else if (route.page === 'library') page = <LibraryPage />;
-  else if (tool) page = <ToolPage key={tool.id} tool={tool} />;
+  else if (route.page === 'workflow') page = <WorkflowPage.Component />;
+  else if (route.page === 'licences') page = <LicencesPage.Component />;
+  else if (route.page === 'library') page = <LibraryPage.Component />;
+  else if (entry?.recipe) page = <RecipeRoute key={entry.id} entry={entry} />;
+  else if (entry) page = <ToolRoute key={entry.id} id={entry.id} />;
   else
     page = (
       <>
@@ -82,5 +83,56 @@ export function App({ path }: { path?: string }) {
         </p>
       </footer>
     </>
+  );
+}
+
+/**
+ * A tool page. Its category's definitions are loaded before hydration
+ * (main.tsx) and before pre-rendering, so this renders the page at once;
+ * after client-side navigation it may wait a moment for them.
+ */
+function ToolRoute({ id }: { id: string }) {
+  const [tool, setTool] = useState(() => loadedTool(id));
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (tool) return;
+    let live = true;
+    loadTool(id).then(
+      (t) => live && setTool(t),
+      () => live && setFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, tool]);
+  if (tool) return <ToolPage tool={tool} />;
+  return (
+    <p className={failed ? 'error' : 'muted'} role={failed ? 'alert' : 'status'}>
+      {failed ? 'This tool could not be loaded. Check your connection and reload.' : 'Loading…'}
+    </p>
+  );
+}
+
+/** A recipe page, once the definitions of the tools it uses have loaded (preloaded before hydration, like tool pages). */
+function RecipeRoute({ entry }: { entry: CatalogueEntry }) {
+  const ready = () => entry.recipe!.steps.every((s) => loadedTool(s.tool));
+  const [loaded, setLoaded] = useState(ready);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (loaded) return;
+    let live = true;
+    loadRecipeTools(entry).then(
+      () => live && setLoaded(true),
+      () => live && setFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [entry, loaded]);
+  if (loaded) return <RecipePage entry={entry} />;
+  return (
+    <p className={failed ? 'error' : 'muted'} role={failed ? 'alert' : 'status'}>
+      {failed ? 'This page could not be loaded. Check your connection and reload.' : 'Loading…'}
+    </p>
   );
 }

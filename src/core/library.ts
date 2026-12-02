@@ -3,7 +3,7 @@
  * workflows. Stored in this browser only (IndexedDB, see ui/storage.ts) and
  * portable through one export file (docs/SPEC.md §4.4, §5.6).
  */
-import type { Registry } from './registry';
+import type { ToolLookup } from './registry';
 import { fromDocument, WorkflowFormatError, type WorkflowDocument } from './share';
 
 export const LIBRARY_FORMAT = 'everyday-tools/library';
@@ -53,7 +53,7 @@ export function toExport(library: Library, now = new Date()): LibraryExport {
  * Read an export file (untrusted). Also accepts a single workflow document,
  * so a file exported from the workflow builder can be imported here too.
  */
-export function parseExport(data: unknown, registry: Registry): { favourites: string[]; workflows: { name: string; updated: number; document: WorkflowDocument }[] } {
+export function parseExport(data: unknown, registry: ToolLookup): { favourites: string[]; workflows: { name: string; updated: number; document: WorkflowDocument }[] } {
   if (typeof data !== 'object' || data === null) throw new WorkflowFormatError('Not a library file: expected a JSON object.');
   const d = data as Record<string, unknown>;
   if (d.format === 'everyday-tools/workflow') {

@@ -1,4 +1,4 @@
-import { defineTool } from '../core/types';
+import { defineTool, type ParamValues } from '../core/types';
 import { charsets } from './lib/passwords';
 
 /** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
@@ -101,3 +101,83 @@ export const passwordGenerator = defineTool({
   },
   run: async (_input, params) => (await impl()).generatePassword(params),
 });
+
+export const passphraseGenerator = defineTool({
+  id: 'security.passphrase',
+  slug: 'passphrase-generator',
+  category: 'security',
+  title: 'Passphrase generator',
+  summary: 'Generate a strong, memorable passphrase of random words, such as “ladle-tumble-reverse-oasis-spotty-fernlike”.',
+  about:
+    'Words are drawn from the EFF Large Wordlist (7,776 words, CC BY 3.0 US, by the Electronic Frontier Foundation) with the browser’s cryptographic random number generator, without modulo bias. Each word adds about 12.9 bits of entropy, so six words give about 77 bits: strong enough for a password manager’s master password. Capitals and a number add little strength, but satisfy sites that demand them. Passphrases are never stored or put in a link.',
+  keywords: ['diceware', 'eff wordlist', 'memorable password', 'xkcd password'],
+  input: null,
+  output: 'text',
+  secretOutput: true,
+  random: true,
+  params: [
+    { key: 'words', type: 'number', label: 'Words', default: 6, min: 3, max: 20, integer: true },
+    {
+      key: 'separator',
+      type: 'select',
+      label: 'Between words',
+      default: '-',
+      options: [
+        { value: '-', label: 'Hyphen ( - )' },
+        { value: ' ', label: 'Space' },
+        { value: '.', label: 'Dot ( . )' },
+        { value: '_', label: 'Underscore ( _ )' },
+        { value: '', label: 'Nothing' },
+      ],
+    },
+    { key: 'capitalize', type: 'boolean', label: 'Capitalize each word', default: false },
+    { key: 'number', type: 'boolean', label: 'Add a digit to one word', default: false },
+  ],
+  hint: (params) => {
+    const bits = Math.floor(Number(params.words) * Math.log2(7776) + (params.number ? Math.log2(10 * Number(params.words)) : 0));
+    const strength = bits >= 100 ? 'very strong' : bits >= 75 ? 'strong' : bits >= 50 ? 'fair' : 'weak';
+    return `About ${bits} bits of entropy: ${strength}.`;
+  },
+  run: async (_input, params) => (await impl()).generatePassphrase(Number(params.words), String(params.separator), params.capitalize === true, params.number === true),
+});
+
+const argon = (v: ParamValues) => v.mode === 'hash' && v.algorithm === 'argon2id';
+
+export const passwordHasher = defineTool({
+  id: 'security.password-hash',
+  slug: 'password-hash-generator',
+  category: 'security',
+  title: 'Password hash generator',
+  summary: 'Hash a password with Argon2id or bcrypt, or check a password against an existing hash.',
+  about:
+    'Argon2id (RFC 9106) is the recommended choice for new systems; bcrypt is common in existing ones. The defaults are OWASP’s minimums: Argon2id with 19 MiB of memory, 2 passes and 1 lane, and bcrypt cost 10. Each hash gets a new random 16-byte salt, so hashing the same password twice gives different results; to test a hash, use “Check a password”. bcrypt only reads the first 72 bytes of a password, so longer ones are refused rather than silently cut. Runs as WebAssembly (hash-wasm) in a separate worker; the password never leaves this page.',
+  keywords: ['argon2', 'bcrypt', 'password hashing', 'hash password', 'verify password hash'],
+  input: 'text',
+  output: 'text',
+  inputLabel: 'Password',
+  example: 'correct horse battery staple',
+  random: true,
+  isolate: { timeoutMs: 30000 },
+  params: [
+    { key: 'mode', type: 'select', label: 'Action', default: 'hash', options: [{ value: 'hash', label: 'Make a hash' }, { value: 'verify', label: 'Check a password against a hash' }] },
+    { key: 'algorithm', type: 'select', label: 'Algorithm', default: 'argon2id', options: [{ value: 'argon2id', label: 'Argon2id (recommended)' }, { value: 'bcrypt', label: 'bcrypt' }], visibleWhen: (v) => v.mode === 'hash' },
+    { key: 'memory', type: 'number', label: 'Argon2 memory (MiB)', default: 19, min: 1, max: 1024, integer: true, visibleWhen: argon },
+    { key: 'iterations', type: 'number', label: 'Argon2 passes', default: 2, min: 1, max: 20, integer: true, visibleWhen: argon },
+    { key: 'parallelism', type: 'number', label: 'Argon2 lanes', default: 1, min: 1, max: 16, integer: true, visibleWhen: argon },
+    { key: 'cost', type: 'number', label: 'bcrypt cost', default: 10, min: 4, max: 16, integer: true, visibleWhen: (v) => v.mode === 'hash' && v.algorithm === 'bcrypt' },
+    { key: 'hash', type: 'text', label: 'Hash to check against', default: '', code: true, placeholder: '$argon2id$… or $2b$…', visibleWhen: (v) => v.mode === 'verify' },
+  ],
+  run: async (text, params) =>
+    (await impl()).passwordHash(text, {
+      mode: String(params.mode),
+      algorithm: String(params.algorithm),
+      hash: String(params.hash),
+      memory: Number(params.memory),
+      iterations: Number(params.iterations),
+      parallelism: Number(params.parallelism),
+      cost: Number(params.cost),
+    }),
+});
+
+/** This category's tools, in catalogue order. */
+export default [hashGenerator, hmacGenerator, passwordGenerator, passphraseGenerator, passwordHasher];

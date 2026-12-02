@@ -3,7 +3,7 @@ import { toExport } from '../core/library';
 import { encodeFragment, WorkflowFormatError } from '../core/share';
 import { downloadText } from './download';
 import { Link } from './Link';
-import { registry } from './registry';
+import { catalogue } from './registry';
 import { homePath, toolPath, workflowPath } from './router';
 import { clearLibrary, deleteWorkflow, importLibrary, toggleFavourite, useLibrary } from './storage';
 
@@ -64,7 +64,7 @@ export function LibraryPage() {
                   <Link href={workflowPath(`${encodeFragment(w.document)}&saved=${encodeURIComponent(w.id)}`)}>{w.name}</Link>
                   <span className="muted">
                     {' '}
-                    · {w.document.steps.map((s) => registry.get(s.tool)?.title ?? s.tool).join(' → ')} · saved {dateFormat.format(w.updated)}
+                    · {w.document.steps.map((s) => catalogue.get(s.tool)?.title ?? s.tool).join(' → ')} · saved {dateFormat.format(w.updated)}
                   </span>
                 </div>
                 <button type="button" onClick={() => void deleteWorkflow(w.id)} aria-label={`Delete ${w.name}`}>
@@ -83,7 +83,8 @@ export function LibraryPage() {
         ) : (
           <ul className="list">
             {library.favourites.map((id) => {
-              const tool = registry.get(id)!;
+              const tool = catalogue.get(id);
+              if (!tool) return null;
               return (
                 <li key={id}>
                   <Link href={toolPath(tool.slug)}>{tool.title}</Link>

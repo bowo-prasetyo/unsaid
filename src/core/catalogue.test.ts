@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import catalogue from '../tools/catalogue.json';
+import { createRegistry, TOOLS_BY_CATEGORY } from '../tools';
+import { fromText, jsonAsText } from '../tools/adapters';
+import { catalogueEntries } from '../tools/recipe-entries';
+import { RECIPES } from '../tools/recipes';
+import { runSteps } from './pipeline';
+import { CATEGORY_LOADERS } from '../tools/load';
+import { Catalogue } from './registry';
+
+describe('catalogue', () => {
+  it('is up to date with the tool definitions (run node scripts/make-catalogue.mjs)', () => {
+    expect(catalogue).toEqual(JSON.parse(JSON.stringify(catalogueEntries())));
+  });
+
+  it('is valid on its own', () => {
+    expect(() => new Catalogue(catalogue as never)).not.toThrow();
+  });
+
+  it('can load every category on demand', async () => {
+    for (const [category, tools] of Object.entries(TOOLS_BY_CATEGORY)) {
+      const loaded = await CATEGORY_LOADERS[category as keyof typeof CATEGORY_LOADERS]!();
+      expect(loaded.map((t) => t.id)).toEqual(tools!.map((t) => t.id));
+    }
+  });
+
+  it.each(RECIPES.map((r) => [r.slug, r] as const))('recipe %s runs on its example', async (_slug, recipe) => {
+    const results = await runSteps(recipe.example, recipe.steps, createRegistry(), { signal: new AbortController().signal, adapters: { fromText, jsonAsText } });
+    expect(results.every((r) => r.status === 'ok'), JSON.stringify(results.find((r) => r.status !== 'ok'))).toBe(true);
+  });
+
+  it('recipes give the expected results', async () => {
+    const run = async (slug: string, input: string) => {
+      const r = RECIPES.find((x) => x.slug === slug)!;
+      const results = await runSteps(input, r.steps, createRegistry(), { signal: new AbortController().signal, adapters: { fromText, jsonAsText } });
+      const last = results.at(-1)!;
+      return last.status === 'ok' ? last.result.value : last;
+    };
+    expect(await run('extract-email-addresses', 'Mail ada@example.com, then Ada@Example.com; and bob@test.co.uk.')).toBe('ada@example.com\nbob@test.co.uk');
+    expect(await run('extract-urls', 'See https://a.example/x, (https://b.example/y?q=1).')).toBe('https://a.example/x\nhttps://b.example/y?q=1');
+    expect(await run('xml-to-csv', '<c><b id="1"><t>A</t></b></c>')).toBe('t,@id\r\nA,1');
+    expect(await run('csv-to-json', 'a,b\n1,x')).toBe('[\n  {"a": 1, "b": "x"}\n]');
+  });
+});

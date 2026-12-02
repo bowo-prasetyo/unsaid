@@ -17,6 +17,7 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
   return (
     <div className="params">
       {defs.map((def) => {
+        if (def.visibleWhen && !def.visibleWhen(values)) return null;
         const id = `${idPrefix}-${def.key}`;
         const error = errors[def.key];
         const describedBy = [def.help ? `${id}-help` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;

@@ -74,3 +74,6 @@ export const statisticsCalculator = defineTool({
     return statistics(parseNumbers(text, params.decimal === 'comma'));
   },
 });
+
+/** This category's tools, in catalogue order. */
+export default [calculator, percentageCalculator, statisticsCalculator];

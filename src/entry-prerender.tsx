@@ -8,7 +8,8 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { App } from './ui/App';
 import { headTags, pageMeta } from './ui/meta';
-import { registry } from './ui/registry';
+import { preloadAllPages } from './ui/pages';
+import { catalogue, loadRegistry } from './ui/registry';
 import { parseRoute, withBase } from './ui/router';
 
 export interface PrerenderedPage {
@@ -28,10 +29,13 @@ export function routes(): { path: string; file: string }[] {
     { path: '/licences', file: 'licences.html' },
     { path: '/library', file: 'library.html' },
     // "x.html", not "x/index.html": GitHub Pages serves /x from x.html directly, while a folder would redirect /x to /x/.
-    ...registry.list().map((t) => ({ path: `/${t.slug}`, file: `${t.slug}.html` })),
+    ...catalogue.list().map((t) => ({ path: `/${t.slug}`, file: `${t.slug}.html` })),
     { path: '/404', file: '404.html' },
   ];
 }
+
+// Load the on-demand pages now: Vite's module runner closes once this module is imported.
+await Promise.all([preloadAllPages(), loadRegistry()]);
 
 export function prerender(siteUrl: string): PrerenderedPage[] {
   return routes().map(({ path, file }) => {

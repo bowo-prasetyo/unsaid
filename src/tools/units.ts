@@ -305,3 +305,6 @@ export const durationConverter = unitTool({
   units: DURATION_UNITS,
   defaultFrom: 'h',
 });
+
+/** This category's tools, in catalogue order. */
+export default [lengthConverter, weightConverter, volumeConverter, areaConverter, temperatureConverter, speedConverter, pressureConverter, energyConverter, durationConverter, dataSizeConverter];

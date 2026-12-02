@@ -214,3 +214,6 @@ export const loremIpsum = defineTool({
   ],
   run: async (_input, params) => (await impl()).lorem(String(params.unit), Number(params.count), params.startWithLorem === true),
 });
+
+/** This category's tools, in catalogue order. */
+export default [wordCount, caseConverter, textDiff, findAndReplace, sortLines, slugGenerator, loremIpsum];

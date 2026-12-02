@@ -67,3 +67,37 @@ export const colorConverter = defineTool({
   params: [{ key: 'color', type: 'text', label: 'Color', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' }],
   run: async (_input, params) => (await import('./impl/color')).describeColor(String(params.color)),
 });
+
+export const paletteGenerator = defineTool({
+  id: 'color.palette',
+  slug: 'color-palette-generator',
+  category: 'color',
+  title: 'Color palette generator',
+  summary: 'Build a 50–950 shade scale or a color harmony (complementary, triadic and more) from one color, with the text color each shade needs.',
+  about:
+    'Works in OKLCH, a perceptual color space, so steps of the scale look evenly spaced and harmonies keep the same lightness. Where a color is too vivid for screens (outside sRGB) its chroma is reduced until it fits, keeping its lightness and hue. Each swatch says whether white or black text reads better on it, with the WCAG 2.x contrast ratio, so the scale can go straight into a design system.',
+  keywords: ['color scheme', 'shades', 'tints', 'tailwind palette', 'complementary colors', 'oklch'],
+  input: null,
+  output: 'summary',
+  params: [
+    { key: 'color', type: 'text', label: 'Base color', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' },
+    {
+      key: 'scheme',
+      type: 'select',
+      label: 'Palette',
+      default: 'scale',
+      options: [
+        { value: 'scale', label: 'Shade scale (50–950)' },
+        { value: 'complementary', label: 'Complementary' },
+        { value: 'analogous', label: 'Analogous' },
+        { value: 'triadic', label: 'Triadic' },
+        { value: 'split', label: 'Split complementary' },
+        { value: 'tetradic', label: 'Tetradic' },
+      ],
+    },
+  ],
+  run: async (_input, params) => (await import('./impl/color')).palette(String(params.color), String(params.scheme)),
+});
+
+/** This category's tools, in catalogue order. */
+export default [colorConverter, paletteGenerator, contrastChecker];

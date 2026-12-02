@@ -11,7 +11,10 @@
  * the first one's output type equals the second one's input type; there are
  * no implicit conversions (docs/SPEC.md §5.2).
  */
-export type ValueType = 'text' | 'table' | 'summary' | 'diff';
+export type ValueType = 'text' | 'table' | 'summary' | 'diff' | 'json' | 'bytes';
+
+import type { JsonNode } from '../tools/lib/json';
+export type { JsonNode };
 
 /** Tabular data. Every row has exactly `columns.length` cells. Cells are text, so values such as 00123 stay exact. */
 export interface Table {
@@ -43,12 +46,37 @@ export interface Diff {
   ops: DiffOp[];
 }
 
+/** Binary data, such as a pasted or dropped image. */
+export interface Bytes {
+  bytes: Uint8Array;
+  /** Media type when known (detected from the content where possible), e.g. "image/png"; empty when unknown. */
+  type: string;
+  /** The file name it came from, if any. */
+  name?: string;
+}
+
 export interface ValueMap {
   text: string;
   table: Table;
   summary: SummaryItem[];
   diff: Diff;
+  /** Parsed JSON that keeps numbers exactly as written (src/tools/lib/json.ts). */
+  json: JsonNode;
+  bytes: Bytes;
 }
+
+/**
+ * Types a tool page or a workflow can build from typed or pasted text: the
+ * text itself, a table from CSV, or parsed JSON (src/tools/adapters.ts).
+ */
+export const FROM_TEXT: readonly ValueType[] = ['text', 'table', 'json'];
+
+/**
+ * The only implicit conversion between steps: JSON can feed a step that
+ * reads text, as formatted JSON. It loses nothing (numbers are kept as
+ * written), so a JSON-producing step can be followed by any text tool.
+ */
+export const canFeed = (from: ValueType, to: ValueType) => from === to || (from === 'json' && to === 'text');
 
 export type ValueOf<T extends ValueType> = ValueMap[T];
 
@@ -70,6 +98,8 @@ interface ParamBase {
    * exported workflows (docs/SPEC.md §6).
    */
   secret?: boolean;
+  /** Hide the field when it does not apply to the other settings (hidden fields still keep and validate their value). */
+  visibleWhen?: (values: ParamValues) => boolean;
 }
 
 export interface NumberParam extends ParamBase {
@@ -145,7 +175,7 @@ export interface ToolDef<I extends ValueType | null, O extends ValueType> {
   input: I;
   output: O;
   inputLabel?: string;
-  /** Sample input for the "Try an example" button. */
+  /** Sample input for the "Try an example" button: text, CSV for tables, JSON text, or a data: URL for bytes. */
   example?: string;
   /** Settings that go with the example, applied by "Try an example" (e.g. the HMAC key from RFC 4231). */
   exampleParams?: ParamValues;

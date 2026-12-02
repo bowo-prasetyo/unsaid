@@ -4,7 +4,7 @@
  * fragment, which browsers never send to the server.
  */
 import { publicParams, sanitizeParams } from './params';
-import type { Registry } from './registry';
+import type { ToolLookup } from './registry';
 import type { Step } from './pipeline';
 
 export const WORKFLOW_FORMAT = 'everyday-tools/workflow';
@@ -19,7 +19,7 @@ export interface WorkflowDocument {
   input?: string;
 }
 
-export function toDocument(steps: readonly Step[], registry: Registry, options: { input?: string; name?: string } = {}): WorkflowDocument {
+export function toDocument(steps: readonly Step[], registry: ToolLookup, options: { input?: string; name?: string } = {}): WorkflowDocument {
   return {
     format: WORKFLOW_FORMAT,
     version: WORKFLOW_VERSION,
@@ -44,7 +44,7 @@ export class WorkflowFormatError extends Error {
  * are kept (the checker reports them) so a document from a newer version
  * still opens; parameters are sanitised against the tool's schema.
  */
-export function fromDocument(data: unknown, registry: Registry): WorkflowDocument {
+export function fromDocument(data: unknown, registry: ToolLookup): WorkflowDocument {
   if (typeof data !== 'object' || data === null) throw new WorkflowFormatError('Not a workflow: expected a JSON object.');
   const doc = data as Record<string, unknown>;
   if (doc.format !== WORKFLOW_FORMAT) throw new WorkflowFormatError('Not a workflow file.');
@@ -83,7 +83,7 @@ export function encodeFragment(doc: WorkflowDocument): string {
 }
 
 /** Decode a fragment produced by encodeFragment; returns null when the fragment holds no workflow. */
-export function decodeFragment(fragment: string, registry: Registry): WorkflowDocument | null {
+export function decodeFragment(fragment: string, registry: ToolLookup): WorkflowDocument | null {
   const match = /(?:^#?|&)w=([A-Za-z0-9_-]+)/.exec(fragment);
   if (!match) return null;
   let json: unknown;

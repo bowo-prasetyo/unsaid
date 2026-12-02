@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react';
 import { EMPTY_LIBRARY, mergeImport, parseExport, pushRecent, type Library, type SavedWorkflow } from '../core/library';
 import type { WorkflowDocument } from '../core/share';
-import { registry } from './registry';
+import { catalogue, loadRegistry } from './registry';
 
 const DB_NAME = 'everyday-tools';
 const DB_VERSION = 1;
@@ -57,7 +57,7 @@ const result = <T>(request: IDBRequest<T>) =>
     request.onerror = () => reject(request.error);
   });
 
-const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && registry.get(x) !== undefined) : []);
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && catalogue.get(x) !== undefined) : []);
 
 /** Load the library once per page; later calls return the same promise. */
 let loading: Promise<void> | null = null;
@@ -131,7 +131,7 @@ export async function deleteWorkflow(id: string): Promise<void> {
 /** Import an export file's parsed JSON. Throws WorkflowFormatError for files that are not ours. */
 export async function importLibrary(data: unknown): Promise<{ added: number; skipped: number; favourites: number }> {
   await loadLibrary();
-  const incoming = parseExport(data, registry);
+  const incoming = parseExport(data, await loadRegistry());
   const merged = mergeImport(state.library, incoming, newId);
   const put = merged.library.workflows.filter((w) => !state.library.workflows.some((x) => x.id === w.id));
   const favourites = merged.library.favourites.length - state.library.favourites.length;

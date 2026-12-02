@@ -1,17 +1,21 @@
 import { useId, useState } from 'react';
 import { CATEGORIES } from '../core/registry';
-import type { AnyTool } from '../core/types';
+import type { CatalogueEntry } from '../core/registry';
+import { encodeFragment } from '../core/share';
 import { Link } from './Link';
 import { APP_TAGLINE } from './meta';
-import { registry } from './registry';
+import { catalogue } from './registry';
 import { toolPath, workflowPath } from './router';
 import { useLibrary } from './storage';
 
-function ToolCard({ tool }: { tool: AnyTool }) {
+function ToolCard({ tool }: { tool: CatalogueEntry }) {
   return (
     <li className="card">
       <Link href={toolPath(tool.slug)}>
-        <strong>{tool.title}</strong>
+        <strong>
+          {tool.title}
+          {tool.recipe && <span className="badge">Workflow</span>}
+        </strong>
         <span>{tool.summary}</span>
       </Link>
     </li>
@@ -21,13 +25,13 @@ function ToolCard({ tool }: { tool: AnyTool }) {
 export function Home() {
   const [query, setQuery] = useState('');
   const searchId = useId();
-  const results = query.trim() ? registry.search(query) : null;
+  const results = query.trim() ? catalogue.search(query) : null;
   const { library } = useLibrary();
-  const favourites = library.favourites.map((id) => registry.get(id)).filter((t): t is AnyTool => t !== undefined);
+  const favourites = library.favourites.map((id) => catalogue.get(id)).filter((t): t is CatalogueEntry => t !== undefined);
   const recent = library.recent
     .filter((id) => !library.favourites.includes(id))
-    .map((id) => registry.get(id))
-    .filter((t): t is AnyTool => t !== undefined)
+    .map((id) => catalogue.get(id))
+    .filter((t): t is CatalogueEntry => t !== undefined)
     .slice(0, 4);
   return (
     <>
@@ -63,6 +67,23 @@ export function Home() {
               </ul>
             </section>
           )}
+          {library.workflows.length > 0 && (
+            <section aria-labelledby="saved-heading">
+              <h2 id="saved-heading">Your saved workflows</h2>
+              <ul className="cards">
+                {library.workflows.slice(0, 6).map((w) => (
+                  <li key={w.id} className="card">
+                    <Link href={workflowPath(`${encodeFragment(w.document)}&saved=${encodeURIComponent(w.id)}`)}>
+                      <strong>
+                        {w.name} <span className="badge">Workflow</span>
+                      </strong>
+                      <span>{w.document.steps.map((s) => catalogue.get(s.tool)?.title ?? s.tool).join(' → ')}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {recent.length > 0 && (
             <section aria-labelledby="recent-heading">
               <h2 id="recent-heading">Recently used</h2>
@@ -74,7 +95,7 @@ export function Home() {
             </section>
           )}
           {CATEGORIES.map((c) => {
-            const tools = registry.inCategory(c.id);
+            const tools = catalogue.inCategory(c.id);
             if (tools.length === 0) return null;
             return (
               <section key={c.id} aria-labelledby={`cat-${c.id}`}>
