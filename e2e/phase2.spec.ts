@@ -40,7 +40,7 @@ test('workflows are saved to the library, reopened, updated and exported', async
   await page.getByRole('button', { name: 'CSV → JSON' }).click();
   await page.getByLabel('Name').fill('Contacts to JSON');
   await page.getByRole('button', { name: 'Save to library' }).click();
-  await expect(page.getByRole('status')).toContainText('Saved “Contacts to JSON”');
+  await expect(page.getByText('Saved “Contacts to JSON” in your library')).toBeVisible();
 
   await page.getByRole('link', { name: 'Library', exact: true }).click();
   await expect(page).toHaveURL(/\/tools\/library$/);
@@ -52,7 +52,7 @@ test('workflows are saved to the library, reopened, updated and exported', async
   await expect(page.getByLabel('Tool for step 2')).toHaveValue('data.table-to-json');
   await page.getByLabel('Detect numbers, true/false and empty cells').uncheck();
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toContainText('Saved “Contacts to JSON”');
+  await expect(page.getByText('Saved “Contacts to JSON” in your library')).toBeVisible();
   await open(page, 'library');
   await expect(page.getByRole('link', { name: 'Contacts to JSON' })).toHaveCount(1);
 
