@@ -59,7 +59,7 @@ test('workflows are saved to the library, reopened, updated and exported', async
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export library' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('everyday-tools-library.json');
+  expect(file.suggestedFilename()).toBe('unsaid-library.json');
   const exported = JSON.parse(await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8')));
   expect(exported).toMatchObject({ format: 'everyday-tools/library', version: 1, workflows: [{ name: 'Contacts to JSON' }] });
   expect(exported.workflows[0].document.steps[1].params).toEqual({ detectTypes: false });

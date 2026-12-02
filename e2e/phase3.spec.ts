@@ -102,7 +102,7 @@ test('password hashing runs WebAssembly under the CSP and verifies', async ({ pa
 test('recipes are catalogue entries with their own pages', async ({ page, request }) => {
   const errors = watchErrors(page);
   const html = await (await request.get('xml-to-csv')).text();
-  expect(html).toContain('<title>XML to CSV: free and private · Everyday Tools</title>');
+  expect(html).toContain('<title>XML to CSV: free and private · Unsaid</title>');
 
   await open(page, './');
   await page.getByLabel('Find a tool').fill('extract');

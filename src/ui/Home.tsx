@@ -3,7 +3,6 @@ import { CATEGORIES } from '../core/registry';
 import type { CatalogueEntry } from '../core/registry';
 import { encodeFragment } from '../core/share';
 import { Link } from './Link';
-import { APP_TAGLINE } from './meta';
 import { catalogue } from './registry';
 import { toolPath, workflowPath } from './router';
 import { useLibrary } from './storage';
@@ -36,8 +35,8 @@ export function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Everyday tools</h1>
-        <p className="lead">{APP_TAGLINE}. Nothing you type leaves this page, and everything keeps working offline.</p>
+        <h1>Every quick task. Nothing said.</h1>
+        <p className="lead">Calculators, converters and generators that run on your device. Results update as you type, nothing you type leaves this page, and everything keeps working offline.</p>
         <div className="search">
           <label htmlFor={searchId}>Find a tool</label>
           <input id={searchId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. json, password, inches" autoComplete="off" />

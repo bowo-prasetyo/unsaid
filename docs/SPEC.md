@@ -1,4 +1,4 @@
-# Everyday Tools: Product and Technical Specification
+# Unsaid: Product and Technical Specification
 
 Status: **Draft v0.4** · Covers the product direction and the architecture. Implemented in this repository: Phases 1 to 3. That is the core engine (registry, typed workflows with `json` and `bytes` values, share format, isolated runner), a page bundle that carries only a catalogue while definitions, implementations and pages load on demand, pre-rendered tool and recipe pages, offline support, the local library, the command palette, the Licences page, 51 tools and 7 recipes.
 
@@ -6,7 +6,7 @@ Status: **Draft v0.4** · Covers the product direction and the architecture. Imp
 
 ## 1. Summary
 
-Everyday Tools is a collection of small, practical tools (counters, formatters, encoders, converters, calculators and generators) that run **entirely in the browser**. People usually use a different website for each of these tasks, and many of those sites are slow, full of ads, or send what you paste to a server. We offer one place that is fast, private and works offline.
+Unsaid (formerly Everyday Tools) is a collection of small, practical tools (counters, formatters, encoders, converters, calculators and generators) that run **entirely in the browser**. People usually use a different website for each of these tasks, and many of those sites are slow, full of ads, or send what you paste to a server. We offer one place that is fast, private and works offline.
 
 What sets it apart is that the tools are **connected**. Every tool is a function with a typed input and output, so tools can be chained into workflows: paste JSON, turn it into a table, save it as CSV. Each step shows its result as you type.
 
@@ -21,7 +21,7 @@ What sets it apart is that the tools are **connected**. Every tool is a function
 
 [Unsent](https://github.com/bowo-prasetyo/files) (`bowo-prasetyo/files`) is the sister app. The line between them is the kind of input:
 
-| | Unsent | Everyday Tools |
+| | Unsent | Unsaid |
 |---|---|---|
 | Input | **Files**: dropped, batched, downloaded | **Values**: typed or pasted text, numbers, colors, dates |
 | Typical size | Megabytes to gigabytes | Bytes to a few megabytes |
@@ -215,7 +215,7 @@ Memory: inputs are pasted text, so the practical ceiling is what a textarea hand
 - **Pages loaded on demand** (workflow builder, library, licences) use a small `lazyPage` helper instead of `React.lazy`, which would render its fallback during pre-rendering. Pre-rendering loads every page and every category first. In the browser, `main.tsx` loads what the current URL needs (its page, or its tool's category) **before hydrating**, so hydration renders exactly the pre-rendered HTML. After client-side navigation, a page or category that is not loaded yet shows "Loading…" for a moment.
 
 ### 5.6 Storage
-- IndexedDB database `everyday-tools` (`src/ui/storage.ts`): an object store `workflows` (saved workflows, keyed by id) and a store `settings` (`favourites`, `recent`). The pure rules (merging imports, recent-tool order, unique names) are in `src/core/library.ts` and are tested in Node. The storage layer is tested against `fake-indexeddb`.
+- IndexedDB database `everyday-tools` (`src/ui/storage.ts`; internal identifiers keep the old name, see [BRAND.md](BRAND.md#in-code)): an object store `workflows` (saved workflows, keyed by id) and a store `settings` (`favourites`, `recent`). The pure rules (merging imports, recent-tool order, unique names) are in `src/core/library.ts` and are tested in Node. The storage layer is tested against `fake-indexeddb`.
 - Components read the library through `useLibrary()` (`useSyncExternalStore`). Pre-rendering and hydration see an empty library, so the markup matches, and the stored library appears right after.
 - When IndexedDB is unavailable (some private-browsing modes, blocked storage), the library lives in memory for the visit and the Library page says so, suggesting an export.
 - `localStorage` only for small UI preferences, if any are added.
@@ -410,7 +410,7 @@ A recipe is a good fit when people search for the conversion by name and the cha
 - A shared core package with Unsent (§10)
 
 ## 10. Open questions
-1. **Name and brand.** "Everyday Tools" describes the app but is hard to remember and to find. Decide before the first public release, together with a brand guide like Unsent's.
+1. ~~**Name and brand.**~~ Decided: **Unsaid**, the sibling of Unsent ([BRAND.md](BRAND.md)). Still open: the mark and the visual identity, and the domain. Internal identifiers (`everyday-tools/workflow`, `everyday-tools/library`, the IndexedDB database, the service-worker cache) keep the old name so that saved libraries, exported files and shared links keep working.
 2. **Shared core with Unsent.** Extract the parameter schema, router, pre-render and service worker code into a shared package once both apps have stabilised? Until then, copy deliberately and keep the patterns aligned.
 3. **Custom domain.** GitHub Pages under `/tools/` works, but a custom domain gives cleaner URLs and allows hosting headers (§6) through a CDN.
 4. ~~**Temporal.**~~ Decided in Phase 2: our own date code instead (§7.5).

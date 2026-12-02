@@ -17,7 +17,7 @@ async function expectAccessible(page: Page) {
 test('home lists tools and search filters them', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1, name: 'Everyday tools' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Every quick task. Nothing said.' })).toBeVisible();
   await expect(page.getByRole('link', { name: /JSON formatter/ })).toBeVisible();
   await page.getByLabel('Find a tool').fill('md5');
   await expect(page.getByRole('heading', { name: '1 tool' })).toBeVisible();
@@ -31,7 +31,7 @@ test('every tool page is pre-rendered and served directly', async ({ request }) 
   const res = await request.get('json-formatter');
   expect(res.status()).toBe(200);
   const html = await res.text();
-  expect(html).toContain('<title>JSON formatter: free and private · Everyday Tools</title>');
+  expect(html).toContain('<title>JSON formatter: free and private · Unsaid</title>');
   expect(html).toContain('rel="canonical" href="http://localhost:4173/tools/json-formatter"');
   expect(html).toContain('Content-Security-Policy');
   expect((await request.get('no-such-tool')).status()).toBe(404);

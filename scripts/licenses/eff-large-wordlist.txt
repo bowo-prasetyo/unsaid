@@ -6,5 +6,5 @@ Licensed under the Creative Commons Attribution 3.0 United States License
 
 The list is used unchanged, as published by the EFF in 2016 and as packaged
 in the npm package @wordlist/english-eff 1.0.1 (dist/data/long.json), which
-declares the MIT licence for its own code. Everyday Tools copies the word
+declares the MIT licence for its own code. Unsaid copies the word
 list into src/tools/wordlists/eff-large.ts.
