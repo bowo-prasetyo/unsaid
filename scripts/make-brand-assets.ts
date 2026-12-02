@@ -86,7 +86,7 @@ const og = `
   ${logoSvg(COLORS.text).replace('<svg ', `<svg height="${logoHeight}" width="${(LOCKUP.width * logoHeight) / LOCKUP.height}" aria-label="${BRAND_NAME}" `)}
   <div>
     <h1>Every quick task.<br><span>Nothing said.</span></h1>
-    <p>${TAGLINE}: text, data, developer and color tools that run on your device.</p>
+    <p>${TAGLINE}: text, data, developer and colour tools that run on your device.</p>
   </div>
   <div class="bar"></div>
 </div>`;

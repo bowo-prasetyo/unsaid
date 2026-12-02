@@ -1,5 +1,5 @@
 :root {
-  /* "Ink on paper", shared with Unsent; Unsaid's ink is teal. See docs/BRAND.md. */
+  /* "Ink on paper", shared with Unsent; Unsaid's ink is plum. See docs/BRAND.md. */
   --bg: #f7f5f0;
   --surface: #ffffff;
   --surface-2: #efede6;
@@ -7,10 +7,10 @@
   --border-strong: #857f75; /* form controls: at least 3:1 against surfaces */
   --text: #1b1d26;
   --muted: #5c6070;
-  --accent: #0f6a5c;
-  --accent-hover: #0a5247;
+  --accent: #802d7c;
+  --accent-hover: #662162;
   --accent-text: #ffffff;
-  --accent-soft: #e1f0eb;
+  --accent-soft: #f9e9f7;
   --seal: #b93c19; /* one accent per screen at most, large text only */
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -35,10 +35,10 @@
     --border-strong: #6b7290;
     --text: #ecebe6;
     --muted: #a2a6b8;
-    --accent: #6fd6c0;
-    --accent-hover: #97e3d3;
-    --accent-text: #062620;
-    --accent-soft: #15332f;
+    --accent: #e6a4e0;
+    --accent-hover: #f0bfea;
+    --accent-text: #290e28;
+    --accent-soft: #341d32;
     --seal: #ff9270;
     --danger: #ff8a80;
     --danger-soft: #3a1d1c;

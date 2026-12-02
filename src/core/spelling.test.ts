@@ -68,9 +68,13 @@ describe('spelling', () => {
     expect(americanIn(copyOf([...TOOLS, ...RECIPES, ...CATEGORIES]))).toEqual([]);
   });
 
-  it('is British in the UI and the page description', () => {
+  it('is British in the UI, the page description and the social image', () => {
     const files = [...filesIn('src/ui', /\.tsx?$/), 'index.html'];
-    expect(files.flatMap((f) => americanIn(uiCopy(readFileSync(join(ROOT, f), 'utf8'))).map((t) => `${f}: ${t}`))).toEqual([]);
+    const found = files.flatMap((f) => americanIn(uiCopy(readFileSync(join(ROOT, f), 'utf8'))).map((t) => `${f}: ${t}`));
+    // The social image's words are the HTML text in the script that draws it; the rest of the script is code.
+    const script = 'scripts/make-brand-assets.ts';
+    const imageText = [...readFileSync(join(ROOT, script), 'utf8').matchAll(/<(?:h\d|p|span|div|strong|em)\b[^<>]*>([^<>]+)</g)].map((m) => m[1]!.replace(/\$\{[^}]*(?:\}|$)/g, ''));
+    expect([...found, ...americanIn(imageText).map((t) => `${script}: ${t}`)]).toEqual([]);
   });
 
   it('is British in the README and docs', () => {

@@ -44,7 +44,7 @@ Some things keep the American form on purpose:
 
 ## The mark
 
-A speech bubble sealed with wax, on a teal ink tile. The words are written, but they stay with you. It is the sibling of Unsent's sealed envelope: the same tile, the same paper and the same seal, with a different object and a different ink.
+A speech bubble sealed with wax, on a plum ink tile. The words are written, but they stay with you. It is the sibling of Unsent's sealed envelope: the same tile, the same paper and the same seal, with a different object and a different ink.
 
 | File | Use |
 |---|---|
@@ -60,7 +60,7 @@ Rules:
 - Leave clear space around the mark of at least a quarter of its height. Don't use it smaller than 16 px.
 - Don't recolour the tile or the seal, put words, dots or a cursor in the bubble, or add motion lines. The mark is about keeping quiet.
 - Use the small version below 48 px and the standard one above.
-- Next to Unsent, keep both marks the same size. The tile colour is what tells them apart: teal for Unsaid, indigo for Unsent.
+- Next to Unsent, keep both marks the same size. The tile colour is what tells them apart: plum for Unsaid, indigo for Unsent.
 
 ## The wordmark
 
@@ -68,9 +68,9 @@ Rules:
 
 In the lockup, the wordmark's x-height is centred on the seal, and the gap between mark and wordmark is a quarter of the mark's height.
 
-## Colour: "ink on paper", in teal
+## Colour: "ink on paper", in plum
 
-Unsaid shares Unsent's paper, night and seal. Only the ink is its own: **teal**, where Unsent's is indigo. Every text colour below meets WCAG AA (4.5:1) on the backgrounds it's used on, including `--surface-2` and `--accent-soft`, and form-control borders meet 3:1.
+Unsaid shares Unsent's paper, night and seal. Only the ink is its own: **plum**, where Unsent's is indigo. Every text colour below meets WCAG AA (4.5:1) on the backgrounds it's used on, including `--surface-2` and `--accent-soft`, and form-control borders meet 3:1.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -79,12 +79,27 @@ Unsaid shares Unsent's paper, night and seal. Only the ink is its own: **teal**,
 | Surface 2 (`--surface-2`) | `#efede6` | `#1f2331` | Buttons, table headers, quiet panels |
 | Text (`--text`) | `#1b1d26` | `#ecebe6` | Body text |
 | Muted (`--muted`) | `#5c6070` | `#a2a6b8` | Secondary text |
-| Teal ink (`--accent`) | `#0f6a5c` | `#6fd6c0` | Links, primary buttons, focus rings |
-| Accent soft (`--accent-soft`) | `#e1f0eb` | `#15332f` | Selected and highlighted rows |
+| Plum ink (`--accent`) | `#802d7c` | `#e6a4e0` | Links, primary buttons, focus rings |
+| Accent hover (`--accent-hover`) | `#662162` | `#f0bfea` | Primary buttons and links under the pointer |
+| Text on accent (`--accent-text`) | `#ffffff` | `#290e28` | Text on primary buttons |
+| Accent soft (`--accent-soft`) | `#f9e9f7` | `#341d32` | Selected and highlighted rows |
 | Seal (`--seal`) | `#b93c19` | `#ff9270` | One accent per screen at most (e.g. "Nothing said."), large text only |
 | Control border (`--border-strong`) | `#857f75` | `#6b7290` | Inputs, selects and buttons |
 
-Fixed artwork colours (the mark's tile `#0f6a5c`, bubble `#fffdf8`, seal `#e0522b`, seal ring `#ffb59c`) are in `src/brand/brand.ts`. Danger, success and diff colours are in `src/ui/styles.css`. Seal is never an error colour.
+Fixed artwork colours (the mark's tile `#802d7c`, bubble `#fffdf8`, seal `#e0522b`, seal ring `#ffb59c`) are in `src/brand/brand.ts`. Danger, success and diff colours are in `src/ui/styles.css`. Seal is never an error colour.
+
+### The family's colours
+
+Each app's ink is what tells it apart, so the inks stay far apart in hue, measured in OKLCH (where equal steps of hue look equally different). Paper, night and the seal are shared by the siblings.
+
+| App | Ink | OKLCH hue | Relation |
+|---|---|---|---|
+| Unsent | Indigo `#3542b5` | 272° | Sibling: files |
+| Unsaid | Plum `#802d7c` | 330° | Sibling: what you type |
+| [Intact](https://github.com/bowo-prasetyo/intact) | Intact Teal `#0e6467` | 199° | Cousin: the private .docx editor, with its own name and mark |
+| (shared) | Seal `#e0522b` | 36° | The one warm accent on every sibling's mark |
+
+Unsaid's ink was teal (`#0f6a5c`, 179°) until it turned out to sit 20° from Intact Teal: side by side, the two tiles looked the same. Plum is at least 58° from every colour above, and from the red the UI uses for errors (`#b42318`, 30°), so it is never mistaken for one. A new app in the family picks an ink at least 45° from all of these. `src/brand/brand.test.ts` checks both the distances and the contrast of every pairing in the table above.
 
 ## Type
 
