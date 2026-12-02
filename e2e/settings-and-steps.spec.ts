@@ -26,9 +26,10 @@ test('number settings read a decimal comma, and say how they read separators', a
   await expect(page.getByText(/^Read as/)).toHaveCount(0);
   await expect(result).toContainText('2,500 mm');
 
-  await value.fill('5 ft');
+  // Text that is not a number at all: refused, and kept as typed.
+  await value.fill('five');
   await expect(page.getByText('Value must be a number')).toBeVisible();
-  await expect(value).toHaveValue('5 ft');
+  await expect(value).toHaveValue('five');
 });
 
 test('arrowing through the add-step list adds nothing until "Add step" is pressed', async ({ page }) => {

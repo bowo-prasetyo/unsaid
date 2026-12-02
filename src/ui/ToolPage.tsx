@@ -8,6 +8,7 @@ import { BytesInput } from './BytesInput';
 import { readToolDraft, toolDraft, useDraft } from './drafts';
 import { Link } from './Link';
 import { ResultJump } from './ResultJump';
+import { useTextFile, useUndo } from './textInput';
 import { UnsentLinkNote } from './sister';
 import { categoryTitle } from './meta';
 import { ParamForm } from './ParamForm';
@@ -56,6 +57,21 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   );
 
   const hint = tool.hint?.(params);
+  const inputBox = useRef<HTMLTextAreaElement>(null);
+  const undoInput = useUndo(
+    { input, params },
+    (v) => {
+      setInput(v.input);
+      setParams(v.params);
+    },
+    (v) => v.input === '',
+    (a, b) => a.input === b.input && JSON.stringify(a.params) === JSON.stringify(b.params),
+  );
+  const undoBytes = useUndo<Bytes | null>(bytes, setBytes, (v) => v === null);
+  const textFile = useTextFile((text, name) => {
+    undoInput.replacing({ input: text, params }, `Opened ${name}.`);
+    setInput(text);
+  });
   const resultPanel = useRef<HTMLElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const shown = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
@@ -82,16 +98,30 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
               <BytesInput label={tool.inputLabel ?? 'File'} value={bytes} onChange={setBytes} />
               <div className="actions">
                 {tool.example && (
-                  <button type="button" onClick={() => setBytes(fromDataUrl(tool.example!, 'example'))}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = fromDataUrl(tool.example!, 'example');
+                      undoBytes.replacing(next, 'Replaced with the example.');
+                      setBytes(next);
+                    }}
+                  >
                     Try an example
                   </button>
                 )}
                 {bytes && (
-                  <button type="button" onClick={() => setBytes(null)}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      undoBytes.replacing(null, 'File cleared.');
+                      setBytes(null);
+                    }}
+                  >
                     Clear
                   </button>
                 )}
               </div>
+              {undoBytes.offer}
             </>
           )}
           {tool.input !== null && tool.input !== 'bytes' && (
@@ -100,32 +130,47 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
                 {tool.inputLabel ?? (tool.input === 'table' ? 'Table as CSV or tab-separated text, with a header row' : tool.input === 'json' ? 'JSON' : 'Input')}
               </label>
               <textarea
+                ref={inputBox}
                 id={`${id}-input`}
                 className="input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 spellCheck={false}
-                placeholder={tool.inputLabel ? `Paste or type ${tool.inputLabel.toLowerCase()} here` : tool.input === 'table' ? 'name,city\nAda,London' : 'Paste or type here'}
+                placeholder={tool.inputLabel ? `Paste, type or drop ${tool.inputLabel.toLowerCase()} here` : tool.input === 'table' ? 'name,city\nAda,London' : 'Paste, type or drop a text file here'}
                 rows={10}
+                {...textFile.dropProps}
               />
               <div className="actions">
                 {tool.example && (
                   <button
                     type="button"
                     onClick={() => {
-                      setInput(tool.example!);
-                      if (tool.exampleParams) setParams((p) => ({ ...p, ...tool.exampleParams }));
+                      const next = { input: tool.example!, params: tool.exampleParams ? { ...params, ...tool.exampleParams } : params };
+                      undoInput.replacing(next, 'Replaced with the example.');
+                      setInput(next.input);
+                      setParams(next.params);
                     }}
                   >
                     Try an example
                   </button>
                 )}
+                {textFile.openButton}
                 {input !== '' && (
-                  <button type="button" onClick={() => setInput('')}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      undoInput.replacing({ input: '', params }, 'Input cleared.');
+                      setInput('');
+                      // The button goes away with the text, so focus goes back to the box.
+                      inputBox.current?.focus();
+                    }}
+                  >
                     Clear
                   </button>
                 )}
               </div>
+              {undoInput.offer}
+              {textFile.errorView}
             </>
           )}
           <ParamForm idPrefix={id} defs={tool.params} values={params} errors={errors} onChange={setParams} />

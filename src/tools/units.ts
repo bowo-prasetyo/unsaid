@@ -7,6 +7,7 @@
  */
 import { defineTool, ToolError, type AnyTool, type SummaryItem } from '../core/types';
 import { formatNumber } from '../core/values';
+import { readQuantity, readTemperature, type QuantityOptions } from './lib/quantity';
 
 export interface Unit {
   value: string;
@@ -30,7 +31,13 @@ interface UnitToolSpec {
   keywords: readonly string[];
   units: readonly Unit[];
   defaultFrom: string;
+  /** A value with its unit, for the Value field's help: "5 ft 3 in". */
+  typed: string;
+  /** More ways to write the units, and compound follow-ups (lib/quantity.ts). */
+  reading?: QuantityOptions;
 }
+
+const valueHelp = (typed: string) => `A number in the unit below, or a value with its own unit, such as ${typed}.`;
 
 function unitTool(spec: UnitToolSpec): AnyTool {
   return defineTool({
@@ -44,7 +51,7 @@ function unitTool(spec: UnitToolSpec): AnyTool {
     input: null,
     output: 'summary',
     params: [
-      { key: 'value', type: 'number', label: 'Value', default: 1 },
+      { key: 'value', type: 'number', label: 'Value', default: 1, help: valueHelp(spec.typed), read: (text, values) => readQuantity(text, spec.units, String(values.from), spec.reading) },
       { key: 'from', type: 'select', label: 'From', default: spec.defaultFrom, options: spec.units.map(({ value, label }) => ({ value, label: `${label} (${value})` })) },
     ],
     run: (_input, params) => convertLinear(spec.units, Number(params.value), String(params.from)),
@@ -142,6 +149,8 @@ export const lengthConverter = unitTool({
   keywords: ['inches to cm', 'feet to metres', 'miles to km', 'unit converter'],
   units: LENGTH_UNITS,
   defaultFrom: 'm',
+  typed: '5 ft 3 in',
+  reading: { aliases: { "'": 'ft', '′': 'ft', '’': 'ft', '"': 'in', '″': 'in', '”': 'in', foot: 'ft' }, followUps: { ft: 'in', yd: 'ft', m: 'cm' } },
 });
 
 export const weightConverter = unitTool({
@@ -153,6 +162,8 @@ export const weightConverter = unitTool({
   keywords: ['kg to lbs', 'pounds to kg', 'mass converter', 'grams to ounces'],
   units: WEIGHT_UNITS,
   defaultFrom: 'kg',
+  typed: '1 lb 4 oz',
+  reading: { aliases: { lbs: 'lb', kgs: 'kg', tonne: 't', tonnes: 't' }, followUps: { lb: 'oz', st: 'lb', kg: 'g' } },
 });
 
 export const volumeConverter = unitTool({
@@ -164,6 +175,8 @@ export const volumeConverter = unitTool({
   keywords: ['litres to gallons', 'cups to ml', 'fluid ounces', 'liquid volume'],
   units: VOLUME_UNITS,
   defaultFrom: 'l',
+  typed: '2 cups',
+  reading: { aliases: { L: 'l', mL: 'ml', cc: 'ml', teaspoon: 'tsp', teaspoons: 'tsp', tablespoon: 'tbsp', tablespoons: 'tbsp', cups: 'cup' } },
 });
 
 export const areaConverter = unitTool({
@@ -175,6 +188,8 @@ export const areaConverter = unitTool({
   keywords: ['square feet to square metres', 'acres to hectares', 'sq ft', 'land area'],
   units: AREA_UNITS,
   defaultFrom: 'm²',
+  typed: '1,200 sq ft',
+  reading: { aliases: { acre: 'ac', acres: 'ac', hectare: 'ha', hectares: 'ha' } },
 });
 
 export const speedConverter = unitTool({
@@ -186,6 +201,8 @@ export const speedConverter = unitTool({
   keywords: ['km/h to mph', 'mph to kmh', 'knots', 'velocity'],
   units: SPEED_UNITS,
   defaultFrom: 'km/h',
+  typed: '60 mph',
+  reading: { aliases: { kph: 'km/h', kmh: 'km/h', 'mi/h': 'mph', knot: 'kn', knots: 'kn', kt: 'kn' } },
 });
 
 export const dataSizeConverter = unitTool({
@@ -197,6 +214,8 @@ export const dataSizeConverter = unitTool({
   keywords: ['mb to gb', 'gb to mb', 'bytes', 'mebibytes', 'storage size'],
   units: DATA_UNITS,
   defaultFrom: 'MB',
+  typed: '1.5 GB',
+  reading: { aliases: { b: 'bit', bits: 'bit', byte: 'B', bytes: 'B' } },
 });
 
 /** Each scale as [to kelvin, from kelvin]. */
@@ -226,7 +245,7 @@ export const temperatureConverter = defineTool({
   input: null,
   output: 'summary',
   params: [
-    { key: 'value', type: 'number', label: 'Value', default: 20 },
+    { key: 'value', type: 'number', label: 'Value', default: 20, help: valueHelp('98.6 °F'), read: (text, values) => readTemperature(text, TEMPERATURE, String(values.from)) },
     { key: 'from', type: 'select', label: 'From', default: 'C', options: Object.entries(TEMPERATURE).map(([value, s]) => ({ value, label: `${s.label} (${s.symbol})` })) },
   ],
   run: (_input, params) => convertTemperature(Number(params.value), String(params.from) as keyof typeof TEMPERATURE),
@@ -282,6 +301,7 @@ export const pressureConverter = unitTool({
   keywords: ['psi to bar', 'bar to psi', 'kpa', 'tyre pressure', 'atm'],
   units: PRESSURE_UNITS,
   defaultFrom: 'bar',
+  typed: '30 psi',
 });
 
 export const energyConverter = unitTool({
@@ -293,6 +313,8 @@ export const energyConverter = unitTool({
   keywords: ['kcal to kj', 'calories to joules', 'kwh', 'btu'],
   units: ENERGY_UNITS,
   defaultFrom: 'kcal',
+  typed: '250 kcal',
+  reading: { aliases: { Cal: 'kcal', calorie: 'cal', calories: 'cal' } },
 });
 
 export const durationConverter = unitTool({
@@ -304,6 +326,8 @@ export const durationConverter = unitTool({
   keywords: ['seconds to hours', 'minutes to hours', 'days to weeks', 'time converter'],
   units: DURATION_UNITS,
   defaultFrom: 'h',
+  typed: '1 h 30 min',
+  reading: { aliases: { sec: 's', secs: 's', hr: 'h', hrs: 'h', mins: 'min', w: 'wk', week: 'wk', weeks: 'wk', y: 'yr', year: 'yr', years: 'yr', yrs: 'yr', day: 'd', days: 'd', month: 'mo', months: 'mo' }, followUps: { h: 'min', min: 's', d: 'h' } },
 });
 
 /** This category's tools, in catalogue order. */

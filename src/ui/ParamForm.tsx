@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { readNumber } from '../core/number';
 import type { TextParam } from '../core/types';
-import type { ParamDef, ParamValues } from '../core/types';
+import type { NumberParam, ParamDef, ParamValues } from '../core/types';
 
 interface Props {
   idPrefix: string;
@@ -30,7 +30,7 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
                 {def.help}
               </small>
             )}
-            {error && (
+            {error && def.type !== 'number' && (
               <small id={`${id}-error`} className="field-error">
                 {error}
               </small>
@@ -58,7 +58,7 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
                 ))}
               </select>
             ) : def.type === 'number' ? (
-              <NumberInput common={common} value={values[def.key]} onChange={(v) => set(def.key, v)} />
+              <NumberInput common={common} def={def} values={values} error={error} onChange={(v) => set(def.key, v)} />
             ) : def.multiline ? (
               <textarea
                 {...common}
@@ -94,33 +94,60 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
 /**
  * Keeps what the user typed ("1." or "") while passing on a number, NaN when
  * it is not one, so validation can say so. Separators are read by
- * readNumber, and a note says how the text was read when it used any.
+ * readNumber; a setting with `read` also takes other text, such as a value
+ * with its unit. A note says how the text was read whenever it was not a
+ * plain number, and a reader's error says what is wrong.
  */
-function NumberInput({ common, value, onChange }: { common: { id: string; 'aria-describedby'?: string }; value: unknown; onChange: (v: number) => void }) {
+function NumberInput({ common, def, values, error, onChange }: { common: { id: string; 'aria-describedby'?: string }; def: NumberParam; values: ParamValues; error?: string; onChange: (v: number) => void }) {
+  const value = values[def.key];
   const [text, setText] = useState(String(value));
+  const read = (t: string): { value: number; note?: string; problem?: string } => {
+    const plain = readNumber(t);
+    if (!Number.isNaN(plain.value) || !def.read) return plain;
+    const other = def.read(t, values);
+    if (!other) return plain;
+    return 'error' in other ? { value: NaN, problem: other.error } : other;
+  };
   // Follow changes made elsewhere (an example's settings), but not the echo of what was typed here.
   useEffect(() => {
-    if (!Object.is(readNumber(text).value, value)) setText(String(value));
+    if (!Object.is(read(text).value, value)) setText(String(value));
   }, [value]);
-  const { note } = readNumber(text);
+  // Text read with the other settings ("5 ft" into the From unit) is read again when they change.
+  const others = JSON.stringify(Object.entries(values).filter(([k]) => k !== def.key));
+  useEffect(() => {
+    if (!def.read) return;
+    const now = read(text).value;
+    if (!Number.isNaN(now) && !Object.is(now, value)) onChange(now);
+  }, [others]);
+  const { note, problem } = read(text);
+  // A reader's specific message ("Unknown unit …") replaces the generic one ("Value must be a number").
+  const shownError = problem ?? error;
+  const message = shownError ? undefined : note;
   const noteId = `${common.id}-read`;
   return (
     <>
       <input
         type="text"
-        inputMode="decimal"
+        // Letters are needed for units; otherwise phones show a number pad.
+        inputMode={def.read ? 'text' : 'decimal'}
         {...common}
-        aria-describedby={note ? [noteId, common['aria-describedby']].filter(Boolean).join(' ') : common['aria-describedby']}
+        aria-describedby={message ? [noteId, common['aria-describedby']].filter(Boolean).join(' ') : common['aria-describedby']}
         autoComplete="off"
+        spellCheck={false}
         value={text}
         onChange={(e) => {
           setText(e.target.value);
-          onChange(readNumber(e.target.value).value);
+          onChange(read(e.target.value).value);
         }}
       />
-      {note && (
+      {message && (
         <small id={noteId} className="help">
-          {note}
+          {message}
+        </small>
+      )}
+      {shownError && (
+        <small id={`${common.id}-error`} className="field-error">
+          {shownError}
         </small>
       )}
     </>

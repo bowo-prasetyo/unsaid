@@ -795,3 +795,28 @@ h1 .badge {
 .sister p {
   margin: 0;
 }
+
+/* "Input cleared. [Undo]" */
+.undo-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+.undo-offer button {
+  padding: 0.25rem 0.8rem;
+}
+
+/* A text box with a file dragged over it. */
+textarea.input[data-over] {
+  outline: 3px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.add-where {
+  margin-bottom: 0.9rem;
+}
