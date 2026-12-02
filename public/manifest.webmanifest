@@ -1,7 +1,7 @@
 {
-  "name": "Everyday Tools",
-  "short_name": "Tools",
-  "description": "Calculators, converters and generators that run on your device.",
+  "name": "Unsaid",
+  "short_name": "Unsaid",
+  "description": "Everyday tools for what you type: calculators, converters and generators that run on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,8 +1,9 @@
-# Everyday Tools
+# Unsaid
 
-**Calculators, converters and generators that run on your device.** Text, developer, data, unit, color and security tools in one place. Results update as you type, nothing you type leaves the page, and everything keeps working offline. Tools chain into **workflows**: paste JSON, turn it into a table, save it as CSV.
+**Everyday tools for what you type.** Calculators, converters and generators that run on your device. Text, developer, data, unit, color and security tools in one place. Results update as you type, nothing you type leaves the page, and everything keeps working offline. Tools chain into **workflows**: paste JSON, turn it into a table, save it as CSV.
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
+- Brand guide: [docs/BRAND.md](docs/BRAND.md)
 - Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/files)
 - License: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page.
 

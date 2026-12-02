@@ -2,8 +2,8 @@ import { CATEGORIES } from '../core/registry';
 import { catalogue } from './registry';
 import type { Route } from './router';
 
-export const APP_NAME = 'Everyday Tools';
-export const APP_TAGLINE = 'Calculators, converters and generators that run on your device';
+export const APP_NAME = 'Unsaid';
+export const APP_TAGLINE = 'Everyday tools for what you type';
 const APP_DESCRIPTION = 'Free text, developer, data, unit, color and security tools that work offline and never send what you type anywhere. Chain them into workflows.';
 
 export interface PageMeta {
