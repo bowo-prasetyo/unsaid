@@ -1,15 +1,17 @@
 :root {
-  --bg: #f6f7f4;
+  /* "Ink on paper", shared with Unsent; Unsaid's ink is teal. See docs/BRAND.md. */
+  --bg: #f7f5f0;
   --surface: #ffffff;
-  --surface-2: #eef0ec;
-  --border: #dde1da;
-  --border-strong: #868c84; /* form controls: at least 3:1 against surfaces */
-  --text: #161a1f;
-  --muted: #545b66;
-  --accent: #0f6b5c;
-  --accent-hover: #0b5649;
+  --surface-2: #efede6;
+  --border: #e2ded4;
+  --border-strong: #857f75; /* form controls: at least 3:1 against surfaces */
+  --text: #1b1d26;
+  --muted: #5c6070;
+  --accent: #0f6a5c;
+  --accent-hover: #0a5247;
   --accent-text: #ffffff;
-  --accent-soft: #e2f2ee;
+  --accent-soft: #e1f0eb;
+  --seal: #b93c19; /* one accent per screen at most, large text only */
   --danger: #b42318;
   --danger-soft: #fdecea;
   --ok: #1d6b40;
@@ -26,17 +28,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12151a;
-    --surface: #1a1e25;
-    --surface-2: #222731;
-    --border: #2f3541;
-    --border-strong: #6b7385;
-    --text: #e9ebee;
-    --muted: #a5adbb;
-    --accent: #5fd3bc;
-    --accent-hover: #86e0ce;
-    --accent-text: #08221d;
-    --accent-soft: #163a34;
+    --bg: #0f111a;
+    --surface: #171a26;
+    --surface-2: #1f2331;
+    --border: #2c3142;
+    --border-strong: #6b7290;
+    --text: #ecebe6;
+    --muted: #a2a6b8;
+    --accent: #6fd6c0;
+    --accent-hover: #97e3d3;
+    --accent-text: #062620;
+    --accent-soft: #15332f;
+    --seal: #ff9270;
     --danger: #ff8a80;
     --danger-soft: #3a1d1c;
     --ok: #7fd8a4;
@@ -132,7 +135,7 @@ h2 {
   color: var(--text);
 }
 .brand svg {
-  color: var(--accent);
+  display: block;
 }
 .site-header nav {
   display: flex;
@@ -169,6 +172,12 @@ main:focus {
 /* Catalogue */
 .hero {
   margin-bottom: 1.5rem;
+}
+.hero h1 {
+  letter-spacing: -0.03em;
+}
+.hero-accent {
+  color: var(--seal);
 }
 .search {
   display: grid;

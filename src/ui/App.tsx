@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Home } from './Home';
 import { Link } from './Link';
-import { APP_NAME, pageMeta } from './meta';
+import { Logo } from './Logo';
+import { pageMeta } from './meta';
 import { RecipePage } from './RecipePage';
 import { catalogue, loadedTool, loadRecipeTools, loadTool } from './registry';
 import type { CatalogueEntry } from '../core/registry';
@@ -48,13 +49,7 @@ export function App({ path }: { path?: string }) {
       </a>
       <header className="site-header">
         <Link href={homePath()} className="brand">
-          <svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26">
-            <rect x="2" y="2" width="12" height="12" rx="3" fill="currentColor" />
-            <rect x="18" y="2" width="12" height="12" rx="6" fill="currentColor" opacity=".55" />
-            <rect x="2" y="18" width="12" height="12" rx="6" fill="currentColor" opacity=".55" />
-            <rect x="18" y="18" width="12" height="12" rx="3" fill="currentColor" />
-          </svg>
-          {APP_NAME}
+          <Logo />
         </Link>
         <nav aria-label="Main">
           <Link href={homePath()} aria-current={route.page === 'home' ? 'page' : undefined}>

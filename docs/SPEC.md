@@ -410,7 +410,7 @@ A recipe is a good fit when people search for the conversion by name and the cha
 - A shared core package with Unsent (§10)
 
 ## 10. Open questions
-1. ~~**Name and brand.**~~ Decided: **Unsaid**, the sibling of Unsent ([BRAND.md](BRAND.md)). Still open: the mark and the visual identity, and the domain. Internal identifiers (`everyday-tools/workflow`, `everyday-tools/library`, the IndexedDB database, the service-worker cache) keep the old name so that saved libraries, exported files and shared links keep working.
+1. ~~**Name and brand.**~~ Decided: **Unsaid**, the sibling of Unsent ([BRAND.md](BRAND.md)). The mark, colours, favicon and app icons are drawn from `src/brand/brand.ts`. Still open: the domain. Internal identifiers (`everyday-tools/workflow`, `everyday-tools/library`, the IndexedDB database, the service-worker cache) keep the old name so that saved libraries, exported files and shared links keep working.
 2. **Shared core with Unsent.** Extract the parameter schema, router, pre-render and service worker code into a shared package once both apps have stabilised? Until then, copy deliberately and keep the patterns aligned.
 3. **Custom domain.** GitHub Pages under `/tools/` works, but a custom domain gives cleaner URLs and allows hosting headers (§6) through a CDN.
 4. ~~**Temporal.**~~ Decided in Phase 2: our own date code instead (§7.5).
