@@ -1,0 +1,73 @@
+import { useId, useState } from 'react';
+import { CATEGORIES } from '../core/registry';
+import type { AnyTool } from '../core/types';
+import { Link } from './Link';
+import { APP_TAGLINE } from './meta';
+import { registry } from './registry';
+import { toolPath, workflowPath } from './router';
+
+function ToolCard({ tool }: { tool: AnyTool }) {
+  return (
+    <li className="card">
+      <Link href={toolPath(tool.slug)}>
+        <strong>{tool.title}</strong>
+        <span>{tool.summary}</span>
+      </Link>
+    </li>
+  );
+}
+
+export function Home() {
+  const [query, setQuery] = useState('');
+  const searchId = useId();
+  const results = query.trim() ? registry.search(query) : null;
+  return (
+    <>
+      <section className="hero">
+        <h1>Everyday tools</h1>
+        <p className="lead">{APP_TAGLINE}. Nothing you type leaves this page, and everything keeps working offline.</p>
+        <div className="search">
+          <label htmlFor={searchId}>Find a tool</label>
+          <input id={searchId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. json, password, inches" autoComplete="off" />
+        </div>
+      </section>
+
+      {results ? (
+        <section aria-labelledby="results-heading">
+          <h2 id="results-heading">
+            {results.length === 0 ? 'No tools match' : results.length === 1 ? '1 tool' : `${results.length} tools`}
+          </h2>
+          <ul className="cards">
+            {results.map((t) => (
+              <ToolCard key={t.id} tool={t} />
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <>
+          {CATEGORIES.map((c) => {
+            const tools = registry.inCategory(c.id);
+            if (tools.length === 0) return null;
+            return (
+              <section key={c.id} aria-labelledby={`cat-${c.id}`}>
+                <h2 id={`cat-${c.id}`}>{c.title}</h2>
+                <ul className="cards">
+                  {tools.map((t) => (
+                    <ToolCard key={t.id} tool={t} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          <section className="callout" aria-labelledby="workflow-heading">
+            <h2 id="workflow-heading">Chain tools into a workflow</h2>
+            <p>Paste JSON, turn it into a table, save it as CSV: each step shows its result as you type, and the whole chain can be shared as a link.</p>
+            <Link className="button primary" href={workflowPath()}>
+              Open the workflow builder
+            </Link>
+          </section>
+        </>
+      )}
+    </>
+  );
+}

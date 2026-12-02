@@ -1,0 +1,142 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Fail on any console error or CSP violation. */
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+async function expectAccessible(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+test('home lists tools and search filters them', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1, name: 'Everyday tools' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /JSON formatter/ })).toBeVisible();
+  await page.getByLabel('Find a tool').fill('sha256');
+  await expect(page.getByRole('heading', { name: '1 tool' })).toBeVisible();
+  await page.getByRole('link', { name: /Hash generator/ }).click();
+  await expect(page).toHaveURL(/\/tools\/hash-generator$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Hash generator' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('every tool page is pre-rendered and served directly', async ({ request }) => {
+  const res = await request.get('json-formatter');
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html).toContain('<title>JSON formatter: free and private · Everyday Tools</title>');
+  expect(html).toContain('rel="canonical" href="http://localhost:4173/tools/json-formatter"');
+  expect(html).toContain('Content-Security-Policy');
+  expect((await request.get('no-such-tool')).status()).toBe(404);
+});
+
+test('JSON formatter formats as you type and reports errors with position', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('json-formatter');
+  const input = page.getByRole('textbox', { name: 'Input', exact: true });
+  await input.fill('{"id":12345678901234567890,"a":[1,2]}');
+  await expect(page.getByLabel('JSON formatter result')).toHaveText('{\n  "id": 12345678901234567890,\n  "a": [\n    1,\n    2\n  ]\n}');
+  await page.getByLabel('Indentation').selectOption('minify');
+  await expect(page.getByLabel('JSON formatter result')).toHaveText('{"id":12345678901234567890,"a":[1,2]}');
+  await input.fill('{"a": 1,}');
+  await expect(page.getByRole('alert')).toContainText('trailing comma before "}" at line 1, column 9');
+  expect(errors).toEqual([]);
+});
+
+test('regex tester runs in a worker and stops catastrophic patterns', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('regex-tester');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  const result = page.getByRole('region', { name: 'Regex tester result' });
+  await expect(result.getByRole('cell', { name: 'ada@example.com' })).toBeVisible();
+  await expect(result.getByRole('columnheader', { name: 'domain' })).toBeVisible();
+
+  await page.getByLabel('Pattern').fill('^(a+)+$');
+  await page.getByLabel('Test text').fill('a'.repeat(40) + 'b');
+  await expect(page.getByRole('alert')).toContainText('Stopped after 2 s', { timeout: 10_000 });
+  // The page stayed responsive while the worker was stuck.
+  await page.getByLabel('Pattern').fill('a+');
+  await expect(result.getByRole('cell', { name: 'a'.repeat(40), exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('password generator regenerates and never puts the password in a link', async ({ page }) => {
+  await page.goto('password-generator');
+  const output = page.getByLabel('Password generator result');
+  await expect(output).toHaveText(/^.{20}$/);
+  const first = await output.textContent();
+  await page.getByRole('button', { name: 'Generate again' }).click();
+  await expect(output).not.toHaveText(first!);
+  await expect(page.getByText(/bits of entropy/)).toBeVisible();
+  const link = await page.getByRole('link', { name: 'Use this tool in a workflow' }).getAttribute('href');
+  expect(decodeURIComponent(link!)).not.toContain(first!);
+});
+
+test('workflow: JSON → table → CSV, shared by link', async ({ page, context }) => {
+  const errors = watchErrors(page);
+  await page.goto('workflow');
+  await page.getByRole('button', { name: 'JSON → CSV' }).click();
+  const step2 = page.getByLabel('Result of step 2');
+  await expect(step2).toContainText('id,name,score');
+  await expect(step2).toContainText('00124,Grace; Hopper,12345678901234567890');
+  await expect(page.getByRole('region', { name: 'Result of step 1' }).getByRole('cell', { name: '00123' })).toBeVisible();
+
+  // Only compatible tools are offered after a table.
+  const add = page.getByLabel('Tools that accept text');
+  await expect(add).toBeVisible();
+
+  await page.getByLabel('Tool for step 2').selectOption('data.table-to-json');
+  await expect(page.getByLabel('Result of step 2')).toContainText('"score": 98.50');
+
+  await page.getByLabel('Include the input text').check();
+  await page.getByRole('button', { name: 'Copy share link' }).click();
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(url).toMatch(/\/tools\/workflow#w=/);
+
+  const other = await context.newPage();
+  await other.goto(url);
+  await expect(other.getByLabel('Result of step 2')).toContainText('"name": "Grace; Hopper"');
+  expect(errors).toEqual([]);
+});
+
+test('a tool opens in the workflow builder with its settings', async ({ page }) => {
+  await page.goto('case-converter');
+  await page.getByLabel('Convert to').selectOption('snake');
+  await page.getByRole('link', { name: 'Use this tool in a workflow' }).click();
+  await expect(page.getByLabel('Tool for step 1')).toHaveValue('text.case');
+  await expect(page.getByLabel('Convert to')).toHaveValue('snake');
+  await page.getByLabel('Workflow input').fill('Hello World');
+  await expect(page.getByLabel('Result of step 1')).toHaveText('hello_world');
+});
+
+test('works offline after the first visit', async ({ page, context }) => {
+  await page.goto('./');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.goto('word-counter');
+  await page.getByRole('textbox', { name: 'Input', exact: true }).fill('one two three');
+  await expect(page.getByLabel('Word counter result')).toContainText('Words3');
+  await context.setOffline(false);
+});
+
+for (const path of ['./', 'json-formatter', 'contrast-checker', 'workflow']) {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`${path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(path);
+      if (path === 'json-formatter') await page.getByRole('button', { name: 'Try an example' }).click();
+      if (path === 'workflow') await page.getByRole('button', { name: 'CSV → JSON' }).click();
+      await page.waitForTimeout(300);
+      await expectAccessible(page);
+    });
+  }
+}

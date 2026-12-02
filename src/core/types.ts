@@ -1,0 +1,149 @@
+/**
+ * Core types for the tool registry.
+ *
+ * Every tool is a function with a typed input and a typed output, plus a
+ * small parameter schema. The tool page, the catalogue and the workflow
+ * builder are all views over the same definition (docs/SPEC.md §5.1).
+ */
+
+/**
+ * The kinds of value that flow between tools. Two tools can be chained when
+ * the first one's output type equals the second one's input type; there are
+ * no implicit conversions (docs/SPEC.md §5.2).
+ */
+export type ValueType = 'text' | 'table' | 'summary';
+
+/** Tabular data. Every row has exactly `columns.length` cells. Cells are text, so values such as 00123 stay exact. */
+export interface Table {
+  columns: string[];
+  rows: string[][];
+}
+
+/** A short list of labelled results, e.g. word count statistics. Shown, copied and downloaded, but not chained (yet). */
+export interface SummaryItem {
+  label: string;
+  value: string;
+  /** Optional note shown next to the value, e.g. "Pass" or "Fail". */
+  note?: string;
+}
+
+export interface ValueMap {
+  text: string;
+  table: Table;
+  summary: SummaryItem[];
+}
+
+export type ValueOf<T extends ValueType> = ValueMap[T];
+
+/** A value together with its type, as it travels through a workflow. */
+export type TypedValue = { [T in ValueType]: { type: T; value: ValueMap[T] } }[ValueType];
+
+export type CategoryId = 'text' | 'developer' | 'data' | 'math' | 'datetime' | 'units' | 'color' | 'security' | 'images';
+
+// ---------------------------------------------------------------------------
+// Parameter schema. Small on purpose: it generates forms and validates input.
+// ---------------------------------------------------------------------------
+
+interface ParamBase {
+  key: string;
+  label: string;
+  help?: string;
+  /**
+   * Secret parameters (keys, salts) are never written into share links or
+   * exported workflows (docs/SPEC.md §6).
+   */
+  secret?: boolean;
+}
+
+export interface NumberParam extends ParamBase {
+  type: 'number';
+  default: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  integer?: boolean;
+}
+
+export interface SelectParam extends ParamBase {
+  type: 'select';
+  default: string;
+  options: readonly { value: string; label: string }[];
+}
+
+export interface BooleanParam extends ParamBase {
+  type: 'boolean';
+  default: boolean;
+}
+
+export interface TextParam extends ParamBase {
+  type: 'text';
+  default: string;
+  placeholder?: string;
+  /** Monospace input, for patterns and codes. */
+  code?: boolean;
+  /** Returns an error message, or null when valid. */
+  validate?: (value: string) => string | null;
+}
+
+export type ParamDef = NumberParam | SelectParam | BooleanParam | TextParam;
+export type ParamValues = Record<string, number | string | boolean>;
+
+// ---------------------------------------------------------------------------
+// Tools
+// ---------------------------------------------------------------------------
+
+export interface RunContext {
+  signal: AbortSignal;
+}
+
+/** An error meant for the user, e.g. "Invalid JSON: expected ',' at line 3, column 5". */
+export class ToolError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ToolError';
+  }
+}
+
+export interface ToolDef<I extends ValueType | null, O extends ValueType> {
+  /** Stable identifier used in saved workflows, "<category>.<name>". Never changes once published. */
+  id: string;
+  /** URL slug: the tool lives at /<slug>. Written the way people search ("json-formatter"). */
+  slug: string;
+  category: CategoryId;
+  title: string;
+  /** One sentence: shown in the catalogue and as the meta description. */
+  summary: string;
+  /** Longer explanation on the tool page: what it does exactly, and its edge cases. */
+  about?: string;
+  keywords?: readonly string[];
+  /** Input type, or null for generators (password, unit converter) that only take parameters. */
+  input: I;
+  output: O;
+  inputLabel?: string;
+  /** Sample input for the "Try an example" button. */
+  example?: string;
+  params: readonly ParamDef[];
+  /** Output is sensitive (passwords): never stored in history or put in URLs. */
+  secretOutput?: boolean;
+  /** Output differs on every run (random generators): the page offers "Generate again". */
+  random?: boolean;
+  /**
+   * Run in a disposable worker that is terminated after `timeoutMs`. For
+   * tools where user input can make the work unbounded, such as a regular
+   * expression that backtracks catastrophically (docs/SPEC.md §5.4).
+   */
+  isolate?: { timeoutMs: number };
+  /** A one-line hint computed from the parameters, e.g. a password's entropy. */
+  hint?: (params: ParamValues) => string | null;
+  run: (input: I extends ValueType ? ValueMap[I] : null, params: ParamValues, ctx: RunContext) => ValueMap[O] | Promise<ValueMap[O]>;
+}
+
+/** A tool with its types erased, as the registry stores it. */
+export interface AnyTool extends Omit<ToolDef<ValueType | null, ValueType>, 'run'> {
+  run: (input: unknown, params: ParamValues, ctx: RunContext) => unknown;
+}
+
+/** Define a tool with full type checking of `run`, then erase its types for the registry. */
+export function defineTool<I extends ValueType | null, O extends ValueType>(def: ToolDef<I, O>): AnyTool {
+  return def as unknown as AnyTool;
+}
