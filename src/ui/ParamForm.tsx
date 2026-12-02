@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { readNumber } from '../core/number';
 import type { TextParam } from '../core/types';
 import type { ParamDef, ParamValues } from '../core/types';
 
@@ -90,25 +91,39 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
   );
 }
 
-/** Keeps what the user typed ("1." or "") while passing on a number, NaN when it is not one, so validation can say so. */
-function NumberInput({ common, value, onChange }: { common: object; value: unknown; onChange: (v: number) => void }) {
+/**
+ * Keeps what the user typed ("1." or "") while passing on a number, NaN when
+ * it is not one, so validation can say so. Separators are read by
+ * readNumber, and a note says how the text was read when it used any.
+ */
+function NumberInput({ common, value, onChange }: { common: { id: string; 'aria-describedby'?: string }; value: unknown; onChange: (v: number) => void }) {
   const [text, setText] = useState(String(value));
+  // Follow changes made elsewhere (an example's settings), but not the echo of what was typed here.
   useEffect(() => {
-    if (Number(text) !== value) setText(String(value));
+    if (!Object.is(readNumber(text).value, value)) setText(String(value));
   }, [value]);
+  const { note } = readNumber(text);
+  const noteId = `${common.id}-read`;
   return (
-    <input
-      type="text"
-      inputMode="decimal"
-      {...common}
-      autoComplete="off"
-      value={text}
-      onChange={(e) => {
-        setText(e.target.value);
-        const n = e.target.value.trim() === '' ? NaN : Number(e.target.value.replace(/,/g, ''));
-        onChange(n);
-      }}
-    />
+    <>
+      <input
+        type="text"
+        inputMode="decimal"
+        {...common}
+        aria-describedby={note ? [noteId, common['aria-describedby']].filter(Boolean).join(' ') : common['aria-describedby']}
+        autoComplete="off"
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange(readNumber(e.target.value).value);
+        }}
+      />
+      {note && (
+        <small id={noteId} className="help">
+          {note}
+        </small>
+      )}
+    </>
   );
 }
 

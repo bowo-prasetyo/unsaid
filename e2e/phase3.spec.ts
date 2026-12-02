@@ -120,11 +120,11 @@ test('recipes are catalogue entries with their own pages', async ({ page, reques
 
 test('a workflow can start with a table tool and feed JSON into text tools', async ({ page }) => {
   await open(page, 'workflow');
-  await page.getByLabel('Add the first step').selectOption('data.xml-to-json').catch(async () => {
-    await page.getByLabel('Tools that accept text').selectOption('data.xml-to-json');
-  });
+  await page.getByLabel('Tools that accept text').selectOption('data.xml-to-json');
+  await page.getByRole('button', { name: 'Add step' }).click();
   await page.getByLabel('Workflow input').fill('<a><b>1</b></a>');
   await page.getByLabel('Tools that accept a json').selectOption('text.case');
+  await page.getByRole('button', { name: 'Add step' }).click();
   await page.getByLabel('Convert to').selectOption('upper');
   await expect(page.getByLabel('Result of step 2')).toHaveText('{\n  "A": {\n    "B": "1"\n  }\n}');
 });

@@ -20,6 +20,12 @@ import { ValueActions, ValueView } from './ValueView';
 interface EditorStep extends Step {
   /** Stable React key: steps can be reordered. */
   key: number;
+  /**
+   * Settings of the other tools this step has had, so trying another tool
+   * and coming back (as arrowing through the list does) keeps them.
+   * Never saved or shared.
+   */
+  earlier?: Record<string, Step['params']>;
 }
 
 let nextKey = 1;
@@ -104,6 +110,23 @@ export function WorkflowPage() {
   const results = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
 
   const update = (i: number, change: Partial<Step>) => setSteps((s) => s.map((step, j) => (j === i ? { ...step, ...change } : step)));
+  const changeTool = (i: number, tool: string) =>
+    setSteps((s) =>
+      s.map((step, j) => {
+        if (j !== i || step.tool === tool) return step;
+        const earlier = { ...step.earlier, [step.tool]: step.params };
+        return { ...step, tool, params: earlier[tool] ?? defaultParams(reg().get(tool)?.params ?? []), earlier };
+      }),
+    );
+  const [toAdd, setToAdd] = useState('');
+  const [added, setAdded] = useState('');
+  const addStep = () => {
+    const tool = reg().get(toAdd);
+    if (!tool) return;
+    setSteps((s) => [...s, editorStep(tool.id)]);
+    setAdded(`Added step ${steps.length + 1}: ${tool.title}.`);
+    setToAdd('');
+  };
   const move = (i: number, by: -1 | 1) =>
     setSteps((s) => {
       const next = [...s];
@@ -199,7 +222,7 @@ export function WorkflowPage() {
                 <select
                   id={`${prefix}-tool`}
                   value={step.tool}
-                  onChange={(e) => update(i, { tool: e.target.value, params: defaultParams(reg().get(e.target.value)?.params ?? []) })}
+                  onChange={(e) => changeTool(i, e.target.value)}
                 >
                   {!choices.some((t) => t.id === step.tool) && <option value={step.tool}>{tool?.title ?? step.tool} (does not fit here)</option>}
                   {choices.map((t) => (
@@ -256,22 +279,31 @@ export function WorkflowPage() {
         ) : (
           <>
             <label htmlFor={`${id}-add`}>Tools that accept {lastType === 'text' ? 'text' : `a ${lastType}`}</label>
-            <select
-              id={`${id}-add`}
-              value=""
-              onChange={(e) => {
-                if (e.target.value) setSteps((s) => [...s, editorStep(e.target.value)]);
-              }}
-            >
-              <option value="">Choose a tool…</option>
-              {addable.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
+            <div className="add-step">
+              <select
+                id={`${id}-add`}
+                value={addable.some((t) => t.id === toAdd) ? toAdd : ''}
+                onChange={(e) => {
+                  setToAdd(e.target.value);
+                  setAdded('');
+                }}
+              >
+                <option value="">Choose a tool…</option>
+                {addable.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
+                ))}
+              </select>
+              <button type="button" className="primary" disabled={!addable.some((t) => t.id === toAdd)} onClick={addStep}>
+                Add step
+              </button>
+            </div>
           </>
         )}
+        <p role="status" className="muted add-status">
+          {added}
+        </p>
       </section>
 
       <section className="panel" aria-labelledby={`${id}-share-h`}>
