@@ -16,7 +16,7 @@ describe('links to Unsent', () => {
 
   it('are described well enough for scripts/check-sister-links.mjs to check them in both apps', () => {
     expect(SISTER.sister).toBe('Unsent');
-    expect(SISTER.repo).toBe('bowo-prasetyo/files');
+    expect(SISTER.repo).toBe('bowo-prasetyo/unsent');
     expect(SISTER.list).toMatch(/\.json$/);
     expect(SISTER.site).toMatch(/^https:\/\/.+\/$/);
     expect(SISTER.page).toContain('{slug}');

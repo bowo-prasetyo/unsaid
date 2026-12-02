@@ -76,9 +76,9 @@ test('side by side, the result is in view and there is no button', async ({ page
 
 test('tools and recipes that Unsent does for files link to its page', async ({ page }) => {
   for (const [path, href, name] of [
-    ['yaml-to-json', 'https://bowo-prasetyo.github.io/files/tools/yaml-to-json', 'Unsent’s YAML to JSON converter'],
-    ['csv-to-json', 'https://bowo-prasetyo.github.io/files/tools/csv-to-json', 'Unsent’s CSV to JSON converter'],
-    ['hash-generator', 'https://bowo-prasetyo.github.io/files/tools/checksum-calculator', 'Unsent’s file checksum calculator'],
+    ['yaml-to-json', 'https://bowo-prasetyo.github.io/unsent/tools/yaml-to-json', 'Unsent’s YAML to JSON converter'],
+    ['csv-to-json', 'https://bowo-prasetyo.github.io/unsent/tools/csv-to-json', 'Unsent’s CSV to JSON converter'],
+    ['hash-generator', 'https://bowo-prasetyo.github.io/unsent/tools/checksum-calculator', 'Unsent’s file checksum calculator'],
   ] as const) {
     await open(page, path);
     const note = page.getByRole('complementary', { name: 'For files' });

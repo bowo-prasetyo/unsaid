@@ -8,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
  *
  * CHROMIUM_PATH points Playwright at an already installed Chromium.
  */
-const BASE = '/tools/';
+const BASE = '/unsaid/';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 30_000,

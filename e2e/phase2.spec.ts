@@ -43,7 +43,7 @@ test('workflows are saved to the library, reopened, updated and exported', async
   await expect(page.getByText('Saved “Contacts to JSON” in your library')).toBeVisible();
 
   await page.getByRole('link', { name: 'Library', exact: true }).click();
-  await expect(page).toHaveURL(/\/tools\/library$/);
+  await expect(page).toHaveURL(/\/unsaid\/library$/);
   const saved = page.getByRole('link', { name: 'Contacts to JSON' });
   await expect(saved).toBeVisible();
   await expect(page.getByText('CSV viewer → Table to JSON')).toBeVisible();
@@ -83,7 +83,7 @@ test('the command palette opens with Ctrl+K and goes to a tool', async ({ page }
   await expect(dialog.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
   await box.press('ArrowUp');
   await box.press('Enter');
-  await expect(page).toHaveURL(/\/tools\/yaml-to-json$/);
+  await expect(page).toHaveURL(/\/unsaid\/yaml-to-json$/);
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: /Search/ }).click();
   await expect(dialog).toBeVisible();
@@ -150,7 +150,7 @@ test('HMAC: the example fills the key, and the key never goes into a link', asyn
 test('tool pages carry structured data', async ({ request }) => {
   const html = await (await request.get('statistics-calculator')).text();
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]!);
-  expect(data).toMatchObject({ '@type': 'WebApplication', name: 'Statistics calculator', url: 'http://localhost:4173/tools/statistics-calculator' });
+  expect(data).toMatchObject({ '@type': 'WebApplication', name: 'Statistics calculator', url: 'http://localhost:4173/unsaid/statistics-calculator' });
 });
 
 for (const path of ['library', 'text-compare', 'color-converter', 'time-zone-converter', 'jwt-decoder']) {

@@ -22,7 +22,7 @@ test('home lists tools and search filters them', async ({ page }) => {
   await page.getByLabel('Find a tool').fill('md5');
   await expect(page.getByRole('heading', { name: '1 tool' })).toBeVisible();
   await page.getByRole('link', { name: /Hash generator/ }).click();
-  await expect(page).toHaveURL(/\/tools\/hash-generator$/);
+  await expect(page).toHaveURL(/\/unsaid\/hash-generator$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Hash generator' })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -32,7 +32,7 @@ test('every tool page is pre-rendered and served directly', async ({ request }) 
   expect(res.status()).toBe(200);
   const html = await res.text();
   expect(html).toContain('<title>JSON formatter: free and private · Unsaid</title>');
-  expect(html).toContain('rel="canonical" href="http://localhost:4173/tools/json-formatter"');
+  expect(html).toContain('rel="canonical" href="http://localhost:4173/unsaid/json-formatter"');
   expect(html).toContain('Content-Security-Policy');
   expect((await request.get('no-such-tool')).status()).toBe(404);
 });
@@ -98,7 +98,7 @@ test('workflow: JSON → table → CSV, shared by link', async ({ page, context 
   await page.getByLabel('Include the input in the link and the file').check();
   await page.getByRole('button', { name: 'Copy share link' }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
-  expect(url).toMatch(/\/tools\/workflow#w=/);
+  expect(url).toMatch(/\/unsaid\/workflow#w=/);
 
   const other = await context.newPage();
   await other.goto(url);

@@ -62,7 +62,7 @@ test('Enter in the home page search opens the first result', async ({ page }) =>
   await search.fill('zzzz');
   await expect(page.getByRole('heading', { name: 'No tools match' })).toBeVisible();
   await search.press('Enter');
-  await expect(page).toHaveURL(/\/tools\/$/);
+  await expect(page).toHaveURL(/\/unsaid\/$/);
 });
 
 test('saving the input and sharing it are separate choices', async ({ page }) => {

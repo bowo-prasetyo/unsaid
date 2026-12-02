@@ -10,7 +10,7 @@ import { useSyncExternalStore } from 'react';
  */
 export type Route = { page: 'home' } | { page: 'workflow' } | { page: 'licences' } | { page: 'library' } | { page: 'tool'; slug: string } | { page: 'not-found' };
 
-/** Where the app is served from, always ending in "/": "/" in development, "/tools/" on GitHub Pages. */
+/** Where the app is served from, always ending in "/": "/" in development, "/unsaid/" on GitHub Pages. */
 export const BASE: string = import.meta.env.BASE_URL;
 
 export const withBase = (appPath: string, base = BASE): string => base + appPath.replace(/^\/+/, '');

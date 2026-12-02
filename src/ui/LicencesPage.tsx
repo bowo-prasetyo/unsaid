@@ -4,7 +4,7 @@ import { APP_NAME } from './meta';
 import { homePath, withBase } from './router';
 
 /** This project's source code. */
-export const SOURCE_URL = 'https://github.com/bowo-prasetyo/tools';
+export const SOURCE_URL = 'https://github.com/bowo-prasetyo/unsaid';
 
 interface Component {
   name: string;
