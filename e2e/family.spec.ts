@@ -54,9 +54,24 @@ test('a workflow’s JSON opens in Unsent as a .json file', async ({ page, conte
   expect(JSON.parse(got!.text)).toEqual([{ id: '00123', name: 'Ada' }]);
 });
 
-test('a text tool offers no handoff', async ({ page }) => {
+test('a summary offers no handoff; a text tool offers Plumb but not Unsent', async ({ page }) => {
   await page.goto('word-counter');
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill('one two three');
   await expect(page.getByRole('button', { name: 'Copy all' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Open in / })).toHaveCount(0);
+  await page.goto('case-converter');
+  await page.getByRole('textbox', { name: 'Input', exact: true }).fill('Hello world');
+  await expect(page.getByRole('button', { name: 'Open in Plumb' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open in Unsent' })).toHaveCount(0);
+});
+
+test('a result opens in Plumb, to keep and save as a file', async ({ page, context }) => {
+  await page.goto('csv-to-json');
+  await page.getByRole('textbox', { name: 'CSV', exact: true }).fill('id,name\n00123,Ada');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open in Plumb' }).click()]);
+  const token = /^http:\/\/localhost:4173\/plumb\/#\/\?receive=([\w-]+)$/.exec(tab.url())?.[1];
+  expect(token).toBeTruthy();
+  const got = await askFor(tab, 'plumb-tabs', token!);
+  expect(got?.name).toBe('csv-to-json.json');
+  expect(JSON.parse(got!.text)).toEqual([{ id: '00123', name: 'Ada' }]);
 });

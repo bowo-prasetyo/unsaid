@@ -12,7 +12,7 @@
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
 - Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/unsent). Matching pages link to each other; the links are in `src/ui/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
-- Cousin app for Word documents: [Intact](https://github.com/bowo-prasetyo/intact), the private .docx editor. Results Unsent can take further offer "Open in Unsent", and files Unsent hands over ("Open in Unsaid") land in the text box; the file goes from tab to tab in the browser (`src/family/handoff.ts`), never through a server. Free and open source, like the rest of the family.
+- Cousin apps: [Intact](https://github.com/bowo-prasetyo/intact), the private .docx editor, and [Plumb](https://github.com/bowo-prasetyo/plumb), the private text editor ("Open in Plumb" keeps a result as a draft and saves it to a file). Results Unsent can take further offer "Open in Unsent", and files Unsent hands over ("Open in Unsaid") land in the text box; the file goes from tab to tab in the browser (`src/family/handoff.ts`), never through a server. Free and open source, like the rest of the family.
 - Licence: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page.
 
 Live at https://bowo-prasetyo.github.io/unsaid/
