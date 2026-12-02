@@ -820,3 +820,28 @@ textarea.input[data-over] {
 .add-where {
   margin-bottom: 0.9rem;
 }
+
+/* The shortcut hint means nothing without a keyboard: hidden on touch-only devices. */
+@media (hover: none) and (pointer: coarse) {
+  .search-button .shortcut,
+  .palette-help-keys {
+    display: none;
+  }
+}
+@media not ((hover: none) and (pointer: coarse)) {
+  .palette-help-touch {
+    display: none;
+  }
+}
+.palette-top {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.palette-top input {
+  flex: 1;
+  min-width: 0;
+}
+.palette-close {
+  flex: none;
+}

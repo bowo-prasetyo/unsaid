@@ -42,6 +42,13 @@ export function App({ path }: { path?: string }) {
     };
   }, []);
 
+  // The shortcut hint says ⌘ on Apple devices. Pre-rendered pages say Ctrl, so this is read after hydration.
+  const [mac, setMac] = useState(false);
+  useEffect(() => {
+    const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? '';
+    setMac(/mac|iphone|ipad/i.test(platform));
+  }, []);
+
   // Marks the page as interactive (hydrated), for tests and tools that need to know.
   useEffect(() => {
     document.documentElement.dataset.ready = 'true';
@@ -84,7 +91,7 @@ export function App({ path }: { path?: string }) {
             Library
           </Link>
           <button type="button" className="search-button" onClick={openCommandPalette} aria-keyshortcuts="Control+K Meta+K">
-            Search <kbd>Ctrl K</kbd>
+            Search <kbd className="shortcut">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
           </button>
         </nav>
       </header>

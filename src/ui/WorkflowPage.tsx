@@ -69,19 +69,24 @@ interface Snapshot {
   input: string;
   name: string;
   savedId?: string;
+  /** Keep the input with the workflow when saving it to the library. */
+  saveInput: boolean;
+  /** Put the input in share links and exported files. Separate from saving: sharing it is a different decision. */
   shareInput: boolean;
   /** Changed since it was opened, loaded or last saved. */
   dirty: boolean;
 }
 
-const EMPTY: Snapshot = { steps: [], input: '', name: '', shareInput: false, dirty: false };
+const EMPTY: Snapshot = { steps: [], input: '', name: '', saveInput: false, shareInput: false, dirty: false };
 
 const fromDoc = (doc: WorkflowDocument, savedId?: string): Snapshot => ({
   steps: doc.steps,
   input: doc.input ?? '',
   name: doc.name ?? '',
   ...(savedId ? { savedId } : {}),
-  shareInput: doc.input !== undefined,
+  // A saved workflow with its input saves it again; sharing it on is never assumed.
+  saveInput: doc.input !== undefined,
+  shareInput: false,
   dirty: false,
 });
 
@@ -106,6 +111,8 @@ function readWorkflowDraft(): Snapshot | undefined {
       input: typeof d.input === 'string' ? d.input : '',
       name: typeof d.name === 'string' ? d.name.slice(0, 200) : '',
       ...(typeof d.savedId === 'string' ? { savedId: d.savedId } : {}),
+      // Drafts from before the two were separate had one setting for both.
+      saveInput: typeof d.saveInput === 'boolean' ? d.saveInput : d.shareInput === true,
       shareInput: d.shareInput === true,
       dirty: d.dirty === true,
     };
@@ -118,6 +125,7 @@ export function WorkflowPage() {
   const [input, setInput] = useState('');
   const [steps, setSteps] = useState<EditorStep[]>([]);
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
+  const [saveInput, setSaveInput] = useState(false);
   const [shareInput, setShareInput] = useState(false);
   const [name, setName] = useState('');
   const [savedId, setSavedId] = useState<string | undefined>();
@@ -131,7 +139,7 @@ export function WorkflowPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const id = useId();
 
-  const current: Snapshot = { steps: steps.map(({ tool, params }) => ({ tool, params })), input, name, ...(savedId ? { savedId } : {}), shareInput, dirty };
+  const current: Snapshot = { steps: steps.map(({ tool, params }) => ({ tool, params })), input, name, ...(savedId ? { savedId } : {}), saveInput, shareInput, dirty };
   const latest = useRef(current);
   latest.current = current;
 
@@ -140,6 +148,7 @@ export function WorkflowPage() {
     setInput(snap.input);
     setName(snap.name);
     setSavedId(snap.savedId);
+    setSaveInput(snap.saveInput);
     setShareInput(snap.shareInput);
     setDirty(snap.dirty);
     setRestored(false);
@@ -279,6 +288,7 @@ export function WorkflowPage() {
       steps: ex.steps.map(([tool, params]) => ({ tool, params: { ...defaultParams(reg().get(tool)!.params), ...params } })),
       input: ex.input,
       name: ex.name,
+      saveInput: false,
       shareInput: false,
       dirty: false,
     });
@@ -309,7 +319,7 @@ export function WorkflowPage() {
 
   const save = async (asNew: boolean) => {
     const finalName = name.trim() || 'Untitled workflow';
-    const id = await saveWorkflow(finalName, toDocument(steps, reg(), { name: finalName, ...(shareInput ? { input } : {}) }), asNew ? undefined : savedId);
+    const id = await saveWorkflow(finalName, toDocument(steps, reg(), { name: finalName, ...(saveInput ? { input } : {}) }), asNew ? undefined : savedId);
     setSavedId(id);
     setName(finalName);
     setDirty(false);
@@ -353,7 +363,7 @@ export function WorkflowPage() {
         ))}
       </div>
 
-      {restored && <RestoredNote onDone={() => setRestored(false)} deps={[steps, input, name, shareInput]} />}
+      {restored && <RestoredNote onDone={() => setRestored(false)} deps={[steps, input, name, saveInput, shareInput]} />}
       {replaced && (
         <p className="info" role="status">
           {replaced.name ? `Your unsaved changes to “${replaced.name}” were replaced.` : 'Your unsaved workflow was replaced.'}{' '}
@@ -534,11 +544,16 @@ export function WorkflowPage() {
             </div>
           </div>
           <div className="field field-check">
-            <input id={`${id}-share-input`} type="checkbox" checked={shareInput} onChange={(e) => {
-              setShareInput(e.target.checked);
-              setDirty(true);
-            }} />
-            <label htmlFor={`${id}-share-input`}>Include the input text</label>
+            <input
+              id={`${id}-save-input`}
+              type="checkbox"
+              checked={saveInput}
+              onChange={(e) => {
+                setSaveInput(e.target.checked);
+                setDirty(true);
+              }}
+            />
+            <label htmlFor={`${id}-save-input`}>Save the input with it</label>
           </div>
           <div className="actions">
             <button type="button" className="primary" disabled={!loaded} onClick={() => void save(false)}>
@@ -551,7 +566,13 @@ export function WorkflowPage() {
             )}
             <Link href={libraryPath()}>Your saved workflows</Link>
           </div>
-          <p className="help">Saved workflows stay in this browser. Share links keep the workflow after “#”, which browsers never send to any server. Secret settings are always left out of both.</p>
+          <p className="help">Saved workflows stay in this browser.</p>
+          <h3 className="share-heading">Share</h3>
+          <div className="field field-check">
+            <input id={`${id}-share-input`} type="checkbox" checked={shareInput} onChange={(e) => setShareInput(e.target.checked)} />
+            <label htmlFor={`${id}-share-input`}>Include the input in the link and the file</label>
+          </div>
+          <p className="help">Share links keep the workflow after “#”, which browsers never send to any server. Secret settings are always left out of links, files and saved workflows.</p>
           <div className="actions">
             <button type="button" onClick={share}>
               Copy share link

@@ -51,7 +51,7 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
           <table>
             <caption className="muted">
               {rows.length === 1 ? '1 row' : `${rows.length.toLocaleString('en-US')} rows`}
-              {rows.length > MAX_ROWS ? `, showing the first ${MAX_ROWS}` : ''}
+              {rows.length > MAX_ROWS ? `, showing the first ${MAX_ROWS}. Copy and Download include every row.` : ''}
             </caption>
             <thead>
               <tr>

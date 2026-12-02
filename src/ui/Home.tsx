@@ -4,7 +4,7 @@ import type { CatalogueEntry } from '../core/registry';
 import { encodeFragment } from '../core/share';
 import { Link } from './Link';
 import { catalogue } from './registry';
-import { toolPath, workflowPath } from './router';
+import { navigate, toolPath, workflowPath } from './router';
 import { useLibrary } from './storage';
 
 function ToolCard({ tool }: { tool: CatalogueEntry }) {
@@ -41,7 +41,26 @@ export function Home() {
         <p className="lead">Calculators, converters and generators that run on your device. Results update as you type, nothing you type leaves this page, and everything keeps working offline.</p>
         <div className="search">
           <label htmlFor={searchId}>Find a tool</label>
-          <input id={searchId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. json, password, inches" autoComplete="off" />
+          <input
+            id={searchId}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter opens the first match, as in the command palette.
+              if (e.key === 'Enter' && results && results.length > 0) {
+                e.preventDefault();
+                navigate(toolPath(results[0]!.slug));
+              }
+            }}
+            placeholder="e.g. json, password, inches"
+            autoComplete="off"
+            enterKeyHint="go"
+            aria-describedby={`${searchId}-help`}
+          />
+          <small id={`${searchId}-help`} className="help">
+            Results show as you type. Enter opens the first one.
+          </small>
         </div>
       </section>
 
