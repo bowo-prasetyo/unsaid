@@ -73,7 +73,7 @@ test('JSON query and XML tools chain through the json type', async ({ page }) =>
   await page.getByRole('button', { name: 'Try an example' }).click();
   await expect(page.getByLabel('JSON query result')).toHaveText('[\n  "Emma",\n  "Dune"\n]');
   await page.getByLabel('Path').fill('store.books[9]');
-  await expect(page.getByRole('alert')).toContainText('Nothing at store.books[9]');
+  await expect(page.locator('p.error')).toContainText('Nothing at store.books[9]');
 
   await open(page, 'xml-to-json');
   await page.getByRole('button', { name: 'Try an example' }).click();
