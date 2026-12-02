@@ -149,6 +149,17 @@ test.describe('Undo', () => {
     await open(page, 'hash-generator');
     await page.getByRole('button', { name: 'Add to favourites' }).click();
     await expect(page.getByRole('button', { name: 'Favourite' })).toBeVisible();
+    // The star shows at once and the library is written to IndexedDB just after (storage.ts, commit):
+    // wait until it is kept, or leaving the page can cut the write short on a slow machine.
+    await expect.poll(() => page.evaluate(() => new Promise<string[]>((resolve) => {
+      const req = indexedDB.open('everyday-tools');
+      req.onsuccess = () => {
+        const get = req.result.transaction('settings').objectStore('settings').get('favourites');
+        get.onsuccess = () => { resolve(get.result ?? []); req.result.close(); };
+        get.onerror = () => resolve([]);
+      };
+      req.onerror = () => resolve([]);
+    }))).toHaveLength(1);
 
     await open(page, 'library');
     const saved = page.getByRole('region', { name: 'Saved workflows' });
