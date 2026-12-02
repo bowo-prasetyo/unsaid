@@ -90,7 +90,7 @@ export const yamlToJsonTool = defineTool({
   title: 'YAML to JSON',
   summary: 'Convert YAML (Kubernetes manifests, CI configs, front matter) to JSON, with errors pointing to the line.',
   about:
-    'Follows YAML 1.2, so “yes” and “no” stay text, as in modern parsers. Integers of any size stay exact. Several documents separated by --- become a JSON list. Anchors and aliases are expanded (at most 1,000, so a “billion laughs” file cannot exhaust memory). For YAML files, Unsent converts whole files.',
+    'Follows YAML 1.2, so “yes” and “no” stay text, as in modern parsers. Integers of any size stay exact. Several documents separated by --- become a JSON list. Anchors and aliases are expanded (at most 1,000, so a “billion laughs” file cannot exhaust memory).',
   keywords: ['yml to json', 'yaml parser', 'yaml converter'],
   input: 'text',
   output: 'text',
@@ -190,7 +190,7 @@ export const xmlToJsonTool = defineTool({
   title: 'XML to JSON',
   summary: 'Convert XML to JSON: attributes become “@name” keys, and repeated elements become lists.',
   about:
-    'Attributes are written as keys starting with @ (id="1" becomes "@id": "1"), and the text of an element that also has attributes or children as "#text". Every value stays text, as it is in XML, so 08.95 is not turned into 8.95. An element that appears more than once becomes a list; choose “Lists for records” so every element that contains other elements is a list, and the shape does not depend on how many there are. Text mixed with elements (<p>a <b>b</b> c</p>) loses its order. Entity definitions (<!ENTITY>) are refused rather than expanded. For XML files, Unsent converts whole files.',
+    'Attributes are written as keys starting with @ (id="1" becomes "@id": "1"), and the text of an element that also has attributes or children as "#text". Every value stays text, as it is in XML, so 08.95 is not turned into 8.95. An element that appears more than once becomes a list; choose “Lists for records” so every element that contains other elements is a list, and the shape does not depend on how many there are. Text mixed with elements (<p>a <b>b</b> c</p>) loses its order. Entity definitions (<!ENTITY>) are refused rather than expanded.',
   keywords: ['xml parser', 'xml converter', 'xml to json online'],
   input: 'text',
   output: 'json',

@@ -12,7 +12,7 @@ export const imageInfo = defineTool({
   title: 'Image info',
   summary: 'See an image’s real format, dimensions, aspect ratio and details such as bit depth, animation and EXIF orientation.',
   about:
-    'Reads the file header only, so it is instant even for large images and nothing is decoded. The format comes from the content, not the file name, and a mismatch with what the file claims is shown. Supports PNG (including animated APNG), JPEG (baseline or progressive, EXIF orientation), GIF (frame count), WebP, BMP, ICO, AVIF, HEIC, TIFF (format only) and SVG (size from width, height or viewBox; scripts flagged). Files up to 50 MB; for batches and conversion, use Unsent.',
+    'Reads the file header only, so it is instant even for large images and nothing is decoded. The format comes from the content, not the file name, and a mismatch with what the file claims is shown. Supports PNG (including animated APNG), JPEG (baseline or progressive, EXIF orientation), GIF (frame count), WebP, BMP, ICO, AVIF, HEIC, TIFF (format only) and SVG (size from width, height or viewBox; scripts flagged). Files up to 50 MB.',
   keywords: ['image size', 'image dimensions', 'photo resolution', 'file type', 'exif orientation'],
   input: 'bytes',
   output: 'summary',

@@ -11,7 +11,7 @@ export const hashGenerator = defineTool({
   title: 'Hash generator',
   summary: 'Compute the SHA-256, SHA-384, SHA-512, SHA-1 or MD5 hash of text.',
   about:
-    'The text is hashed as UTF-8, exactly as entered; line breaks are LF. SHA-1 and MD5 are broken for security purposes and are offered only to check old checksums. For files of any size, use the checksum tool in Unsent, which streams them.',
+    'The text is hashed as UTF-8, exactly as entered; line breaks are LF. SHA-1 and MD5 are broken for security purposes and are offered only to check old checksums.',
   keywords: ['sha256', 'sha512', 'sha1', 'md5', 'checksum', 'digest'],
   input: 'text',
   output: 'text',

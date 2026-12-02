@@ -7,6 +7,8 @@ import { fromDataUrl, fromText } from '../tools/adapters';
 import { BytesInput } from './BytesInput';
 import { readToolDraft, toolDraft, useDraft } from './drafts';
 import { Link } from './Link';
+import { ResultJump } from './ResultJump';
+import { UnsentLinkNote } from './sister';
 import { categoryTitle } from './meta';
 import { ParamForm } from './ParamForm';
 import { homePath, workflowPath } from './router';
@@ -54,6 +56,8 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   );
 
   const hint = tool.hint?.(params);
+  const resultPanel = useRef<HTMLElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
   const shown = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
   const workflowLink = workflowPath(encodeFragment(toDocument([{ tool: tool.id, params: publicParams(tool.params, params) }], { get: (id) => (id === tool.id ? tool : undefined) })));
 
@@ -129,8 +133,10 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           {restored && <RestoredNote onDone={() => setRestored(false)} deps={[input, params]} />}
         </section>
 
-        <section className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
-          <h2 id={`${id}-out`}>Result</h2>
+        <section ref={resultPanel} className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
+          <h2 ref={resultHeading} id={`${id}-out`} tabIndex={-1}>
+            Result
+          </h2>
           {state.status === 'error' ? (
             <Failure message={state.message} previous={state.previous} label={`${tool.title} result`} />
           ) : shown ? (
@@ -150,6 +156,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           )}
           <Announce text={state.status === 'error' ? `Error: ${state.message}` : ''} />
         </section>
+        <ResultJump panel={resultPanel} heading={resultHeading} active={state.status === 'error' || shown !== undefined} error={state.status === 'error'} />
       </div>
 
       {tool.about && (
@@ -158,6 +165,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           <p>{tool.about}</p>
         </section>
       )}
+      <UnsentLinkNote slug={tool.slug} />
       <p>
         <Link href={workflowLink}>Use this tool in a workflow</Link>
       </p>

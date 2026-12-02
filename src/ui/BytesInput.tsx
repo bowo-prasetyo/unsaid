@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Bytes } from '../core/types';
+import { UNSENT_URL } from './sister';
 import { formatBytes } from './ValueView';
 
 /** Largest file a bytes tool accepts: these are single-file inspection tools; batches belong to Unsent. */
@@ -18,7 +19,7 @@ export function BytesInput({ label, value, onChange }: { label: string; value: B
   const take = async (file: File | null | undefined) => {
     if (!file) return;
     if (file.size > MAX_BYTES) {
-      setError(`${file.name} is ${formatBytes(file.size)}; this tool takes files up to ${formatBytes(MAX_BYTES)}. For large files, use Unsent.`);
+      setError(`${file.name} is ${formatBytes(file.size)}; this tool takes files up to ${formatBytes(MAX_BYTES)}.`);
       return;
     }
     setError(null);
@@ -66,7 +67,7 @@ export function BytesInput({ label, value, onChange }: { label: string; value: B
       </p>
       {error && (
         <p className="error" role="alert">
-          {error}
+          {error} For large files, use <a href={UNSENT_URL}>Unsent</a>, the sister app for files.
         </p>
       )}
     </div>
