@@ -29,7 +29,7 @@ What sets it apart is that the tools are **connected**. Every tool is a function
 | Heavy machinery | Worker pools, OPFS, WebAssembly codecs | Mostly none; isolation only where input can make work unbounded |
 | Chaining | Recipes over files | Workflows over typed values |
 
-Where the two meet, they link to each other instead of duplicating work. The hash generator hashes text and points to Unsent's streaming checksums for files. Data tools here work on pasted text, and Unsent converts whole files. Image tools here (Phase 3) work on a pasted or dropped single image for inspection, and Unsent does batch conversion.
+Where the two meet, they link to each other instead of duplicating work. A tool or recipe here that Unsent does for whole files ends with a "Working with files?" note linking to Unsent's page for it (`src/ui/sister.tsx`, which also holds Unsent's address), and Unsent's matching pages link back. The two lists name each other's slugs, so a rename in either app means updating both. The hash generator hashes text and points to Unsent's streaming checksums for files. Data tools here work on pasted text, and Unsent converts whole files. Image tools here (Phase 3) work on a pasted or dropped single image for inspection, and Unsent does batch conversion.
 
 The two apps share patterns (operation registry, parameter schema, pre-rendering, service worker), not code. Once the patterns have settled in both, a shared package can be extracted (§10).
 
@@ -72,11 +72,13 @@ The two apps share patterns (operation registry, parameter schema, pre-rendering
 - **Number settings read the separators people type** (`src/core/number.ts`). A dot is a decimal point. A comma followed by anything other than exactly three digits is a decimal comma (`1,5` is 1.5), because thousands come in threes. Commas, dots or spaces between groups of three are thousands separators when the other mark is the decimal or when there are several (`1,234.5`, `1.234,5`, `1 234 567`). `1,234` could be either: it is read as 1234, the way results are written. Whenever a separator was involved, a note under the field says how it was read ("Read as 1.5."), and for `1,234` also how to type the decimal. Separators that make no sense (`1,23,4`) are refused, never guessed. What was typed stays in the field as typed.
 - **Settings appear only when they apply** (for example bcrypt's cost only when bcrypt is chosen), through `visibleWhen` on the parameter.
 - **Two-input tools** (text compare) take their second text as a multi-line parameter. In a workflow the main input still flows from the previous step, so "compare the converted output with this reference" works without a special case.
+- **On narrow screens the result is stacked under the input**, often below the screen. While there is a result or an error and the result panel is out of view below, a floating "See the result ↓" (or "See the error ↓") button scrolls to it and moves focus to its heading (`src/ui/ResultJump.tsx`). Side by side, the result is in view and the button never shows.
 - An "About this tool" section explains exactly what the tool does and its edge cases. This is user documentation, and it also gives search engines real content.
 - "Use this tool in a workflow" opens the workflow builder with this tool and its current settings.
 
 ### 4.2 Catalogue and search
 - The home page lists every tool by category (§7) and has a search box over titles, summaries and keywords. Results are ranked: a match at the start of a word in the title first, then elsewhere in the title, then keywords, then the summary.
+- **Category shortcuts** under the search box jump to each category on the page (`#cat-<id>`), so a phone does not have to scroll through every card. They wrap rather than scroll sideways, and are hidden while search results are shown.
 - **Favourites** (a star on each tool page) and the last few **recently used** tools appear above the categories. Both live in this browser only (§5.6).
 - **Command palette** (Ctrl+K or ⌘K, or the Search button): jump to any tool, page or saved workflow from the keyboard. It uses the ARIA combobox pattern inside a native modal `<dialog>`; with an empty query it lists favourites and recent tools first.
 

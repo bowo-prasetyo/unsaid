@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { runIsolated } from '../core/isolate';
 import { runSteps, type StepResult } from '../core/pipeline';
 import type { CatalogueEntry } from '../core/registry';
@@ -6,6 +6,8 @@ import { encodeFragment, toDocument } from '../core/share';
 import { fromText, jsonAsText } from '../tools/adapters';
 import { MAX_INPUT, readDraft, useDraft } from './drafts';
 import { Link } from './Link';
+import { ResultJump } from './ResultJump';
+import { UnsentLinkNote } from './sister';
 import { categoryTitle } from './meta';
 import { catalogue, loadedTool } from './registry';
 import { homePath, toolPath, workflowPath } from './router';
@@ -23,6 +25,8 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const favourite = library.favourites.includes(entry.id);
   const id = useId();
   const lookup = { get: (toolId: string) => loadedTool(toolId) };
+  const resultPanel = useRef<HTMLElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
 
   // The input comes back after Back, another page or a reload, in this tab (drafts.ts).
   const [restored, setRestored] = useState<boolean | null>(null);
@@ -90,8 +94,10 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
           {restored && <RestoredNote onDone={() => setRestored(false)} deps={[input]} />}
         </section>
 
-        <section className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
-          <h2 id={`${id}-out`}>Result</h2>
+        <section ref={resultPanel} className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
+          <h2 ref={resultHeading} id={`${id}-out`} tabIndex={-1}>
+            Result
+          </h2>
           {failure !== null ? (
             <Failure message={failure} previous={previous} label={`${entry.title} result`} />
           ) : last?.status === 'ok' ? (
@@ -104,6 +110,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
           )}
           <Announce text={failure !== null ? `Error: ${failure}` : ''} />
         </section>
+        <ResultJump panel={resultPanel} heading={resultHeading} active={failure !== null || last?.status === 'ok'} error={failure !== null} />
       </div>
 
       <section className="about" aria-labelledby={`${id}-how`}>
@@ -136,6 +143,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
         <h2>About this workflow</h2>
         <p>{recipe.about}</p>
       </section>
+      <UnsentLinkNote slug={entry.slug} />
     </article>
   );
 }

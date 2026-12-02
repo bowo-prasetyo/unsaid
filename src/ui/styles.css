@@ -734,3 +734,64 @@ h1 .badge {
 .recipe-steps li {
   margin: 0.4rem 0;
 }
+
+/* Home: jump to a category. Wraps rather than scrolls sideways, so every category stays visible. */
+.category-nav ul {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.category-nav a {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  min-height: 1.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.category-nav a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+[id^='cat-'] {
+  scroll-margin-top: 1rem;
+}
+
+/* "See the result": floats at the bottom while the result is below the screen (narrow layouts). */
+.result-jump {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  border-radius: 999px;
+  padding: 0.6rem 1.2rem;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+.panel h2:focus {
+  outline: none;
+}
+.panel h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A link to the matching page in Unsent, the sister app for files. */
+.sister {
+  margin: 1.5rem 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  max-width: 48rem;
+}
+.sister p {
+  margin: 0;
+}

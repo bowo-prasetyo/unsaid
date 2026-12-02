@@ -58,6 +58,15 @@ export function Home() {
         </section>
       ) : (
         <>
+          <nav className="category-nav" aria-label="Categories">
+            <ul>
+              {CATEGORIES.filter((c) => catalogue.inCategory(c.id).length > 0).map((c) => (
+                <li key={c.id}>
+                  <a href={`#cat-${c.id}`}>{c.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           {favourites.length > 0 && (
             <section aria-labelledby="favourites-heading">
               <h2 id="favourites-heading">Your favourites</h2>
