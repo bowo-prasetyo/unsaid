@@ -91,14 +91,25 @@ export function sendsToUnsent(value: TypedValue, category: string | undefined): 
   return value.type === 'text' && category === 'data' && value.value !== '';
 }
 
-/** Copy and Download buttons for a result, and "Open in Unsent" for one Unsent can take further. */
+/**
+ * Whether Plumb, the family's text editor, can keep this result as text to change and save to a
+ * file (Unsaid can only download it): text, JSON and tables (as CSV). On the family's origin only.
+ */
+export function sendsToPlumb(value: TypedValue): boolean {
+  if (!canHandOff()) return false;
+  return value.type === 'json' || value.type === 'table' || (value.type === 'text' && value.value !== '');
+}
+
+/** Copy and Download buttons for a result, and "Open in Unsent" or "Open in Plumb" where they can take it further. */
 export function ValueActions({ value, fileName, unsent = false }: { value: TypedValue; fileName: string; unsent?: boolean }) {
+  const plumb = sendsToPlumb(value);
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [sendProblem, setSendProblem] = useState<string | null>(null);
-  const send = () => {
+  const send = (app: 'unsent' | 'plumb') => {
     const file = valueToFile(value, fileName);
-    const result = handOff('unsent', new File([file.content], file.name, { type: file.type }));
-    setSendProblem(result === 'blocked' ? 'Your browser blocked the new tab. Allow pop-ups for this site, or download the file and drop it on Unsent.' : result === 'unsupported' ? 'This copy of Unsaid can’t hand files to Unsent: download the file and drop it there.' : null);
+    const result = handOff(app, new File([file.content], file.name, { type: file.type }));
+    const name = app === 'unsent' ? 'Unsent' : 'Plumb';
+    setSendProblem(result === 'blocked' ? `Your browser blocked the new tab. Allow pop-ups for this site, or download the file and open it in ${name}.` : result === 'unsupported' ? `This copy of Unsaid can’t hand files to ${name}: download the file and open it there.` : null);
   };
   const text = valueToClipboard(value);
   const copy = async () => {
@@ -130,8 +141,13 @@ export function ValueActions({ value, fileName, unsent = false }: { value: Typed
         Download {value.type === 'table' ? 'CSV' : value.type === 'json' ? 'JSON' : value.type === 'bytes' ? 'file' : ''}
       </button>
       {unsent && (
-        <button type="button" onClick={send} title="Opens Unsent, the sister app for files, in a new tab with this result as a file. Nothing is uploaded.">
+        <button type="button" onClick={() => send('unsent')} title="Opens Unsent, the sister app for files, in a new tab with this result as a file. Nothing is uploaded.">
           Open in Unsent
+        </button>
+      )}
+      {plumb && (
+        <button type="button" onClick={() => send('plumb')} title="Opens Plumb, the family’s text editor, in a new tab with this result, to change it and save it to a file. Nothing is uploaded.">
+          Open in Plumb
         </button>
       )}
       <span role="status" className="muted">
