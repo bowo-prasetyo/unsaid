@@ -35,7 +35,9 @@ export function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Every quick task. Nothing said.</h1>
+        <h1>
+          Every quick task. <span className="hero-accent">Nothing said.</span>
+        </h1>
         <p className="lead">Calculators, converters and generators that run on your device. Results update as you type, nothing you type leaves this page, and everything keeps working offline.</p>
         <div className="search">
           <label htmlFor={searchId}>Find a tool</label>

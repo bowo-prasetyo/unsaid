@@ -1,9 +1,10 @@
+import { BRAND_NAME, TAGLINE } from '../brand/brand';
 import { CATEGORIES } from '../core/registry';
 import { catalogue } from './registry';
 import type { Route } from './router';
 
-export const APP_NAME = 'Unsaid';
-export const APP_TAGLINE = 'Everyday tools for what you type';
+export const APP_NAME = BRAND_NAME;
+export const APP_TAGLINE = TAGLINE;
 const APP_DESCRIPTION = 'Free text, developer, data, unit, color and security tools that work offline and never send what you type anywhere. Chain them into workflows.';
 
 export interface PageMeta {
@@ -43,6 +44,14 @@ export function headTags(meta: PageMeta, siteUrl: string, route?: Route): string
   else if (siteUrl) {
     const url = siteUrl + meta.canonicalPath.replace(/^\//, '');
     tags.push(`<link rel="canonical" href="${escape(url)}" />`, `<meta property="og:url" content="${escape(url)}" />`);
+    // The social image drawn by scripts/make-brand-assets.ts. Link previews need an absolute URL.
+    tags.push(
+      `<meta property="og:image" content="${escape(siteUrl)}og-image.png" />`,
+      '<meta property="og:image:width" content="1200" />',
+      '<meta property="og:image:height" content="630" />',
+      `<meta property="og:image:alt" content="${escape(`${APP_NAME}: every quick task. Nothing said.`)}" />`,
+      '<meta name="twitter:card" content="summary_large_image" />',
+    );
     const tool = route?.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
     if (tool) {
       // Structured data for search engines. A data block, not a script: the CSP does not need to allow it.

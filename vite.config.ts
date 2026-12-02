@@ -109,7 +109,9 @@ function offlineServiceWorker(): Plugin {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== '404.html' && f !== 'robots.txt' && f !== 'sitemap.xml');
       // Pages are cached under the URL people visit: "json-formatter.html" is served at /json-formatter.
       const urls = files.map((f) => BASE + (f === 'index.html' ? '' : f.replace(/\.html$/, '')));
-      const precache = [...new Set([...urls, BASE + 'favicon.svg', BASE + 'manifest.webmanifest'])].sort();
+      // The icons in public/, so the installed app and its favicon work offline. The social image is only for link previews.
+      const icons = ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].map((f) => BASE + f);
+      const precache = [...new Set([...urls, ...icons, BASE + 'manifest.webmanifest'])].sort();
       const version = createHash('sha256').update(precache.join('\n')).update(files.map((f) => {
         const item = bundle[f]!;
         return item.type === 'asset' ? String(item.source).length : item.code.length;

@@ -30,17 +30,67 @@ Unsaid has the same voice as Unsent: a quiet, trustworthy workshop. Where Unsent
 - **Calm about privacy.** Privacy is the default, not a scare tactic. Don't run other sites down.
 - **Never coy.** The name hints at silence. The copy doesn't: errors say exactly what is wrong and where.
 
-## The mark and visual identity
+## The mark
 
-Not designed yet (SPEC §10.1). Until then, the header keeps the four-tile placeholder and the existing teal theme in `src/ui/styles.css`. Guidance for the design:
+A speech bubble sealed with wax, on a teal ink tile. The words are written, but they stay with you. It is the sibling of Unsent's sealed envelope: the same tile, the same paper and the same seal, with a different object and a different ink.
 
-- It should be clearly a sibling of Unsent's mark (a sealed envelope on an ink tile): a tile of the same shape and size, and the same "ink on paper" world.
-- One idea is closed speech marks, or a speech bubble with a seal-orange dot where the words would be: something written, kept to yourself. As with Unsent, the mark should be still: no motion lines and no arrows.
-- Give it its own tile colour, so that the two apps can be told apart side by side in a tab bar or on a home screen.
-- When it is designed, follow Unsent's set-up: one source file for the name, tagline, colours and mark, a script that draws every asset, and a test that fails when they drift.
+| File | Use |
+|---|---|
+| `docs/brand/logo.svg` | The lockup (mark + wordmark) on light backgrounds |
+| `docs/brand/logo-dark.svg` | The lockup on dark backgrounds |
+| `docs/brand/mark.svg` | The mark alone, 48 px and up |
+| `public/favicon.svg`, `favicon.ico` | Favicons: a bolder version for 16–32 px (larger bubble and seal, no ring) |
+| `public/icon-192.png`, `icon-512.png` | App icons (web app manifest) |
+| `public/icon-maskable-512.png`, `apple-touch-icon.png` | Full-bleed versions for Android adaptive icons and iOS, which crop the corners themselves |
+| `public/og-image.png` | The social preview (1200 × 630) |
+
+Rules:
+- Leave clear space around the mark of at least a quarter of its height. Don't use it smaller than 16 px.
+- Don't recolour the tile or the seal, put words, dots or a cursor in the bubble, or add motion lines. The mark is about keeping quiet.
+- Use the small version below 48 px and the standard one above.
+- Next to Unsent, keep both marks the same size. The tile colour is what tells them apart: teal for Unsaid, indigo for Unsent.
+
+## The wordmark
+
+**unsaid**, lowercase, outlined from Inter Display SemiBold with slightly tightened spacing, so the logo looks the same everywhere without loading a font. This is the same treatment as Unsent's. In running text the name is still written **Unsaid**.
+
+In the lockup, the wordmark's x-height is centred on the seal, and the gap between mark and wordmark is a quarter of the mark's height.
+
+## Colour: "ink on paper", in teal
+
+Unsaid shares Unsent's paper, night and seal. Only the ink is its own: **teal**, where Unsent's is indigo. Every text colour below meets WCAG AA (4.5:1) on the backgrounds it's used on, including `--surface-2` and `--accent-soft`, and form-control borders meet 3:1.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| Background (`--bg`) | `#f7f5f0` paper | `#0f111a` night | Page |
+| Surface (`--surface`) | `#ffffff` | `#171a26` | Panels, inputs |
+| Surface 2 (`--surface-2`) | `#efede6` | `#1f2331` | Buttons, table headers, quiet panels |
+| Text (`--text`) | `#1b1d26` | `#ecebe6` | Body text |
+| Muted (`--muted`) | `#5c6070` | `#a2a6b8` | Secondary text |
+| Teal ink (`--accent`) | `#0f6a5c` | `#6fd6c0` | Links, primary buttons, focus rings |
+| Accent soft (`--accent-soft`) | `#e1f0eb` | `#15332f` | Selected and highlighted rows |
+| Seal (`--seal`) | `#b93c19` | `#ff9270` | One accent per screen at most (e.g. "Nothing said."), large text only |
+| Control border (`--border-strong`) | `#857f75` | `#6b7290` | Inputs, selects and buttons |
+
+Fixed artwork colours (the mark's tile `#0f6a5c`, bubble `#fffdf8`, seal `#e0522b`, seal ring `#ffb59c`) are in `src/brand/brand.ts`. Danger, success and diff colours are in `src/ui/styles.css`. Seal is never an error colour.
+
+## Type
+
+The UI uses the system font. Headings are bold, and the hero has tight letter spacing (−0.03em). Body text is regular. Code and data use the system monospace font.
+
+## Changing the brand
+
+`src/brand/brand.ts` is the single source: name, tagline, colours, mark and wordmark. After changing it, run:
+
+```bash
+node scripts/make-brand-assets.ts
+```
+
+That redraws every file in the table above (it needs Node 22.18+ and the Playwright Chromium). A unit test fails if the committed SVGs no longer match the source, or if the theme and manifest stop using the brand colours. `scripts/outline-wordmark.py` regenerates the wordmark outline from Inter Display (it needs fontTools).
 
 ## In code
 
-- Name and tagline: `APP_NAME` and `APP_TAGLINE` in `src/ui/meta.ts`. Use those; don't hard-code the name. The web app manifest (`public/manifest.webmanifest`) and `index.html` repeat the name, and the notices script (`scripts/make-third-party-notices.mjs`) uses it in its introduction.
+- Name and tagline: `BRAND_NAME` and `TAGLINE` in `src/brand/brand.ts` (re-exported as `APP_NAME` and `APP_TAGLINE` by `src/ui/meta.ts`). Use those; don't hard-code the name. The web app manifest (`public/manifest.webmanifest`) and `index.html` repeat the name, and the notices script (`scripts/make-third-party-notices.mjs`) uses it in its introduction.
+- The header logo is `src/ui/Logo.tsx`, drawn inline so the wordmark follows the theme's text colour.
 - User-facing file names use `unsaid` (`unsaid-library.json`).
 - **Internal identifiers keep the `everyday-tools` prefix:** the workflow and library document formats (`everyday-tools/workflow`, `everyday-tools/library`), the IndexedDB database and the service-worker cache. Renaming them would break shared links, exported files and the libraries people have already saved.

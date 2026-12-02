@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg" />
+    <img src="docs/brand/logo.svg" alt="Unsaid" height="56" />
+  </picture>
+</p>
+
 # Unsaid
 
 **Everyday tools for what you type.** Calculators, converters and generators that run on your device. Text, developer, data, unit, color and security tools in one place. Results update as you type, nothing you type leaves the page, and everything keeps working offline. Tools chain into **workflows**: paste JSON, turn it into a table, save it as CSV.
@@ -57,6 +64,8 @@ npm run build && npm run size
 ```
 
 After adding, removing or renaming a tool or recipe, run `node scripts/make-catalogue.mjs`.
+
+After changing the brand (`src/brand/brand.ts`), run `node scripts/make-brand-assets.ts` to redraw the logo, favicons, app icons and social image; see [docs/BRAND.md](docs/BRAND.md).
 
 After adding or updating a dependency that ships in the site, run `node scripts/make-third-party-notices.mjs` to regenerate `THIRD_PARTY_NOTICES.md` and the Licences page data; the tests fail until it is current.
 
