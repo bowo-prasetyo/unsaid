@@ -2,7 +2,7 @@
 
 ## The name
 
-**Unsaid** is the sibling of [Unsent](https://github.com/bowo-prasetyo/files). Unsent is for files: they are never sent. Unsaid is for what you type: text, JSON, numbers, colours, dates. Whatever you type here stays unsaid, because every tool runs on your device and the Content-Security-Policy blocks requests to other sites (SPEC §6).
+**Unsaid** is the sibling of [Unsent](https://github.com/bowo-prasetyo/unsent). Unsent is for files: they are never sent. Unsaid is for what you type: text, JSON, numbers, colours, dates. Whatever you type here stays unsaid, because every tool runs on your device and the Content-Security-Policy blocks requests to other sites (SPEC §6).
 
 The two names are a pair on purpose. The family promise, "it stays with you", is in both. What tells them apart is the input: **files** for Unsent and **what you type** for Unsaid (SPEC §1.1).
 

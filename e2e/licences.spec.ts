@@ -8,7 +8,7 @@ const REACT = JSON.parse(readFileSync(new URL('node_modules/react/package.json',
 test('the Licences page lists the bundled software and serves the full texts', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Licences' }).click();
-  await expect(page).toHaveURL(/\/tools\/licences$/);
+  await expect(page).toHaveURL(/\/unsaid\/licences$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Licences');
   await expect(page.getByRole('row', { name: new RegExp(`^React ${REACT.replace(/\./g, '\\.')} MIT`) })).toBeVisible();
 

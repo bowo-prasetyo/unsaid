@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-const [port = '4173', base = '/tools/', dir = 'dist'] = process.argv.slice(2);
+const [port = '4173', base = '/unsaid/', dir = 'dist'] = process.argv.slice(2);
 const root = new URL(`../${dir}/`, import.meta.url).pathname;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.map': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain' };
 

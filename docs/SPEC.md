@@ -19,7 +19,7 @@ What sets it apart is that the tools are **connected**. Every tool is a function
 
 ### 1.1 Relationship to Unsent
 
-[Unsent](https://github.com/bowo-prasetyo/files) (`bowo-prasetyo/files`) is the sister app. The line between them is the kind of input:
+[Unsent](https://github.com/bowo-prasetyo/unsent) (`bowo-prasetyo/unsent`) is the sister app. The line between them is the kind of input:
 
 | | Unsent | Unsaid |
 |---|---|---|
@@ -219,7 +219,7 @@ Most tools finish in microseconds on realistic input, so they run on the main th
 Memory: inputs are pasted text, so the practical ceiling is what a textarea handles (tens of MB). Tables render at most 500 rows; the full result is still copied and downloaded. Tools that may produce huge outputs (repeat text n times) must cap them and say so.
 
 ### 5.5 Routing and pre-rendering
-- Routes: `/` (catalogue), `/workflow`, `/library`, `/licences` (also `/licenses`), `/<slug>` (tools and recipes, which share one namespace), anything else is 404. The app is served from a base path (`/tools/` on GitHub Pages).
+- Routes: `/` (catalogue), `/workflow`, `/library`, `/licences` (also `/licenses`), `/<slug>` (tools and recipes, which share one namespace), anything else is 404. The app is served from a base path (`/unsaid/` on GitHub Pages).
 - GitHub Pages has no single-page-app fallback, so `vite build` pre-renders every route to static HTML (`src/entry-prerender.tsx`): `index.html`, `workflow.html`, `library.html` (not indexed: it is personal), `licences.html`, `<slug>.html` and `404.html`. GitHub Pages serves `/json-formatter` from `json-formatter.html` directly, without a redirect. Each page gets its own title, description, canonical link and Open Graph tags, and the build writes `sitemap.xml` and `robots.txt`.
 - The client hydrates the pre-rendered HTML. State that depends on the URL fragment (shared workflows) is read after hydration, so the server and client render match.
 - Each tool page carries structured data (a schema.org `WebApplication` JSON-LD block). It is a data block, not a script, so the CSP does not need to allow it.
@@ -434,9 +434,9 @@ A recipe is a good fit when people search for the conversion by name and the cha
 - A shared core package with Unsent (§10)
 
 ## 10. Open questions
-1. ~~**Name and brand.**~~ Decided: **Unsaid**, the sibling of Unsent ([BRAND.md](BRAND.md)). The mark, colours, favicon and app icons are drawn from `src/brand/brand.ts`. Still open: the domain. Internal identifiers (`everyday-tools/workflow`, `everyday-tools/library`, the IndexedDB database, the service-worker cache) keep the old name so that saved libraries, exported files and shared links keep working.
+1. ~~**Name and brand.**~~ Decided: **Unsaid**, the sibling of Unsent ([BRAND.md](BRAND.md)). The mark, colours, favicon and app icons are drawn from `src/brand/brand.ts`. Internal identifiers (`everyday-tools/workflow`, `everyday-tools/library`, the IndexedDB database, the service-worker cache) keep the old name so that saved libraries, exported files and shared links keep working.
 2. **Shared core with Unsent.** Extract the parameter schema, router, pre-render and service worker code into a shared package once both apps have stabilised? Until then, copy deliberately and keep the patterns aligned.
-3. **Custom domain.** GitHub Pages under `/tools/` works, but a custom domain gives cleaner URLs and allows hosting headers (§6) through a CDN.
+3. ~~**Custom domain.**~~ Decided: none. Unsaid is free and open source on GitHub Pages, at https://bowo-prasetyo.github.io/unsaid/ (the repository was renamed from `tools` to `unsaid`, so the address names the app; a small `tools` repository redirects the old address). GitHub Pages cannot send response headers, so the CSP is a `<meta>` tag and `frame-ancestors` is not set: a known limitation, low-risk because there are no accounts and nothing leaves the page. Unsaid, Unsent and [Intact](https://github.com/bowo-prasetyo/intact) share the origin `bowo-prasetyo.github.io`, so their storage names are prefixed (`everyday-tools` and `unsaid:draft:`, `file-studio`, `intact`), and clearing that site's data clears all three.
 4. ~~**Temporal.**~~ Decided in Phase 2: our own date code instead (§7.5).
 5. ~~**Workflow outputs as tools.**~~ Decided in Phase 3: built-in recipes are catalogue entries with their own pages; saved workflows stay personal (home page, library, command palette). Recipes pin their settings, which are sanitised against the tools' schemas like any workflow, so a renamed or removed setting falls back to its default and the recipe tests catch it.
 6. **Branching workflows.** One output feeding two steps (for example, a table to both CSV and JSON). Not built in Phase 3: no recipe or saved workflow so far needs it, and a graph editor is much harder to make usable by keyboard and screen reader than a list. Revisit if people ask for it.

@@ -1,9 +1,9 @@
 {
-  "$comment": "Pages of Unsent (the sister app for files) that pages here link to, keyed by this app's slug (tools and recipes). Unsent keeps the links back in bowo-prasetyo/files, src/landing/sister-links.json. scripts/check-sister-links.mjs checks both directions in CI (docs/SPEC.md §1.1).",
+  "$comment": "Pages of Unsent (the sister app for files) that pages here link to, keyed by this app's slug (tools and recipes). Unsent keeps the links back in bowo-prasetyo/unsent, src/landing/sister-links.json. scripts/check-sister-links.mjs checks both directions in CI (docs/SPEC.md §1.1).",
   "sister": "Unsent",
-  "repo": "bowo-prasetyo/files",
+  "repo": "bowo-prasetyo/unsent",
   "list": "src/landing/sister-links.json",
-  "site": "https://bowo-prasetyo.github.io/files/",
+  "site": "https://bowo-prasetyo.github.io/unsent/",
   "page": "tools/{slug}",
   "links": {
     "json-formatter": { "slug": "json-formatter", "title": "JSON formatter and validator" },

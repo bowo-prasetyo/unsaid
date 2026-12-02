@@ -11,8 +11,10 @@
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
-- Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/files). Matching pages link to each other; the links are in `src/ui/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
+- Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/unsent). Matching pages link to each other; the links are in `src/ui/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
 - Licence: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page.
+
+Live at https://bowo-prasetyo.github.io/unsaid/
 
 ## Tools
 
@@ -69,7 +71,7 @@ After changing the brand (`src/brand/brand.ts`), run `node scripts/make-brand-as
 
 After adding or updating a dependency that ships in the site, run `node scripts/make-third-party-notices.mjs` to regenerate `THIRD_PARTY_NOTICES.md` and the Licences page data; the tests fail until it is current.
 
-`npm run e2e` builds the app under the `/tools/` base path and runs Playwright against the production build, including accessibility checks with axe-core. The first time, run `npx playwright install chromium`, or set `CHROMIUM_PATH` to an existing Chromium binary.
+`npm run e2e` builds the app under the `/unsaid/` base path and runs Playwright against the production build, including accessibility checks with axe-core. The first time, run `npx playwright install chromium`, or set `CHROMIUM_PATH` to an existing Chromium binary.
 
 ## Deployment
 

@@ -5,12 +5,12 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, runnerImport, type Plugin } from 'vite';
 
 /**
- * Public path the app is served from. "/" by default; set BASE_PATH=/tools/
+ * Public path the app is served from. "/" by default; set BASE_PATH=/unsaid/
  * for GitHub Pages project sites (https://<user>.github.io/<repo>/).
  */
 const BASE = `/${(process.env.BASE_PATH ?? '/').replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
 
-/** Absolute public URL of the site, e.g. https://user.github.io/tools/ (for canonical links and the sitemap). */
+/** Absolute public URL of the site, e.g. https://user.github.io/unsaid/ (for canonical links and the sitemap). */
 const SITE_URL = process.env.SITE_URL?.replace(/\/?$/, '/') ?? '';
 
 /**

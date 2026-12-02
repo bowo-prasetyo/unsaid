@@ -18,7 +18,7 @@ const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
 const installed = (pkg) => JSON.parse(read(`node_modules/${pkg}/package.json`)).version;
 
-export const REPOSITORY = 'https://github.com/bowo-prasetyo/tools';
+export const REPOSITORY = 'https://github.com/bowo-prasetyo/unsaid';
 
 /**
  * Everything the built site contains that this project did not write.
