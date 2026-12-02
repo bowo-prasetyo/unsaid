@@ -4,7 +4,7 @@ import { toDocument } from '../core/share';
 import { createRegistry } from '../tools';
 
 const registry = createRegistry();
-import { clearLibrary, deleteWorkflow, getLibraryState, importLibrary, loadLibrary, recordRecent, saveWorkflow, toggleFavourite } from './storage';
+import { clearLibrary, deleteWorkflow, getLibraryState, importLibrary, loadLibrary, recordRecent, restoreFavourite, restoreWorkflow, saveWorkflow, toggleFavourite } from './storage';
 
 describe('IndexedDB library', () => {
   it('stores favourites, recent tools and workflows', async () => {
@@ -41,5 +41,25 @@ describe('IndexedDB library', () => {
     expect(getLibraryState().library.workflows).toEqual([]);
     await clearLibrary();
     expect(getLibraryState().library).toEqual({ favourites: [], recent: [], workflows: [] });
+  });
+});
+
+describe('Undo in the library', () => {
+  it('puts a deleted workflow back exactly, and a removed favourite back in place', async () => {
+    await clearLibrary();
+    const id = await saveWorkflow('Keep me', toDocument([{ tool: 'text.case', params: { mode: 'snake' } }], registry));
+    const before = getLibraryState().library.workflows.find((w) => w.id === id)!;
+    await deleteWorkflow(id);
+    expect(getLibraryState().library.workflows.some((w) => w.id === id)).toBe(false);
+    await restoreWorkflow(before);
+    expect(getLibraryState().library.workflows.find((w) => w.id === id)).toEqual(before);
+    // Restoring twice does nothing.
+    await restoreWorkflow(before);
+    expect(getLibraryState().library.workflows.filter((w) => w.id === id)).toHaveLength(1);
+
+    for (const t of ['text.case', 'security.hash', 'math.calculator']) await toggleFavourite(t);
+    await toggleFavourite('security.hash');
+    await restoreFavourite('security.hash', 1);
+    expect(getLibraryState().library.favourites).toEqual(['text.case', 'security.hash', 'math.calculator']);
   });
 });

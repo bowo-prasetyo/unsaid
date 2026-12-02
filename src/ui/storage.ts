@@ -128,6 +128,23 @@ export async function deleteWorkflow(id: string): Promise<void> {
   await commit({ ...state.library, workflows: state.library.workflows.filter((w) => w.id !== id) }, { workflows: { delete: [id] } });
 }
 
+/** Put back a workflow exactly as it was before it was deleted (Undo). Does nothing if its id is in use again. */
+export async function restoreWorkflow(workflow: SavedWorkflow): Promise<void> {
+  await loadLibrary();
+  if (state.library.workflows.some((w) => w.id === workflow.id)) return;
+  await commit({ ...state.library, workflows: [...state.library.workflows, workflow] }, { workflows: { put: [workflow] } });
+}
+
+/** Put a removed favourite back where it was (Undo). */
+export async function restoreFavourite(toolId: string, index: number): Promise<void> {
+  await loadLibrary();
+  const { favourites } = state.library;
+  if (favourites.includes(toolId)) return;
+  const next = [...favourites];
+  next.splice(Math.min(index, next.length), 0, toolId);
+  await commit({ ...state.library, favourites: next }, { favourites: true });
+}
+
 /** Import an export file's parsed JSON. Throws WorkflowFormatError for files that are not ours. */
 export async function importLibrary(data: unknown): Promise<{ added: number; skipped: number; favourites: number }> {
   await loadLibrary();

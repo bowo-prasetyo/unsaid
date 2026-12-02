@@ -7,6 +7,7 @@ import { fromText, jsonAsText } from '../tools/adapters';
 import { MAX_INPUT, readDraft, useDraft } from './drafts';
 import { Link } from './Link';
 import { ResultJump } from './ResultJump';
+import { useTextFile, useUndo } from './textInput';
 import { UnsentLinkNote } from './sister';
 import { categoryTitle } from './meta';
 import { catalogue, loadedTool } from './registry';
@@ -26,6 +27,12 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const id = useId();
   const lookup = { get: (toolId: string) => loadedTool(toolId) };
   const resultPanel = useRef<HTMLElement>(null);
+  const inputBox = useRef<HTMLTextAreaElement>(null);
+  const undo = useUndo(input, setInput, (v) => v === '');
+  const textFile = useTextFile((text, name) => {
+    undo.replacing(text, `Opened ${name}.`);
+    setInput(text);
+  });
   const resultHeading = useRef<HTMLHeadingElement>(null);
 
   // The input comes back after Back, another page or a reload, in this tab (drafts.ts).
@@ -80,17 +87,43 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
           <label htmlFor={`${id}-input`} className="visually-hidden">
             {recipe.inputLabel}
           </label>
-          <textarea id={`${id}-input`} className="input" rows={10} spellCheck={false} value={input} onChange={(e) => setInput(e.target.value)} placeholder={`Paste or type ${recipe.inputLabel.toLowerCase()} here`} />
+          <textarea
+            ref={inputBox}
+            id={`${id}-input`}
+            className="input"
+            rows={10}
+            spellCheck={false}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={`Paste, type or drop ${recipe.inputLabel.toLowerCase()} here`}
+            {...textFile.dropProps}
+          />
           <div className="actions">
-            <button type="button" onClick={() => setInput(recipe.example)}>
+            <button
+              type="button"
+              onClick={() => {
+                undo.replacing(recipe.example, 'Replaced with the example.');
+                setInput(recipe.example);
+              }}
+            >
               Try an example
             </button>
+            {textFile.openButton}
             {input !== '' && (
-              <button type="button" onClick={() => setInput('')}>
+              <button
+                type="button"
+                onClick={() => {
+                  undo.replacing('', 'Input cleared.');
+                  setInput('');
+                  inputBox.current?.focus();
+                }}
+              >
                 Clear
               </button>
             )}
           </div>
+          {undo.offer}
+          {textFile.errorView}
           {restored && <RestoredNote onDone={() => setRestored(false)} deps={[input]} />}
         </section>
 

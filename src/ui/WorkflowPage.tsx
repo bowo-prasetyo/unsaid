@@ -3,7 +3,7 @@ import { defaultParams, paramErrors } from '../core/params';
 import { runIsolated } from '../core/isolate';
 import { checkSteps, compatibleTools, runSteps, WORKFLOW_INPUT, type Step, type StepResult } from '../core/pipeline';
 import { decodeFragment, encodeFragment, fromDocument, toDocument, WORKFLOW_FORMAT, WORKFLOW_VERSION, WorkflowFormatError, type WorkflowDocument } from '../core/share';
-import type { TypedValue, ValueType } from '../core/types';
+import { canFeed, type TypedValue, type ValueType } from '../core/types';
 import { Link } from './Link';
 import { ParamForm } from './ParamForm';
 import { fromText, jsonAsText } from '../tools/adapters';
@@ -14,6 +14,7 @@ const reg = getRegistry;
 import { downloadText as download } from './download';
 import { MAX_INPUT, readDraft, useDraft } from './drafts';
 import { RestoredNote } from './ToolPage';
+import { useTextFile, useUndo } from './textInput';
 import { libraryPath, toolPath, workflowPath } from './router';
 import { saveWorkflow, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
@@ -193,16 +194,18 @@ export function WorkflowPage() {
 
   // Closing or reloading the tab asks first while there are unsaved changes. Moving to another
   // page of the app does not ask: the draft brings the work back on return.
-  const hasUnsaved = unsaved(current);
+  // One listener for the page's life, asking about the state as it is at that moment: adding and
+  // removing it as the state changed (in an effect, which runs after paint) left a moment after
+  // "Saved" showed in which closing still asked.
   useEffect(() => {
-    if (!hasUnsaved) return;
     const warn = (e: BeforeUnloadEvent) => {
+      if (!unsaved(latest.current)) return;
       e.preventDefault();
       e.returnValue = ''; // Older browsers need this to show the prompt.
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [hasUnsaved]);
+  }, []);
 
   const checks = checkSteps(steps, reg());
   const paramProblems = steps.map((s) => {
@@ -244,12 +247,15 @@ export function WorkflowPage() {
     );
   const [toAdd, setToAdd] = useState('');
   const [added, setAdded] = useState('');
+  const [where, setWhere] = useState<number | 'end'>('end');
   const addStep = () => {
     const tool = reg().get(toAdd);
     if (!tool) return;
-    edit((s) => [...s, editorStep(tool.id)]);
-    setAdded(`Added step ${steps.length + 1}: ${tool.title}.`);
+    const index = where === 'end' || where > steps.length ? steps.length : where;
+    edit((s) => [...s.slice(0, index), editorStep(tool.id), ...s.slice(index)]);
+    setAdded(index < steps.length ? `Added step ${index + 1}: ${tool.title}. The steps after it moved down one.` : `Added step ${index + 1}: ${tool.title}.`);
     setToAdd('');
+    setWhere('end');
   };
   const move = (i: number, by: -1 | 1) =>
     edit((s) => {
@@ -258,6 +264,15 @@ export function WorkflowPage() {
       return next;
     });
   const remove = (i: number) => edit((s) => s.filter((_, j) => j !== i));
+  const undoInput = useUndo(input, (v) => {
+    setInput(v);
+    setDirty(true);
+  }, (v) => v === '');
+  const textFile = useTextFile((text, name) => {
+    undoInput.replacing(text, `Opened ${name}.`);
+    setInput(text);
+    setDirty(true);
+  });
 
   const loadExample = (ex: (typeof EXAMPLES)[number]) => {
     replaceWith({
@@ -302,8 +317,12 @@ export function WorkflowPage() {
     setMessage({ kind: 'info', text: `Saved “${finalName}” in your library, in this browser.` });
   };
 
-  const lastType = typeAfter(steps, steps.length - 1);
-  const addable = compatibleTools(reg(), lastType, steps.length === 0);
+  // Where a new step goes: at the end by default, or between two steps, or first.
+  const at = where === 'end' || where > steps.length ? steps.length : where;
+  const lastType = typeAfter(steps, at - 1);
+  const following = steps[at] ? reg().get(steps[at].tool) : undefined;
+  // A step put in between must take what comes before it and give what the next step takes.
+  const addable = compatibleTools(reg(), lastType, at === 0).filter((t) => !following || (following.input !== null && canFeed(t.output, following.input)));
 
   return (
     <article className="workflow">
@@ -356,10 +375,22 @@ export function WorkflowPage() {
           <label htmlFor={`${id}-input`} className="visually-hidden">
             Workflow input
           </label>
-          <textarea id={`${id}-input`} className="input" rows={8} spellCheck={false} value={input} onChange={(e) => {
+          <textarea
+            id={`${id}-input`}
+            className="input"
+            rows={8}
+            spellCheck={false}
+            value={input}
+            onChange={(e) => {
               setInput(e.target.value);
               setDirty(true);
-            }} placeholder="Paste or type text here" />
+            }}
+            placeholder="Paste, type or drop a text file here"
+            {...textFile.dropProps}
+          />
+          <div className="actions">{textFile.openButton}</div>
+          {undoInput.offer}
+          {textFile.errorView}
         </section>
       )}
 
@@ -428,8 +459,37 @@ export function WorkflowPage() {
 
       <section className="panel" aria-labelledby={`${id}-add-h`}>
         <h2 id={`${id}-add-h`}>{steps.length === 0 ? 'Add the first step' : 'Add a step'}</h2>
+        {steps.length > 0 && (
+          <div className="params add-where">
+            <div className="field">
+              <label htmlFor={`${id}-where`}>Where</label>
+              <select
+                id={`${id}-where`}
+                value={String(where === 'end' || where >= steps.length ? 'end' : where)}
+                onChange={(e) => {
+                  setWhere(e.target.value === 'end' ? 'end' : Number(e.target.value));
+                  setAdded('');
+                }}
+              >
+                <option value="end">At the end</option>
+                <option value="0">At the start, before step 1</option>
+                {steps.slice(1).map((_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    Between step {i + 1} and step {i + 2}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
         {addable.length === 0 ? (
-          <p className="muted">No tool takes a {lastType} as input yet, so this is the end of the chain.</p>
+          <p className="muted">
+            {at === steps.length
+              ? `No tool takes a ${lastType} as input yet, so this is the end of the chain.`
+              : at === 0
+                ? 'No tool fits before step 1.'
+                : `No tool fits between step ${at} and step ${at + 1}: it would have to take a ${lastType} and give what step ${at + 1} takes.`}
+          </p>
         ) : (
           <>
             <label htmlFor={`${id}-add`}>Tools that accept {lastType === 'text' ? 'text' : `a ${lastType}`}</label>

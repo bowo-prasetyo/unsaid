@@ -21,6 +21,27 @@ export function App({ path }: { path?: string }) {
     document.title = pageMeta(route).title;
   }, [pathname]);
 
+  // A file dropped outside a drop target would make the browser open it, leaving the page and
+  // losing what was there. Text boxes and image drop zones take files themselves (they call
+  // preventDefault first); everywhere else, a dropped file is refused.
+  useEffect(() => {
+    const files = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+    const over = (e: DragEvent) => {
+      if (!files(e) || e.defaultPrevented) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'none';
+    };
+    const drop = (e: DragEvent) => {
+      if (files(e) && !e.defaultPrevented) e.preventDefault();
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('drop', drop);
+    };
+  }, []);
+
   // Marks the page as interactive (hydrated), for tests and tools that need to know.
   useEffect(() => {
     document.documentElement.dataset.ready = 'true';

@@ -6,7 +6,8 @@ import { clearDrafts } from './drafts';
 import { Link } from './Link';
 import { catalogue } from './registry';
 import { homePath, toolPath, workflowPath } from './router';
-import { clearLibrary, deleteWorkflow, importLibrary, toggleFavourite, useLibrary } from './storage';
+import { clearLibrary, deleteWorkflow, importLibrary, restoreFavourite, restoreWorkflow, toggleFavourite, useLibrary } from './storage';
+import { UndoOffer } from './textInput';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -15,6 +16,8 @@ export function LibraryPage() {
   const { library, loaded, persistent } = useLibrary();
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  /** The last deletion or removal, which Undo puts back exactly. */
+  const [undo, setUndo] = useState<{ message: string; run: () => Promise<void>; at: number } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const empty = library.workflows.length === 0 && library.favourites.length === 0;
 
@@ -48,6 +51,17 @@ export function LibraryPage() {
           {message.text}
         </p>
       )}
+      {undo && (
+        <UndoOffer
+          key={undo.at}
+          focus
+          message={undo.message}
+          onUndo={() => {
+            void undo.run();
+            setUndo(null);
+          }}
+        />
+      )}
 
       <section className="panel" aria-labelledby="workflows-heading">
         <h2 id="workflows-heading">Saved workflows</h2>
@@ -68,7 +82,14 @@ export function LibraryPage() {
                     · {w.document.steps.map((s) => catalogue.get(s.tool)?.title ?? s.tool).join(' → ')} · saved {dateFormat.format(w.updated)}
                   </span>
                 </div>
-                <button type="button" onClick={() => void deleteWorkflow(w.id)} aria-label={`Delete ${w.name}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void deleteWorkflow(w.id);
+                    setUndo({ message: `Deleted “${w.name}”.`, run: () => restoreWorkflow(w), at: Date.now() });
+                  }}
+                  aria-label={`Delete ${w.name}`}
+                >
                   Delete
                 </button>
               </li>
@@ -89,7 +110,15 @@ export function LibraryPage() {
               return (
                 <li key={id}>
                   <Link href={toolPath(tool.slug)}>{tool.title}</Link>
-                  <button type="button" onClick={() => void toggleFavourite(id)} aria-label={`Remove ${tool.title} from favourites`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const index = library.favourites.indexOf(id);
+                      void toggleFavourite(id);
+                      setUndo({ message: `Removed ${tool.title} from favourites.`, run: () => restoreFavourite(id, index), at: Date.now() });
+                    }}
+                    aria-label={`Remove ${tool.title} from favourites`}
+                  >
                     Remove
                   </button>
                 </li>
@@ -125,6 +154,7 @@ export function LibraryPage() {
                 type="button"
                 className="danger"
                 onClick={() => {
+                  setUndo(null);
                   void clearLibrary();
                   clearDrafts();
                   setConfirmClear(false);

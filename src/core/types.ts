@@ -109,6 +109,13 @@ export interface NumberParam extends ParamBase {
   max?: number;
   step?: number;
   integer?: boolean;
+  /**
+   * Reads text that is not a plain number, such as a value with its unit
+   * ("5 ft 3 in"), into this setting's number, given the other settings.
+   * Undefined when the text is not something it reads; an error says what
+   * is wrong. Pure, like `run`.
+   */
+  read?: (text: string, values: ParamValues) => { value: number; note: string } | { error: string } | undefined;
 }
 
 export interface SelectParam extends ParamBase {
