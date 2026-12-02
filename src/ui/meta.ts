@@ -19,6 +19,8 @@ export function pageMeta(route: Route): PageMeta {
       return { title: `${APP_NAME}: ${APP_TAGLINE.toLowerCase()}`, description: APP_DESCRIPTION, canonicalPath: '/' };
     case 'workflow':
       return { title: `Workflow builder · ${APP_NAME}`, description: 'Chain tools into a workflow: paste JSON, convert it to a table, save it as CSV. Every step shows its result as you type.', canonicalPath: '/workflow' };
+    case 'licences':
+      return { title: `Licences · ${APP_NAME}`, description: `${APP_NAME} is free software under the Mozilla Public License 2.0. The open-source software it includes, with versions and licences.`, canonicalPath: '/licences' };
     case 'tool': {
       const tool = registry.bySlugName(route.slug);
       if (!tool) return { title: `Page not found · ${APP_NAME}`, description: APP_DESCRIPTION, canonicalPath: null };

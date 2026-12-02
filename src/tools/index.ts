@@ -2,23 +2,33 @@
 import { Registry } from '../core/registry';
 import { contrastChecker } from './color';
 import { csvToTable, jsonToTableTool, tableToCsvTool, tableToJsonTool } from './data';
-import { base64, jsonFormatter, regexTester, urlEncoder } from './developer';
+import { base64, jsonFormatter, regexTester, urlEncoder, uuidGenerator } from './developer';
+import { percentageCalculator } from './math';
 import { hashGenerator, passwordGenerator } from './security';
-import { caseConverter, wordCount } from './text';
-import { lengthConverter } from './units';
+import { caseConverter, sortLines, wordCount } from './text';
+import { areaConverter, dataSizeConverter, lengthConverter, speedConverter, temperatureConverter, volumeConverter, weightConverter } from './units';
 
 export const TOOLS = [
   wordCount,
   caseConverter,
+  sortLines,
   jsonFormatter,
   base64,
   urlEncoder,
   regexTester,
+  uuidGenerator,
   jsonToTableTool,
   csvToTable,
   tableToCsvTool,
   tableToJsonTool,
+  percentageCalculator,
   lengthConverter,
+  weightConverter,
+  volumeConverter,
+  areaConverter,
+  temperatureConverter,
+  speedConverter,
+  dataSizeConverter,
   contrastChecker,
   hashGenerator,
   passwordGenerator,

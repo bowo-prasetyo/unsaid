@@ -116,6 +116,27 @@ test('a tool opens in the workflow builder with its settings', async ({ page }) 
   await expect(page.getByLabel('Result of step 1')).toHaveText('hello_world');
 });
 
+test('generators and converters update from their settings', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('uuid-generator');
+  await page.getByLabel('Version').selectOption('v7');
+  await page.getByLabel('How many').fill('5');
+  const ids = page.getByLabel('UUID generator result');
+  await expect(ids).toHaveText(/^([0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n?){5}$/);
+
+  await page.goto('temperature-converter');
+  await page.getByLabel('Value').fill('100');
+  await expect(page.getByLabel('Temperature converter result')).toContainText('212 °F');
+  await page.getByLabel('Value').fill('-300');
+  await expect(page.getByRole('alert')).toContainText('below absolute zero');
+
+  await page.goto('sort-lines');
+  await page.getByRole('textbox', { name: 'Input', exact: true }).fill('item 10\nbanana\nitem 2\nbanana');
+  await page.getByLabel('Remove duplicate lines').check();
+  await expect(page.getByLabel('Sort lines result')).toHaveText('banana\nitem 2\nitem 10');
+  expect(errors).toEqual([]);
+});
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('./');
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -128,7 +149,7 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const path of ['./', 'json-formatter', 'contrast-checker', 'workflow']) {
+for (const path of ['./', 'json-formatter', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
   for (const scheme of ['light', 'dark'] as const) {
     test(`${path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });

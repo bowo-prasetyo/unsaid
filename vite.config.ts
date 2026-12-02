@@ -43,9 +43,20 @@ function contentSecurityPolicy(): Plugin {
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Serves THIRD_PARTY_NOTICES.md with the site as third-party-notices.txt, linked from the Licences page. */
+function thirdPartyNotices(): Plugin {
+  return {
+    name: 'third-party-notices',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: readFileSync(new URL('./THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8') });
+    },
+  };
+}
+
 /**
- * Pre-render every route to static HTML (home, workflow builder, one page
- * per tool, 404.html), so GitHub Pages serves a real page for every URL and
+ * Pre-render every route to static HTML (home, workflow builder, licences,
+ * one page per tool, 404.html), so GitHub Pages serves a real page for every URL and
  * the app hydrates it. Also writes robots.txt and, with SITE_URL, sitemap.xml.
  */
 function prerenderPages(): Plugin {
@@ -114,7 +125,7 @@ function offlineServiceWorker(): Plugin {
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), contentSecurityPolicy(), prerenderPages(), offlineServiceWorker()],
+  plugins: [react(), contentSecurityPolicy(), thirdPartyNotices(), prerenderPages(), offlineServiceWorker()],
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true },
   test: { include: ['src/**/*.test.ts'], environment: 'node' },

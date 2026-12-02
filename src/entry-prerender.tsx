@@ -25,6 +25,7 @@ export function routes(): { path: string; file: string }[] {
   return [
     { path: '/', file: 'index.html' },
     { path: '/workflow', file: 'workflow.html' },
+    { path: '/licences', file: 'licences.html' },
     // "x.html", not "x/index.html": GitHub Pages serves /x from x.html directly, while a folder would redirect /x to /x/.
     ...registry.list().map((t) => ({ path: `/${t.slug}`, file: `${t.slug}.html` })),
     { path: '/404', file: '404.html' },
