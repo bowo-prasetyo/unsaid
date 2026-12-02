@@ -7,12 +7,12 @@
 
 # Unsaid
 
-**Everyday tools for what you type.** Calculators, converters and generators that run on your device. Text, developer, data, unit, color and security tools in one place. Results update as you type, nothing you type leaves the page, and everything keeps working offline. Tools chain into **workflows**: paste JSON, turn it into a table, save it as CSV.
+**Everyday tools for what you type.** Calculators, converters and generators that run on your device. Text, developer, data, unit, colour and security tools in one place. Results update as you type, nothing you type leaves the page, and everything keeps working offline. Tools chain into **workflows**: paste JSON, turn it into a table, save it as CSV.
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
 - Sister app for files (PDFs, images, archives): [Unsent](https://github.com/bowo-prasetyo/files). Matching pages link to each other; the links are in `src/ui/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
-- License: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page.
+- Licence: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page.
 
 ## Tools
 
@@ -24,7 +24,7 @@
 | Mathematics | Calculator, percentage calculator, statistics |
 | Date and time | Date difference, time zone converter, Unix timestamp converter |
 | Units | Length, weight, volume, area, temperature, speed, pressure, energy, time duration and data size converters |
-| Color | Color converter (HEX, RGB, HSL, OKLCH), color palette generator, contrast checker (WCAG 2.2) |
+| Colour | Colour converter (HEX, RGB, HSL, OKLCH), colour palette generator, contrast checker (WCAG 2.2) |
 | Security | Hash generator (SHA family, MD5), HMAC generator, password generator, passphrase generator (EFF word list), password hash generator (Argon2id, bcrypt) |
 | Images | Image info, image to Base64, Base64 to image |
 | Ready-made workflows | CSV to JSON, JSON to CSV, CSV to XML, CSV to YAML, XML to CSV, YAML to CSV, XML to YAML, extract email addresses, extract URLs (ready-made workflows with their own pages) |

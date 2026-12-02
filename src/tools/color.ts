@@ -1,11 +1,11 @@
 import { defineTool, ToolError, type SummaryItem } from '../core/types';
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
-const validateHex = (v: string) => (HEX.test(v.trim()) ? null : 'Enter a hex color such as #1a73e8 or #fff');
+const validateHex = (v: string) => (HEX.test(v.trim()) ? null : 'Enter a hex colour such as #1a73e8 or #fff');
 
 export function parseHex(value: string): [number, number, number] {
   const m = HEX.exec(value.trim());
-  if (!m) throw new ToolError(`"${value}" is not a hex color.`);
+  if (!m) throw new ToolError(`"${value}" is not a hex colour.`);
   const hex = m[1]!.length === 3 ? [...m[1]!].map((c) => c + c).join('') : m[1]!;
   return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 }
@@ -29,15 +29,15 @@ export const contrastChecker = defineTool({
   slug: 'contrast-checker',
   category: 'color',
   title: 'Contrast checker',
-  summary: 'Check the contrast ratio of two colors against the WCAG 2.2 AA and AAA requirements.',
+  summary: 'Check the contrast ratio of two colours against the WCAG 2.2 AA and AAA requirements.',
   about:
     'Uses the WCAG 2.x contrast ratio. The ratio is truncated, never rounded up, so 4.499 shows as 4.49 and fails the 4.5 : 1 requirement as it should. Large text means at least 24 px, or 18.66 px bold.',
-  keywords: ['wcag', 'accessibility', 'color contrast', 'a11y'],
+  keywords: ['wcag', 'accessibility', 'colour contrast', 'color contrast', 'a11y'],
   input: null,
   output: 'summary',
   params: [
-    { key: 'foreground', type: 'text', label: 'Text color', default: '#767676', code: true, validate: validateHex },
-    { key: 'background', type: 'text', label: 'Background color', default: '#ffffff', code: true, validate: validateHex },
+    { key: 'foreground', type: 'text', label: 'Text colour', default: '#767676', code: true, validate: validateHex },
+    { key: 'background', type: 'text', label: 'Background colour', default: '#ffffff', code: true, validate: validateHex },
   ],
   run: (_input, params): SummaryItem[] => {
     const ratio = contrastRatio(parseHex(String(params.foreground)), parseHex(String(params.background)));
@@ -57,14 +57,14 @@ export const colorConverter = defineTool({
   id: 'color.convert',
   slug: 'color-converter',
   category: 'color',
-  title: 'Color converter',
-  summary: 'Convert colors between HEX, RGB, HSL and OKLCH, and see their contrast with white and black.',
+  title: 'Colour converter',
+  summary: 'Convert colours between HEX, RGB, HSL and OKLCH, and see their contrast with white and black.',
   about:
-    'Accepts the CSS forms: #rgb, #rrggbb (with optional alpha), rgb(), hsl() and oklch(), in both the modern space-separated and the older comma syntax. OKLCH is a perceptual color space: equal steps in lightness look equal, which makes it good for palettes. Colors outside the sRGB range are clipped and marked. Contrast ratios follow WCAG 2.x and ignore transparency.',
-  keywords: ['hex to rgb', 'rgb to hex', 'hsl', 'oklch', 'color picker', 'colour converter'],
+    'Accepts the CSS forms: #rgb, #rrggbb (with optional alpha), rgb(), hsl() and oklch(), in both the modern space-separated and the older comma syntax. OKLCH is a perceptual colour space: equal steps in lightness look equal, which makes it good for palettes. Colours outside the sRGB range are clipped and marked. Contrast ratios follow WCAG 2.x and ignore transparency.',
+  keywords: ['hex to rgb', 'rgb to hex', 'hsl', 'oklch', 'colour picker', 'color picker', 'color converter'],
   input: null,
   output: 'summary',
-  params: [{ key: 'color', type: 'text', label: 'Color', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' }],
+  params: [{ key: 'color', type: 'text', label: 'Colour', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' }],
   run: async (_input, params) => (await import('./impl/color')).describeColor(String(params.color)),
 });
 
@@ -72,15 +72,15 @@ export const paletteGenerator = defineTool({
   id: 'color.palette',
   slug: 'color-palette-generator',
   category: 'color',
-  title: 'Color palette generator',
-  summary: 'Build a 50–950 shade scale or a color harmony (complementary, triadic and more) from one color, with the text color each shade needs.',
+  title: 'Colour palette generator',
+  summary: 'Build a 50–950 shade scale or a colour harmony (complementary, triadic and more) from one colour, with the text colour each shade needs.',
   about:
-    'Works in OKLCH, a perceptual color space, so steps of the scale look evenly spaced and harmonies keep the same lightness. Where a color is too vivid for screens (outside sRGB) its chroma is reduced until it fits, keeping its lightness and hue. Each swatch says whether white or black text reads better on it, with the WCAG 2.x contrast ratio, so the scale can go straight into a design system.',
-  keywords: ['color scheme', 'shades', 'tints', 'tailwind palette', 'complementary colors', 'oklch'],
+    'Works in OKLCH, a perceptual colour space, so steps of the scale look evenly spaced and harmonies keep the same lightness. Where a colour is too vivid for screens (outside sRGB) its chroma is reduced until it fits, keeping its lightness and hue. Each swatch says whether white or black text reads better on it, with the WCAG 2.x contrast ratio, so the scale can go straight into a design system.',
+  keywords: ['colour scheme', 'color scheme', 'color palette', 'shades', 'tints', 'tailwind palette', 'complementary colours', 'complementary colors', 'oklch'],
   input: null,
   output: 'summary',
   params: [
-    { key: 'color', type: 'text', label: 'Base color', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' },
+    { key: 'color', type: 'text', label: 'Base colour', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' },
     {
       key: 'scheme',
       type: 'select',

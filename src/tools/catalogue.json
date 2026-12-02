@@ -617,15 +617,16 @@
   "id": "color.convert",
   "slug": "color-converter",
   "category": "color",
-  "title": "Color converter",
-  "summary": "Convert colors between HEX, RGB, HSL and OKLCH, and see their contrast with white and black.",
+  "title": "Colour converter",
+  "summary": "Convert colours between HEX, RGB, HSL and OKLCH, and see their contrast with white and black.",
   "keywords": [
    "hex to rgb",
    "rgb to hex",
    "hsl",
    "oklch",
+   "colour picker",
    "color picker",
-   "colour converter"
+   "color converter"
   ],
   "input": null,
   "output": "summary"
@@ -634,13 +635,16 @@
   "id": "color.palette",
   "slug": "color-palette-generator",
   "category": "color",
-  "title": "Color palette generator",
-  "summary": "Build a 50–950 shade scale or a color harmony (complementary, triadic and more) from one color, with the text color each shade needs.",
+  "title": "Colour palette generator",
+  "summary": "Build a 50–950 shade scale or a colour harmony (complementary, triadic and more) from one colour, with the text colour each shade needs.",
   "keywords": [
+   "colour scheme",
    "color scheme",
+   "color palette",
    "shades",
    "tints",
    "tailwind palette",
+   "complementary colours",
    "complementary colors",
    "oklch"
   ],
@@ -652,10 +656,11 @@
   "slug": "contrast-checker",
   "category": "color",
   "title": "Contrast checker",
-  "summary": "Check the contrast ratio of two colors against the WCAG 2.2 AA and AAA requirements.",
+  "summary": "Check the contrast ratio of two colours against the WCAG 2.2 AA and AAA requirements.",
   "keywords": [
    "wcag",
    "accessibility",
+   "colour contrast",
    "color contrast",
    "a11y"
   ],

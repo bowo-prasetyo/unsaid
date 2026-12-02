@@ -15,7 +15,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: 'math', title: 'Mathematics', summary: 'Calculators and statistics.' },
   { id: 'datetime', title: 'Date and time', summary: 'Differences, time zones and timestamps.' },
   { id: 'units', title: 'Units', summary: 'Length, weight, temperature and more.' },
-  { id: 'color', title: 'Color', summary: 'Contrast, conversion and palettes.' },
+  { id: 'color', title: 'Colour', summary: 'Contrast, conversion and palettes.' },
   { id: 'security', title: 'Security', summary: 'Hashes and passwords.' },
   { id: 'images', title: 'Images', summary: 'Small image tasks on pasted images.' },
 ];

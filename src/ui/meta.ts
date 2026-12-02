@@ -5,7 +5,7 @@ import type { Route } from './router';
 
 export const APP_NAME = BRAND_NAME;
 export const APP_TAGLINE = TAGLINE;
-const APP_DESCRIPTION = 'Free text, developer, data, unit, color and security tools that work offline and never send what you type anywhere. Chain them into workflows.';
+const APP_DESCRIPTION = 'Free text, developer, data, unit, colour and security tools that work offline and never send what you type anywhere. Chain them into workflows.';
 
 export interface PageMeta {
   title: string;

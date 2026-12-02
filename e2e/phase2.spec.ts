@@ -117,7 +117,7 @@ test('lazily loaded tools work offline once visited, and in the worker', async (
   await expect(page.getByLabel('Calculator result')).toHaveText('2^10 = 1024\nsqrt(2)^2 = 2');
   await page.goto('find-and-replace');
   await page.getByRole('button', { name: 'Try an example' }).click();
-  await expect(page.getByLabel('Find and replace result')).toHaveText('color, color and more color. colorful!');
+  await expect(page.getByLabel('Find and replace result')).toHaveText('colour, colour and more colour. colourful!');
   await context.setOffline(false);
 });
 

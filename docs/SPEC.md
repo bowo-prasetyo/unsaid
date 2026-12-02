@@ -23,7 +23,7 @@ What sets it apart is that the tools are **connected**. Every tool is a function
 
 | | Unsent | Unsaid |
 |---|---|---|
-| Input | **Files**: dropped, batched, downloaded | **Values**: typed or pasted text, numbers, colors, dates |
+| Input | **Files**: dropped, batched, downloaded | **Values**: typed or pasted text, numbers, colours, dates |
 | Typical size | Megabytes to gigabytes | Bytes to a few megabytes |
 | Interaction | Choose an operation, run, download | Live: the result updates on every keystroke |
 | Heavy machinery | Worker pools, OPFS, WebAssembly codecs | Mostly none; isolation only where input can make work unbounded |
@@ -67,7 +67,7 @@ The two apps share patterns (operation registry, parameter schema, pre-rendering
 - Results update as you type, debounced (about 120 ms). Errors say what is wrong and where ("Invalid JSON: trailing comma before "}" at line 1, column 9.").
 - **Errors wait for a pause** (`src/ui/useLiveResult.ts`): an error shows about 600 ms after a result would, and the last good result stays on screen meanwhile. Typing through a briefly invalid state (half-typed JSON) therefore neither flashes an error nor announces one on every keystroke. Once shown, the error sits above the last good result, which is set apart by a dashed rule and labelled "The last result, from before this error". It is not faded, so it keeps full contrast. The error box is not a live region. One polite status per page announces "Error: …" once it shows. The last good result is forgotten when the input is emptied.
 - **What you type is kept in the tab** (drafts, §5.6). Going Back, coming back from another page or reloading brings back the input and settings, with a note under them ("What you had here earlier in this tab is back.") until something changes. "Clear" empties the input for good. Not kept: passwords and tokens (tools marked `secretInput`: the password hash generator and the JWT decoder), secret settings, files (bytes tools), and inputs over a million characters. Recipe pages keep their input the same way.
-- Actions: **Copy** (tables copy as tab-separated values, so they paste into spreadsheets as cells; labelled results such as conversions, colors and statistics have a **Copy** button on each row, which copies that value as shown, and **Copy all** for the list), **Download** (tables as CSV), **Try an example** (which can also fill settings, such as the HMAC key of a published test vector), **Clear**, **Add to favourites**, and for random tools **Generate again**.
+- Actions: **Copy** (tables copy as tab-separated values, so they paste into spreadsheets as cells; labelled results such as conversions, colours and statistics have a **Copy** button on each row, which copies that value as shown, and **Copy all** for the list), **Download** (tables as CSV), **Try an example** (which can also fill settings, such as the HMAC key of a published test vector), **Clear**, **Add to favourites**, and for random tools **Generate again**.
 - **Text files**: a text box takes a dropped file, and "Open file…" chooses one (for phones and keyboards). The file is read on the device as UTF-8, up to 10 MB. Anything else (an image, a PDF) is refused with a pointer to Unsent. A file dropped anywhere else on the page is refused too, so the browser never opens it in place of the page and loses what was there.
 - **Undo** for actions that replace what was there: Clear, Try an example and opening a file (tool and recipe pages; opening a file in the workflow builder). The offer ("Input cleared. [Undo]", a status) lasts while the input is still what the action left: typing withdraws it, so Undo never discards later typing. Nothing is offered when nothing was lost. After Clear, focus returns to the text box.
 - **The input matches the tool's input type**: a text box for text; a text box read as CSV or tab-separated text (first row the header) for tools that take a table; a text box read as JSON for tools that take JSON; and for tools that take bytes, a drop zone with a file picker that also accepts a pasted image (Ctrl+V). Files are read on the device, up to 50 MB.
@@ -177,7 +177,7 @@ defineTool({
 
 `impl` is a dynamic `import()` of the category's implementation module (`src/tools/impl/<category>.ts`), so the code that does the work loads on first use. The definitions themselves are also loaded on demand, one category at a time, and the page bundle carries only the catalogue (§5.5).
 
-The tool page, catalogue, search, workflow builder and tests are all derived from this definition. Adding a tool means writing a function and its schema; there is no per-tool UI code. A tool that truly needs custom UI (a color picker, a regex highlighter) adds an optional view component later. Its `run` function stays the source of truth, so the tool still works in workflows.
+The tool page, catalogue, search, workflow builder and tests are all derived from this definition. Adding a tool means writing a function and its schema; there is no per-tool UI code. A tool that truly needs custom UI (a colour picker, a regex highlighter) adds an optional view component later. Its `run` function stays the source of truth, so the tool still works in workflows.
 
 Rules the registry enforces when it is created: ids are `<category>.<name>`; slugs are unique and do not collide with app routes (`workflow`, `404`, `assets`, …); parameter keys are unique.
 
@@ -204,7 +204,7 @@ Values that flow between tools are typed:
 
 Nothing else converts implicitly: text to JSON between steps, for instance, is a parse that can fail, so it stays an explicit step.
 
-**Why `number`, `color` and `datetime` were dropped.** Phase 2 deferred them to Phase 3, to be designed with the first tools that consume them. Phase 3 found none that would earn its place. Calculators, converters and pickers produce results to read (summaries), and the inputs that would consume a typed number or color (unit converters, the palette generator) are settings, which a workflow cannot feed. Typing them would add three display, copy and conversion paths for no chain that people need. If a real chain appears, the type comes with it.
+**Why `number`, `color` and `datetime` were dropped.** Phase 2 deferred them to Phase 3, to be designed with the first tools that consume them. Phase 3 found none that would earn its place. Calculators, converters and pickers produce results to read (summaries), and the inputs that would consume a typed number or colour (unit converters, the palette generator) are settings, which a workflow cannot feed. Typing them would add three display, copy and conversion paths for no chain that people need. If a real chain appears, the type comes with it.
 
 ### 5.3 Workflow engine
 `src/core/pipeline.ts`: `checkSteps` type-checks a chain and returns one message per step; `runSteps` runs it, recording each step's result (`ok` with timing, `error`, or `skipped` after a failure). The runner is injectable, so the UI can run isolated tools in workers and tests can run everything directly. Runs are cancelled (AbortSignal) when the input changes.
@@ -347,12 +347,12 @@ Status: ✅ implemented, ◻ planned. Phase in brackets. Notes record the correc
 | Energy | ✅ [2] | Thermochemical calorie (4.184 J), food Calories as kilocalories, IT BTU, electronvolt exact since 2019 |
 | Time duration | ✅ [2] | Months and years as Gregorian averages (365.2425 days), stated |
 
-### 7.7 Color
+### 7.7 Colour
 | Tool | Status | Notes |
 |---|---|---|
 | Contrast checker | ✅ [1] | WCAG 2.x ratio, **truncated** not rounded (4.499 fails 4.5); AA/AAA for normal and large text and for UI components. APCA later, clearly labelled as not part of WCAG 2.2 |
-| Color converter | ✅ [2] | HEX (with alpha), rgb(), hsl() and oklch() in modern and comma syntax; OKLab per Björn Ottosson; out-of-gamut colors clipped and marked; contrast with white and black; a swatch |
-| Palette generator | ✅ [3] | OKLCH: an 11-step 50–950 scale (chroma tapering towards white and black) or a harmony (complementary, analogous, triadic, split complementary, tetradic) at the base lightness; out-of-gamut colors reduced in chroma until they fit, keeping lightness and hue; each swatch names the text color (white or black) that reads best, with its WCAG ratio |
+| Colour converter | ✅ [2] | HEX (with alpha), rgb(), hsl() and oklch() in modern and comma syntax; OKLab per Björn Ottosson; out-of-gamut colours clipped and marked; contrast with white and black; a swatch |
+| Palette generator | ✅ [3] | OKLCH: an 11-step 50–950 scale (chroma tapering towards white and black) or a harmony (complementary, analogous, triadic, split complementary, tetradic) at the base lightness; out-of-gamut colours reduced in chroma until they fit, keeping lightness and hue; each swatch names the text colour (white or black) that reads best, with its WCAG ratio |
 
 ### 7.8 Security
 | Tool | Status | Notes |
@@ -410,13 +410,13 @@ A recipe is a good fit when people search for the conversion by name and the cha
 - ✅ Command palette (§4.2)
 - ✅ Lazily loaded tool implementations and the performance budget in CI (§5.5, §8)
 - ✅ Two-input tools and the `diff` type; structured data on tool pages
-- ✅ 19 more tools (§7, marked [2]): text compare, find and replace, slug, lorem ipsum, JWT, number base, YAML ⇄ JSON, table filter and sort, calculator, statistics, date difference, time zones, Unix timestamps, pressure, energy, time duration, color converter, HMAC; MD5 in the hash generator
+- ✅ 19 more tools (§7, marked [2]): text compare, find and replace, slug, lorem ipsum, JWT, number base, YAML ⇄ JSON, table filter and sort, calculator, statistics, date difference, time zones, Unix timestamps, pressure, energy, time duration, colour converter, HMAC; MD5 in the hash generator
 - Moved to Phase 3, with reasons: the `json`, `number`, `color` and `datetime` types (§5.2), XML ⇄ JSON and the passphrase generator (§7), Temporal (replaced by our own date code, §7.5)
 
 **Phase 3: Breadth (done)**
 - ✅ `json` and `bytes` value types; inputs that match each tool's type; the start-of-workflow and JSON-to-text conversions (§5.2)
 - ✅ The page bundle carries only the catalogue; definitions load per category and pages on demand, with preloading before hydration (§5.5)
-- ✅ 9 more tools (§7, marked [3]): JSON query, XML to JSON, JSON to XML, image info, image to Base64, Base64 to image, color palette generator, passphrase generator, password hash generator (Argon2id and bcrypt in WebAssembly)
+- ✅ 9 more tools (§7, marked [3]): JSON query, XML to JSON, JSON to XML, image info, image to Base64, Base64 to image, colour palette generator, passphrase generator, password hash generator (Argon2id and bcrypt in WebAssembly)
 - ✅ Workflows as catalogue entries: 7 recipes with their own pages; saved workflows on the home page (§4.3)
 - ✅ Bug fixed on the way: pages of tools that take a table passed text to them and failed; they now read CSV
 - Decided against, with reasons: the `number`, `color` and `datetime` types (§5.2)
@@ -430,7 +430,7 @@ A recipe is a good fit when people search for the conversion by name and the cha
 **Possible Phase 4**
 - Translations, once the questions in §10 are answered
 - More recipes, chosen from what people search for
-- Image tools that decode pixels (Canvas): resize one image, pick a color from an image
+- Image tools that decode pixels (Canvas): resize one image, pick a colour from an image
 - A shared core package with Unsent (§10)
 
 ## 10. Open questions
@@ -438,6 +438,6 @@ A recipe is a good fit when people search for the conversion by name and the cha
 2. **Shared core with Unsent.** Extract the parameter schema, router, pre-render and service worker code into a shared package once both apps have stabilised? Until then, copy deliberately and keep the patterns aligned.
 3. **Custom domain.** GitHub Pages under `/tools/` works, but a custom domain gives cleaner URLs and allows hosting headers (§6) through a CDN.
 4. ~~**Temporal.**~~ Decided in Phase 2: our own date code instead (§7.5).
-5. ~~**Workflow outputs as tools.**~~ Decided in Phase 3: built-in recipes are catalogue entries with their own pages; saved workflows stay personal (home page, library, command palette). Recipes pin their settings, which are sanitized against the tools' schemas like any workflow, so a renamed or removed setting falls back to its default and the recipe tests catch it.
+5. ~~**Workflow outputs as tools.**~~ Decided in Phase 3: built-in recipes are catalogue entries with their own pages; saved workflows stay personal (home page, library, command palette). Recipes pin their settings, which are sanitised against the tools' schemas like any workflow, so a renamed or removed setting falls back to its default and the recipe tests catch it.
 6. **Branching workflows.** One output feeding two steps (for example, a table to both CSV and JSON). Not built in Phase 3: no recipe or saved workflow so far needs it, and a graph editor is much harder to make usable by keyboard and screen reader than a list. Revisit if people ask for it.
 7. **Translations.** The tool logic keeps no UI copy, so translation is feasible, but every tool's About text records correctness decisions, and a poor translation would undo the "correct and explained" promise. Before starting: which languages, who reviews them, how translated pages are pre-rendered and indexed (`/de/json-formatter`?), and whether search keywords are translated too.
