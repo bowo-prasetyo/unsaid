@@ -95,7 +95,7 @@ test('workflow: JSON → table → CSV, shared by link', async ({ page, context 
   await page.getByLabel('Tool for step 2').selectOption('data.table-to-json');
   await expect(page.getByLabel('Result of step 2')).toContainText('"score": 98.50');
 
-  await page.getByLabel('Include the input text').check();
+  await page.getByLabel('Include the input in the link and the file').check();
   await page.getByRole('button', { name: 'Copy share link' }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
   expect(url).toMatch(/\/tools\/workflow#w=/);

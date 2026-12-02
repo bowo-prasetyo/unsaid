@@ -27,7 +27,7 @@ What sets it apart is that the tools are **connected**. Every tool is a function
 | Typical size | Megabytes to gigabytes | Bytes to a few megabytes |
 | Interaction | Choose an operation, run, download | Live: the result updates on every keystroke |
 | Heavy machinery | Worker pools, OPFS, WebAssembly codecs | Mostly none; isolation only where input can make work unbounded |
-| Chaining | Recipes over files | Workflows over typed values |
+| Chaining | Workflows over files | Workflows over typed values |
 
 Where the two meet, they link to each other instead of duplicating work. A tool or recipe here that Unsent does for whole files ends with a "Working with files?" note linking to Unsent's page for it (`src/ui/sister.tsx`, which also holds Unsent's address), and Unsent's matching pages link back. The two lists name each other's slugs, so a rename in either app means updating both. The hash generator hashes text and points to Unsent's streaming checksums for files. Data tools here work on pasted text, and Unsent converts whole files. Image tools here (Phase 3) work on a pasted or dropped single image for inspection, and Unsent does batch conversion.
 
@@ -81,9 +81,10 @@ The two apps share patterns (operation registry, parameter schema, pre-rendering
 
 ### 4.2 Catalogue and search
 - The home page lists every tool by category (§7) and has a search box over titles, summaries and keywords. Results are ranked: a match at the start of a word in the title first, then elsewhere in the title, then keywords, then the summary.
+- **Enter in the home page search opens the first result**, as in the command palette; a line under the box says so. On phones the keyboard's action key reads "Go".
 - **Category shortcuts** under the search box jump to each category on the page (`#cat-<id>`), so a phone does not have to scroll through every card. They wrap rather than scroll sideways, and are hidden while search results are shown.
 - **Favourites** (a star on each tool page) and the last few **recently used** tools appear above the categories. Both live in this browser only (§5.6).
-- **Command palette** (Ctrl+K or ⌘K, or the Search button): jump to any tool, page or saved workflow from the keyboard. It uses the ARIA combobox pattern inside a native modal `<dialog>`; with an empty query it lists favourites and recent tools first.
+- **Command palette** (Ctrl+K or ⌘K, or the Search button): jump to any tool, page or saved workflow from the keyboard. The button's hint says ⌘ K on Apple devices and is hidden on touch-only devices, where it means nothing. The palette has a Close button for touch and mouse, and on touch-only devices its help line says "Tap a result to open it" in place of the keyboard keys. It uses the ARIA combobox pattern inside a native modal `<dialog>`; with an empty query it lists favourites and recent tools first.
 
 ### 4.3 Workflows
 - A workflow is a linear chain of steps. Its input is text; each step's input type must equal the previous step's output type (§5.2).
@@ -95,11 +96,12 @@ The two apps share patterns (operation registry, parameter schema, pre-rendering
 - Steps can be reordered and removed. Generators (no input) can only be the first step.
 - Built-in examples: JSON → CSV, CSV → JSON, emails in text → CSV.
 - **The first step may read a table or JSON**: the workflow's text input is read as CSV or as JSON, with the same rules as on tool pages. Tools that need bytes cannot start a workflow, because its input is text.
+- **One word for chains of steps: "workflow"**, in both apps (Unsent says "workflow" too, not "recipe"). The interface never says "recipe"; ready-made workflows carry a "Workflow" badge. "Recipe" is only the code's name for a ready-made workflow (`src/tools/recipes.ts`), and this document uses it in that sense.
 - **Recipes** are ready-made workflows listed in the catalogue like tools, each with its own pre-rendered page at `/<slug>` (`/csv-to-json`, `/xml-to-csv`, `/extract-email-addresses`…). A recipe page has one input, shows the final result, lists the steps with links to each tool, can show each step's result, and opens in the workflow builder to be changed. Recipes are plain data in `src/tools/recipes.ts`, type-checked and run on their examples by the tests.
 - **Saved workflows on the home page**: the last few saved workflows appear above the categories, next to favourites.
 - **The builder keeps a draft in the tab** (§5.6): its steps, settings, input and name come back after Back, another page or a reload. Moving to another page of the app therefore never asks for confirmation. Closing or reloading the tab asks first (the browser's own "Leave site?" check, as in Unsent) while there are unsaved changes: changes since the workflow was opened, loaded or last saved. An example nobody has changed is not unsaved work.
 - **Opening something replaces the builder's contents** (a shared link, a saved workflow, a tool's "Use this tool in a workflow", an example, an imported file, or "New workflow"). If that replaces unsaved changes, a message offers **Undo**, which brings them back, and offers the other workflow in turn. A link's workflow moves into the draft and the fragment is removed from the address bar, so a reload keeps later changes instead of reopening the link. "Copy share link" copies the link without changing the address bar, unless copying fails.
-- **Saved workflows**: "Save to library" stores the workflow, with its name and (if ticked) its input, in this browser. Opening one from the library and saving again updates it; "Save as new" makes a copy.
+- **Saved workflows**: "Save to library" stores the workflow, with its name and (if "Save the input with it" is ticked) its input, in this browser. Saving the input and sharing it are separate choices: "Include the input in the link and the file" governs share links and exported files only, and is never on by default, even for a workflow saved with its input. Opening one from the library and saving again updates it; "Save as new" makes a copy.
 - **Library page** (`/library`): saved workflows (open, delete, with Undo that puts the exact record back), favourites (remove, with Undo that puts it back in place), export of everything as one file, import (which adds and never overwrites), and "Clear all data".
 - Not planned for now: branching (one output feeding two steps). See §10.
 
@@ -134,7 +136,7 @@ One versioned JSON document describes a workflow:
   ```
 
   Importing merges: favourites are added; a workflow already present (same name and content) is skipped; a different one with a taken name is added as "Name (2)". The library importer also accepts a single workflow file. Recently used tools are not exported.
-- The input is included only when the user ticks "Include the input text". Parameters marked `secret` are always left out. Tool outputs are never included.
+- The input is included only when the user ticks "Include the input in the link and the file" (or, for the library, "Save the input with it"). Parameters marked `secret` are always left out. Tool outputs are never included.
 - Documents are untrusted input: they are validated, parameters are checked against each tool's schema (invalid values fall back to defaults, unknown keys are dropped), and unknown tool ids are kept and reported, so a document from a newer version still opens.
 - Tool ids (`data.table-to-csv`) are stable once published. Slugs can change; ids cannot. A breaking change to the document means a new `version`, and the importer keeps reading old versions.
 - Later: compress large documents (CompressionStream, `deflate-raw`) before encoding; a version-2 field for workflow-level metadata.

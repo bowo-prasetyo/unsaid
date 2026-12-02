@@ -97,9 +97,10 @@ export function CommandPalette() {
       }}
     >
       <div className="palette-body">
-        <label htmlFor={`${id}-q`} className="visually-hidden">
-          Search tools, pages and saved workflows
-        </label>
+        <div className="palette-top">
+          <label htmlFor={`${id}-q`} className="visually-hidden">
+            Search tools, pages and saved workflows
+          </label>
         <input
           ref={input}
           id={`${id}-q`}
@@ -110,11 +111,16 @@ export function CommandPalette() {
           aria-activedescendant={items[active] ? `${id}-o${active}` : undefined}
           aria-autocomplete="list"
           autoComplete="off"
-          placeholder="Search tools, pages and saved workflows"
+          placeholder="Tools, pages, workflows"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-        />
+          />
+          {/* Esc closes it from a keyboard; touch screens and mice need a button. */}
+          <button type="button" className="palette-close" onClick={close}>
+            Close
+          </button>
+        </div>
         <ul id={`${id}-list`} role="listbox" aria-label="Results">
           {items.map((item, i) => (
             <li
@@ -135,7 +141,8 @@ export function CommandPalette() {
             </li>
           )}
         </ul>
-        <p className="help palette-help">↑ ↓ to choose, Enter to open, Esc to close</p>
+        <p className="help palette-help palette-help-keys">↑ ↓ to choose, Enter to open, Esc to close</p>
+        <p className="help palette-help palette-help-touch">Tap a result to open it.</p>
       </div>
     </dialog>
   );
