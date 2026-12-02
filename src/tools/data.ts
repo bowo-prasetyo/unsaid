@@ -219,5 +219,24 @@ export const jsonToXmlTool = defineTool({
   run: async (json, params) => (await import('./impl/xml')).jsonToXml(json, params.declaration === true, String(params.root)),
 });
 
+export const tableToXmlTool = defineTool({
+  id: 'data.table-to-xml',
+  slug: 'table-to-xml',
+  category: 'data',
+  title: 'Table to XML',
+  summary: 'Write a table as XML: one element per row, one child element per column.',
+  about:
+    'Each row becomes an <item> element (or the name you choose) inside a root element, and each column a child element named after its header. Headers that cannot be XML names are adjusted: “first name” becomes first_name, “2024” becomes _2024, and an empty header becomes column_3 after its position. Every value is written as text, exactly as in the cell, so 00123 keeps its zeros; &, < and > are escaped.',
+  keywords: ['csv to xml', 'spreadsheet to xml', 'export xml'],
+  input: 'table',
+  output: 'text',
+  params: [
+    { key: 'declaration', type: 'boolean', label: 'Start with an XML declaration', default: true },
+    { key: 'root', type: 'text', label: 'Root element', default: 'root', code: true },
+    { key: 'row', type: 'text', label: 'Element for each row', default: 'item', code: true },
+  ],
+  run: async (table, params) => (await import('./impl/xml')).tableToXml(table, params.declaration === true, String(params.root), String(params.row)),
+});
+
 /** This category's tools, in catalogue order. */
-export default [jsonQuery, jsonToTableTool, csvToTable, tableQuery, tableToCsvTool, tableToJsonTool, yamlToJsonTool, jsonToYamlTool, xmlToJsonTool, jsonToXmlTool];
+export default [jsonQuery, jsonToTableTool, csvToTable, tableQuery, tableToCsvTool, tableToJsonTool, tableToXmlTool, yamlToJsonTool, jsonToYamlTool, xmlToJsonTool, jsonToXmlTool];

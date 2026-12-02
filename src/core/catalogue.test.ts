@@ -40,5 +40,7 @@ describe('catalogue', () => {
     expect(await run('extract-urls', 'See https://a.example/x, (https://b.example/y?q=1).')).toBe('https://a.example/x\nhttps://b.example/y?q=1');
     expect(await run('xml-to-csv', '<c><b id="1"><t>A</t></b></c>')).toBe('t,@id\r\nA,1');
     expect(await run('csv-to-json', 'a,b\n1,x')).toBe('[\n  {"a": 1, "b": "x"}\n]');
+    expect(await run('csv-to-xml', 'id,first name\n00123,A & B')).toBe('<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <item>\n    <id>00123</id>\n    <first_name>A &amp; B</first_name>\n  </item>\n</root>\n');
+    expect(await run('csv-to-yaml', 'id,n,ok\n00123,1.50,true')).toBe('- id: "00123"\n  n: 1.5\n  ok: true\n');
   });
 });

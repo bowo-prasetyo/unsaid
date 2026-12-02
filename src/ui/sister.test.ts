@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import catalogue from '../tools/catalogue.json';
 import { UNSENT_PAGES, UNSENT_URL, unsentPage } from './sister';
+import SISTER from './sister-links.json';
 
 describe('links to Unsent', () => {
   it('come from pages that exist here, and go to Unsent landing pages', () => {
@@ -11,6 +12,17 @@ describe('links to Unsent', () => {
       expect(page.title.length, slug).toBeGreaterThan(0);
     }
     expect(unsentPage('json-to-csv')).toBe(`${UNSENT_URL}tools/json-to-csv`);
+  });
+
+  it('are described well enough for scripts/check-sister-links.mjs to check them in both apps', () => {
+    expect(SISTER.sister).toBe('Unsent');
+    expect(SISTER.repo).toBe('bowo-prasetyo/files');
+    expect(SISTER.list).toMatch(/\.json$/);
+    expect(SISTER.site).toMatch(/^https:\/\/.+\/$/);
+    expect(SISTER.page).toContain('{slug}');
+    for (const [slug, page] of Object.entries(UNSENT_PAGES)) {
+      expect(Object.keys(page).every((k) => ['slug', 'title', 'does'].includes(k)), slug).toBe(true);
+    }
   });
 
   it('leave no plain-text mention of Unsent in the tools’ own copy', async () => {

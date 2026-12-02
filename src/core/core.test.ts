@@ -87,7 +87,7 @@ describe('workflows', () => {
 
   it('offers only compatible next tools', () => {
     const afterTable = compatibleTools(registry, 'table', false).map((t) => t.id);
-    expect(afterTable).toEqual(['data.table-query', 'data.table-to-csv', 'data.table-to-json']);
+    expect(afterTable).toEqual(['data.table-query', 'data.table-to-csv', 'data.table-to-json', 'data.table-to-xml']);
     expect(compatibleTools(registry, 'json', false).map((t) => t.id)).toContain('data.json-query');
     expect(compatibleTools(registry, 'json', false).map((t) => t.id)).toContain('text.case');
     expect(compatibleTools(registry, 'text', true).map((t) => t.id)).not.toContain('images.info');
