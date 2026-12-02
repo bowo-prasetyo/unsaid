@@ -64,7 +64,7 @@ export const colorConverter = defineTool({
   keywords: ['hex to rgb', 'rgb to hex', 'hsl', 'oklch', 'colour picker', 'color picker', 'color converter'],
   input: null,
   output: 'summary',
-  params: [{ key: 'color', type: 'text', label: 'Colour', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' }],
+  params: [{ key: 'color', type: 'text', label: 'Colour', default: '#802d7c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' }],
   run: async (_input, params) => (await import('./impl/color')).describeColor(String(params.color)),
 });
 
@@ -80,7 +80,7 @@ export const paletteGenerator = defineTool({
   input: null,
   output: 'summary',
   params: [
-    { key: 'color', type: 'text', label: 'Base colour', default: '#0f6b5c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' },
+    { key: 'color', type: 'text', label: 'Base colour', default: '#802d7c', code: true, placeholder: '#1a73e8, rgb(…), hsl(…) or oklch(…)' },
     {
       key: 'scheme',
       type: 'select',

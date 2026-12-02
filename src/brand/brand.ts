@@ -10,8 +10,11 @@ export const TAGLINE = 'Everyday tools for what you type';
 
 /** Fixed brand colours, for artwork. The UI's light and dark themes live in src/ui/styles.css. */
 export const COLORS = {
-  /** Teal ink: the tile, links and primary buttons. Unsaid's own colour; Unsent's ink is indigo. */
-  ink: '#0f6a5c',
+  /**
+   * Plum ink: the tile, links and primary buttons. Unsaid's own colour, clear of the family's
+   * others in hue: Unsent's indigo, Intact's teal, and the seal (docs/BRAND.md).
+   */
+  ink: '#802d7c',
   /** Paper: the speech bubble, and the light theme's background family (shared with Unsent). */
   paper: '#fffdf8',
   paperDeep: '#f7f5f0',
@@ -33,7 +36,7 @@ const BUBBLE = 'M19 15H45A7 7 0 0 1 52 22V37A7 7 0 0 1 45 44H31L21.4 51.2C20.4 5
 const BUBBLE_SMALL = 'M17 12H47A8 8 0 0 1 55 20V38A8 8 0 0 1 47 46H31L19.6 54.6C18.3 55.6 16.5 54.7 16.5 53V46A8 8 0 0 1 9 38V20A8 8 0 0 1 17 12Z';
 
 /**
- * The mark, drawn on a 64×64 grid: a speech bubble sealed with wax, on a teal ink tile.
+ * The mark, drawn on a 64×64 grid: a speech bubble sealed with wax, on a plum ink tile.
  * Words kept to yourself, as Unsent's sealed envelope is a letter kept at home.
  * - standard: 48 px and up; the seal shows its pressed ring.
  * - small: favicons (16–32 px); larger bubble and seal, no ring.
