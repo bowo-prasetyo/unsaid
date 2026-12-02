@@ -29,7 +29,7 @@
 | Images | Image info, image to Base64, Base64 to image |
 | Recipes | CSV to JSON, JSON to CSV, XML to CSV, YAML to CSV, XML to YAML, extract email addresses, extract URLs (ready-made workflows with their own pages) |
 
-Each tool has its own page at `/<slug>`, for example `/json-formatter`. Press Ctrl+K (⌘K on a Mac) anywhere to jump to a tool. Favourite tools and saved workflows are kept in your browser's library (`/library`), which you can export and import; nothing is uploaded.
+Each tool has its own page at `/<slug>`, for example `/json-formatter`. Press Ctrl+K (⌘K on a Mac) anywhere to jump to a tool. Favourite tools and saved workflows are kept in your browser's library (`/library`), which you can export and import; nothing is uploaded. What you type on a page, and the workflow you are building, are kept in the tab, so going Back or reloading loses nothing; passwords, tokens and secret keys are never kept.
 
 ## How it is built
 

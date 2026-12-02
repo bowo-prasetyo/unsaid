@@ -1,14 +1,16 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { runIsolated } from '../core/isolate';
 import { runSteps, type StepResult } from '../core/pipeline';
 import type { CatalogueEntry } from '../core/registry';
 import { encodeFragment, toDocument } from '../core/share';
 import { fromText, jsonAsText } from '../tools/adapters';
+import { MAX_INPUT, readDraft, useDraft } from './drafts';
 import { Link } from './Link';
 import { categoryTitle } from './meta';
 import { catalogue, loadedTool } from './registry';
 import { homePath, toolPath, workflowPath } from './router';
 import { toggleFavourite, useLibrary } from './storage';
+import { RestoredNote } from './ToolPage';
 import { useLiveResult } from './useLiveResult';
 import { ValueActions, ValueView } from './ValueView';
 
@@ -21,6 +23,16 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const favourite = library.favourites.includes(entry.id);
   const id = useId();
   const lookup = { get: (toolId: string) => loadedTool(toolId) };
+
+  // The input comes back after Back, another page or a reload, in this tab (drafts.ts).
+  const [restored, setRestored] = useState<boolean | null>(null);
+  useEffect(() => {
+    const draft = readDraft(`recipe:${entry.id}`);
+    const text = typeof draft === 'object' && draft !== null ? (draft as { input?: unknown }).input : undefined;
+    if (typeof text === 'string' && text !== '') setInput(text);
+    setRestored(typeof text === 'string' && text !== '');
+  }, [entry.id]);
+  useDraft(`recipe:${entry.id}`, input === '' || input.length > MAX_INPUT ? undefined : { input }, restored !== null);
 
   const state = useLiveResult<StepResult[]>(
     (signal) => (input === '' ? undefined : runSteps(input, recipe.steps, lookup, { signal, runner: runIsolated, adapters: { fromText, jsonAsText } })),
@@ -63,6 +75,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
               </button>
             )}
           </div>
+          {restored && <RestoredNote onDone={() => setRestored(false)} deps={[input]} />}
         </section>
 
         <section className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { toExport } from '../core/library';
 import { encodeFragment, WorkflowFormatError } from '../core/share';
 import { downloadText } from './download';
+import { clearDrafts } from './drafts';
 import { Link } from './Link';
 import { catalogue } from './registry';
 import { homePath, toolPath, workflowPath } from './router';
@@ -125,8 +126,9 @@ export function LibraryPage() {
                 className="danger"
                 onClick={() => {
                   void clearLibrary();
+                  clearDrafts();
                   setConfirmClear(false);
-                  setMessage({ kind: 'info', text: 'Everything this site stored in this browser has been removed.' });
+                  setMessage({ kind: 'info', text: 'Everything this site stored in this browser has been removed, including what was kept on its pages in this tab.' });
                 }}
               >
                 Yes, remove everything

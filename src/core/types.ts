@@ -182,6 +182,8 @@ export interface ToolDef<I extends ValueType | null, O extends ValueType> {
   params: readonly ParamDef[];
   /** Output is sensitive (passwords): never stored in history or put in URLs. */
   secretOutput?: boolean;
+  /** Input is sensitive (passwords, tokens): never kept as a draft (src/ui/drafts.ts). */
+  secretInput?: boolean;
   /** Output differs on every run (random generators): the page offers "Generate again". */
   random?: boolean;
   /**

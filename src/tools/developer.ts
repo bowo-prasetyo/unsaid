@@ -177,6 +177,7 @@ export const jwtDecoder = defineTool({
   input: 'text',
   output: 'summary',
   inputLabel: 'Token',
+  secretInput: true,
   example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI5MjAwfQ.c2lnbmF0dXJl',
   params: [],
   run: async (text) => (await impl()).decodeJwt(text),

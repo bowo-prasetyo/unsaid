@@ -155,6 +155,7 @@ export const passwordHasher = defineTool({
   input: 'text',
   output: 'text',
   inputLabel: 'Password',
+  secretInput: true,
   example: 'correct horse battery staple',
   random: true,
   isolate: { timeoutMs: 30000 },

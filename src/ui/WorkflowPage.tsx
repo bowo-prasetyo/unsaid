@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { defaultParams, paramErrors } from '../core/params';
 import { runIsolated } from '../core/isolate';
 import { checkSteps, compatibleTools, runSteps, WORKFLOW_INPUT, type Step, type StepResult } from '../core/pipeline';
-import { decodeFragment, encodeFragment, fromDocument, toDocument, WorkflowFormatError } from '../core/share';
+import { decodeFragment, encodeFragment, fromDocument, toDocument, WORKFLOW_FORMAT, WORKFLOW_VERSION, WorkflowFormatError, type WorkflowDocument } from '../core/share';
 import type { ValueType } from '../core/types';
 import { Link } from './Link';
 import { ParamForm } from './ParamForm';
@@ -12,6 +12,8 @@ import { getRegistry } from './registry';
 /** The full registry: pages.ts loads every category before this page renders. */
 const reg = getRegistry;
 import { downloadText as download } from './download';
+import { MAX_INPUT, readDraft, useDraft } from './drafts';
+import { RestoredNote } from './ToolPage';
 import { libraryPath, toolPath, workflowPath } from './router';
 import { saveWorkflow, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
@@ -60,6 +62,57 @@ function typeAfter(steps: readonly Step[], i: number): ValueType {
 }
 
 
+/** Everything the builder holds: what a draft keeps, and what Undo brings back. */
+interface Snapshot {
+  steps: Step[];
+  input: string;
+  name: string;
+  savedId?: string;
+  shareInput: boolean;
+  /** Changed since it was opened, loaded or last saved. */
+  dirty: boolean;
+}
+
+const EMPTY: Snapshot = { steps: [], input: '', name: '', shareInput: false, dirty: false };
+
+const fromDoc = (doc: WorkflowDocument, savedId?: string): Snapshot => ({
+  steps: doc.steps,
+  input: doc.input ?? '',
+  name: doc.name ?? '',
+  ...(savedId ? { savedId } : {}),
+  shareInput: doc.input !== undefined,
+  dirty: false,
+});
+
+/** Work that leaving or replacing would lose: changes that are not in the library. */
+const unsaved = (s: Snapshot) => s.dirty && (s.steps.length > 0 || s.input !== '');
+
+/** The draft as stored: secret settings left out, a very large input not kept (drafts.ts). */
+function toDraft(s: Snapshot): unknown {
+  if (s.steps.length === 0 && s.input === '' && s.name === '') return undefined;
+  return { ...s, steps: toDocument(s.steps, reg()).steps, input: s.input.length > MAX_INPUT ? '' : s.input };
+}
+
+/** Read the draft back, checking it like a workflow file: unknown tools are kept, settings are sanitised. */
+function readWorkflowDraft(): Snapshot | undefined {
+  const raw = readDraft('workflow');
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const d = raw as Record<string, unknown>;
+  try {
+    const doc = fromDocument({ format: WORKFLOW_FORMAT, version: WORKFLOW_VERSION, steps: d.steps }, reg());
+    return {
+      steps: doc.steps,
+      input: typeof d.input === 'string' ? d.input : '',
+      name: typeof d.name === 'string' ? d.name.slice(0, 200) : '',
+      ...(typeof d.savedId === 'string' ? { savedId: d.savedId } : {}),
+      shareInput: d.shareInput === true,
+      dirty: d.dirty === true,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 export function WorkflowPage() {
   const [input, setInput] = useState('');
   const [steps, setSteps] = useState<EditorStep[]>([]);
@@ -67,33 +120,89 @@ export function WorkflowPage() {
   const [shareInput, setShareInput] = useState(false);
   const [name, setName] = useState('');
   const [savedId, setSavedId] = useState<string | undefined>();
+  const [dirty, setDirty] = useState(false);
+  /** What the last load replaced while it had unsaved changes, for Undo. */
+  const [replaced, setReplaced] = useState<Snapshot | null>(null);
+  /** null until the draft has been read after hydration; true when it brought work back. */
+  const [restored, setRestored] = useState<boolean | null>(null);
   const { library, loaded } = useLibrary();
   const saved = savedId ? library.workflows.find((w) => w.id === savedId) : undefined;
   const fileInput = useRef<HTMLInputElement>(null);
   const id = useId();
 
-  // A shared workflow arrives in the URL fragment. Read it after hydration, so the pre-rendered page matches.
+  const current: Snapshot = { steps: steps.map(({ tool, params }) => ({ tool, params })), input, name, ...(savedId ? { savedId } : {}), shareInput, dirty };
+  const latest = useRef(current);
+  latest.current = current;
+
+  const apply = (snap: Snapshot) => {
+    setSteps(snap.steps.map((s) => editorStep(s.tool, s.params)));
+    setInput(snap.input);
+    setName(snap.name);
+    setSavedId(snap.savedId);
+    setShareInput(snap.shareInput);
+    setDirty(snap.dirty);
+    setRestored(false);
+  };
+  /** Open something else in the builder. Unsaved changes it replaces can be brought back with Undo. */
+  const replaceWith = (snap: Snapshot) => {
+    setReplaced(unsaved(latest.current) ? latest.current : null);
+    apply(snap);
+  };
+
+  const started = useRef(false);
+  // A shared workflow arrives in the URL fragment; otherwise this tab's draft comes back.
+  // Read after hydration, so the pre-rendered page matches.
   useEffect(() => {
-    const load = () => {
+    const fromHash = (): Snapshot | null => {
       try {
         const doc = decodeFragment(window.location.hash, reg());
-        if (!doc) return;
-        setSteps(doc.steps.map((s) => editorStep(s.tool, s.params)));
-        if (doc.input !== undefined) setInput(doc.input);
+        if (!doc) return null;
         // Opened from the library: saving again updates that workflow.
         const savedMatch = /[#&]saved=([^&]+)/.exec(window.location.hash);
-        setSavedId(savedMatch ? decodeURIComponent(savedMatch[1]!) : undefined);
-        setName(doc.name ?? '');
-        if (doc.input !== undefined) setShareInput(true);
+        // The draft takes over from here, so a reload keeps later changes instead of reopening the link.
+        window.history.replaceState(window.history.state, '', workflowPath());
         setMessage(null);
+        return fromDoc(doc, savedMatch ? decodeURIComponent(savedMatch[1]!) : undefined);
       } catch (error) {
         setMessage({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
+        return null;
       }
     };
-    load();
-    window.addEventListener('hashchange', load);
-    return () => window.removeEventListener('hashchange', load);
+    // Once per page: fromHash removes the fragment, so a second run (React's StrictMode) would read the draft instead.
+    if (!started.current) {
+      started.current = true;
+      const draft = readWorkflowDraft();
+      const opened = fromHash();
+      if (opened) {
+        setReplaced(draft && unsaved(draft) ? draft : null);
+        apply(opened);
+      } else if (draft) {
+        apply(draft);
+        setRestored(true);
+      } else setRestored(false);
+    }
+
+    const onHash = () => {
+      const next = fromHash();
+      if (next) replaceWith(next);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
+  useDraft('workflow', toDraft(current), restored !== null);
+
+  // Closing or reloading the tab asks first while there are unsaved changes. Moving to another
+  // page of the app does not ask: the draft brings the work back on return.
+  const hasUnsaved = unsaved(current);
+  useEffect(() => {
+    if (!hasUnsaved) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = ''; // Older browsers need this to show the prompt.
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasUnsaved]);
 
   const checks = checkSteps(steps, reg());
   const paramProblems = steps.map((s) => {
@@ -109,9 +218,14 @@ export function WorkflowPage() {
   );
   const results = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
 
-  const update = (i: number, change: Partial<Step>) => setSteps((s) => s.map((step, j) => (j === i ? { ...step, ...change } : step)));
+  /** Every change the user makes goes through here, so the builder knows there is something to save. */
+  const edit = (change: (s: EditorStep[]) => EditorStep[]) => {
+    setSteps(change);
+    setDirty(true);
+  };
+  const update = (i: number, change: Partial<Step>) => edit((s) => s.map((step, j) => (j === i ? { ...step, ...change } : step)));
   const changeTool = (i: number, tool: string) =>
-    setSteps((s) =>
+    edit((s) =>
       s.map((step, j) => {
         if (j !== i || step.tool === tool) return step;
         const earlier = { ...step.earlier, [step.tool]: step.params };
@@ -123,33 +237,37 @@ export function WorkflowPage() {
   const addStep = () => {
     const tool = reg().get(toAdd);
     if (!tool) return;
-    setSteps((s) => [...s, editorStep(tool.id)]);
+    edit((s) => [...s, editorStep(tool.id)]);
     setAdded(`Added step ${steps.length + 1}: ${tool.title}.`);
     setToAdd('');
   };
   const move = (i: number, by: -1 | 1) =>
-    setSteps((s) => {
+    edit((s) => {
       const next = [...s];
       [next[i], next[i + by]] = [next[i + by]!, next[i]!];
       return next;
     });
+  const remove = (i: number) => edit((s) => s.filter((_, j) => j !== i));
 
   const loadExample = (ex: (typeof EXAMPLES)[number]) => {
-    setSteps(ex.steps.map(([tool, params]) => editorStep(tool, params ? { ...defaultParams(reg().get(tool)!.params), ...params } : undefined)));
-    setInput(ex.input);
-    setSavedId(undefined);
-    setName(ex.name);
+    replaceWith({
+      steps: ex.steps.map(([tool, params]) => ({ tool, params: { ...defaultParams(reg().get(tool)!.params), ...params } })),
+      input: ex.input,
+      name: ex.name,
+      shareInput: false,
+      dirty: false,
+    });
     setMessage(null);
   };
 
   const share = async () => {
     const fragment = encodeFragment(toDocument(steps, reg(), shareInput ? { input } : {}));
     const url = new URL(workflowPath(fragment), window.location.href).href;
-    window.history.replaceState(null, '', url);
     try {
       await navigator.clipboard.writeText(url);
       setMessage({ kind: 'info', text: 'Link copied. Everything is inside the link itself; nothing was uploaded.' });
     } catch {
+      window.history.replaceState(window.history.state, '', url);
       setMessage({ kind: 'info', text: 'The link is now in the address bar: copy it from there.' });
     }
   };
@@ -157,8 +275,7 @@ export function WorkflowPage() {
   const importFile = async (file: File) => {
     try {
       const doc = fromDocument(JSON.parse(await file.text()), reg());
-      setSteps(doc.steps.map((s) => editorStep(s.tool, s.params)));
-      if (doc.input !== undefined) setInput(doc.input);
+      replaceWith(fromDoc(doc));
       setMessage({ kind: 'info', text: `Imported ${doc.name ?? file.name}.` });
     } catch (error) {
       setMessage({ kind: 'error', text: error instanceof WorkflowFormatError ? error.message : `Could not read ${file.name}: it is not a workflow file.` });
@@ -170,6 +287,8 @@ export function WorkflowPage() {
     const id = await saveWorkflow(finalName, toDocument(steps, reg(), { name: finalName, ...(shareInput ? { input } : {}) }), asNew ? undefined : savedId);
     setSavedId(id);
     setName(finalName);
+    setDirty(false);
+    setReplaced(null);
     setMessage({ kind: 'info', text: `Saved “${finalName}” in your library, in this browser.` });
   };
 
@@ -182,13 +301,38 @@ export function WorkflowPage() {
       <p className="lead">Chain tools together. Each step works on the previous step’s result, and every result updates as you type.</p>
 
       <div className="actions">
-        <span className="muted">Examples:</span>
+        {steps.length > 0 || input !== '' || name !== '' ? (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                replaceWith(EMPTY);
+                setMessage(null);
+              }}
+            >
+              New workflow
+            </button>
+            <span className="muted">or start from an example:</span>
+          </>
+        ) : (
+          <span className="muted">Examples:</span>
+        )}
         {EXAMPLES.map((ex) => (
           <button key={ex.name} type="button" onClick={() => loadExample(ex)}>
             {ex.name}
           </button>
         ))}
       </div>
+
+      {restored && <RestoredNote onDone={() => setRestored(false)} deps={[steps, input, name, shareInput]} />}
+      {replaced && (
+        <p className="info" role="status">
+          {replaced.name ? `Your unsaved changes to “${replaced.name}” were replaced.` : 'Your unsaved workflow was replaced.'}{' '}
+          <button type="button" onClick={() => replaceWith(replaced)}>
+            Undo
+          </button>
+        </p>
+      )}
 
       {message && (
         <p className={message.kind === 'error' ? 'error' : 'info'} role={message.kind === 'error' ? 'alert' : 'status'}>
@@ -202,7 +346,10 @@ export function WorkflowPage() {
           <label htmlFor={`${id}-input`} className="visually-hidden">
             Workflow input
           </label>
-          <textarea id={`${id}-input`} className="input" rows={8} spellCheck={false} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Paste or type text here" />
+          <textarea id={`${id}-input`} className="input" rows={8} spellCheck={false} value={input} onChange={(e) => {
+              setInput(e.target.value);
+              setDirty(true);
+            }} placeholder="Paste or type text here" />
         </section>
       )}
 
@@ -238,7 +385,7 @@ export function WorkflowPage() {
                   <button type="button" onClick={() => move(i, 1)} disabled={i === steps.length - 1} aria-label={`Move step ${i + 1} down`}>
                     ↓
                   </button>
-                  <button type="button" onClick={() => setSteps((s) => s.filter((_, j) => j !== i))} aria-label={`Remove step ${i + 1}`}>
+                  <button type="button" onClick={() => remove(i)} aria-label={`Remove step ${i + 1}`}>
                     Remove
                   </button>
                 </div>
@@ -313,11 +460,17 @@ export function WorkflowPage() {
           <div className="params">
             <div className="field">
               <label htmlFor={`${id}-name`}>Name</label>
-              <input id={`${id}-name`} type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Untitled workflow" autoComplete="off" />
+              <input id={`${id}-name`} type="text" value={name} onChange={(e) => {
+                setName(e.target.value);
+                setDirty(true);
+              }} placeholder="Untitled workflow" autoComplete="off" />
             </div>
           </div>
           <div className="field field-check">
-            <input id={`${id}-share-input`} type="checkbox" checked={shareInput} onChange={(e) => setShareInput(e.target.checked)} />
+            <input id={`${id}-share-input`} type="checkbox" checked={shareInput} onChange={(e) => {
+              setShareInput(e.target.checked);
+              setDirty(true);
+            }} />
             <label htmlFor={`${id}-share-input`}>Include the input text</label>
           </div>
           <div className="actions">

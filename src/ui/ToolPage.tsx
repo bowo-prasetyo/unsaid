@@ -1,10 +1,11 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { defaultParams, paramErrors, publicParams } from '../core/params';
 import { runIsolated } from '../core/isolate';
 import { encodeFragment, toDocument } from '../core/share';
 import type { AnyTool, Bytes, ParamValues, TypedValue } from '../core/types';
 import { fromDataUrl, fromText } from '../tools/adapters';
 import { BytesInput } from './BytesInput';
+import { readToolDraft, toolDraft, useDraft } from './drafts';
 import { Link } from './Link';
 import { categoryTitle } from './meta';
 import { ParamForm } from './ParamForm';
@@ -28,6 +29,19 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   useEffect(() => {
     void recordRecent(tool.id);
   }, [tool.id]);
+
+  // What was typed here earlier in this tab comes back after Back, another page or a reload.
+  // Read after hydration, so the pre-rendered page matches; kept from then on.
+  const [restored, setRestored] = useState<boolean | null>(null);
+  useEffect(() => {
+    const draft = readToolDraft(tool);
+    if (draft) {
+      setInput(draft.input);
+      setParams(draft.params);
+    }
+    setRestored(draft !== undefined);
+  }, [tool]);
+  useDraft(`tool:${tool.id}`, toolDraft(tool, input, params), restored !== null);
 
   const state = useLiveResult<TypedValue>(
     (signal) => {
@@ -112,6 +126,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           )}
           <ParamForm idPrefix={id} defs={tool.params} values={params} errors={errors} onChange={setParams} />
           {hint && <p className="hint">{hint}</p>}
+          {restored && <RestoredNote onDone={() => setRestored(false)} deps={[input, params]} />}
         </section>
 
         <section className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
@@ -148,5 +163,25 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
         <Link href={workflowLink}>Use this tool in a workflow</Link>
       </p>
     </article>
+  );
+}
+
+/**
+ * Says that the page put back what was there earlier in this tab, until the
+ * user changes something. A status, so screen readers hear it once.
+ */
+export function RestoredNote({ onDone, deps }: { onDone: () => void; deps: readonly unknown[] }) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    onDone();
+  }, deps);
+  return (
+    <p className="muted restored" role="status">
+      What you had here earlier in this tab is back. It is kept in this tab only, until you close it.
+    </p>
   );
 }
