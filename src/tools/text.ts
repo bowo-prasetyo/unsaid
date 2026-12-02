@@ -148,11 +148,11 @@ export const findAndReplace = defineTool({
   keywords: ['replace text', 'search and replace', 'regex replace', 'substitute'],
   input: 'text',
   output: 'text',
-  example: 'Colour, colour and more colour. Colourful!',
+  example: 'Color, color and more color. Colorful!',
   isolate: { timeoutMs: 2000 },
   params: [
-    { key: 'find', type: 'text', label: 'Find', default: 'colour', code: true },
-    { key: 'replace', type: 'text', label: 'Replace with', default: 'color', code: true },
+    { key: 'find', type: 'text', label: 'Find', default: 'color', code: true },
+    { key: 'replace', type: 'text', label: 'Replace with', default: 'colour', code: true },
     {
       key: 'mode',
       type: 'select',

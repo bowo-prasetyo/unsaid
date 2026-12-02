@@ -130,7 +130,7 @@ export const passphraseGenerator = defineTool({
         { value: '', label: 'Nothing' },
       ],
     },
-    { key: 'capitalize', type: 'boolean', label: 'Capitalize each word', default: false },
+    { key: 'capitalize', type: 'boolean', label: 'Capitalise each word', default: false },
     { key: 'number', type: 'boolean', label: 'Add a digit to one word', default: false },
   ],
   hint: (params) => {

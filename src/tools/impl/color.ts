@@ -86,7 +86,7 @@ export function parseColor(input: string): { color: Rgba; gamutNote?: string } {
     return { color: { r: v[0]!, g: v[1]!, b: v[2]!, a: v[3]! / 255 } };
   }
   const fn = /^(rgba?|hsla?|oklch)\(\s*(.*?)\s*\)$/.exec(s);
-  if (!fn) throw new ToolError('Enter a color such as #1a73e8, rgb(26 115 232), hsl(217 82% 51%) or oklch(0.58 0.19 258).');
+  if (!fn) throw new ToolError('Enter a colour such as #1a73e8, rgb(26 115 232), hsl(217 82% 51%) or oklch(0.58 0.19 258).');
   const [body, alphaPart] = fn[2]!.includes('/') ? fn[2]!.split('/').map((x) => x.trim()) : [fn[2]!, undefined];
   const parts = body!.split(/[\s,]+/).filter(Boolean);
   const commaAlpha = !alphaPart && parts.length === 4 ? parts.pop() : undefined;
@@ -103,7 +103,7 @@ export function parseColor(input: string): { color: Rgba; gamutNote?: string } {
   const l = parts[0]!.endsWith('%') ? num(parts[0]!.slice(0, -1), 'oklch()') / 100 : num(parts[0]!, 'oklch()');
   const c = parts[1]!.endsWith('%') ? (num(parts[1]!.slice(0, -1), 'oklch()') / 100) * 0.4 : num(parts[1]!, 'oklch()');
   const { rgb, inGamut } = oklchToRgb(clamp(l, 0, 1), Math.max(0, c), hue(parts[2]!));
-  return { color: { r: rgb[0], g: rgb[1], b: rgb[2], a }, ...(inGamut ? {} : { gamutNote: 'outside the sRGB range: clipped to the nearest displayable color' }) };
+  return { color: { r: rgb[0], g: rgb[1], b: rgb[2], a }, ...(inGamut ? {} : { gamutNote: 'outside the sRGB range: clipped to the nearest displayable colour' }) };
 }
 
 export const round = (x: number, digits = 0) => Number(x.toFixed(digits));

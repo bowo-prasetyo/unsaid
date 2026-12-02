@@ -275,7 +275,7 @@ describe('color converter', () => {
   });
 
   it('rejects other input', () => {
-    expect(() => parseColor('blue-ish')).toThrow('Enter a color');
+    expect(() => parseColor('blue-ish')).toThrow('Enter a colour');
     expect(() => parseColor('rgb(1 2)')).toThrow('three values');
   });
 });

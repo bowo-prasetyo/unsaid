@@ -30,6 +30,18 @@ Unsaid has the same voice as Unsent: a quiet, trustworthy workshop. Where Unsent
 - **Calm about privacy.** Privacy is the default, not a scare tactic. Don't run other sites down.
 - **Never coy.** The name hints at silence. The copy doesn't: errors say exactly what is wrong and where.
 
+## Spelling
+
+British English, as in Unsent: colour, favourite, licence (the noun), metre, litre, centre, grey, catalogue, and -ise (capitalise, normalise). One family, one spelling.
+
+Some things keep the American form on purpose:
+
+- **Page addresses and search keywords.** Most people search for `color converter`, so the slugs stay `/color-converter` and `/color-palette-generator`, and the keywords list both spellings. Search inside the app finds either.
+- **Code and CSS**: identifiers, the `color` category id, CSS properties.
+- **Proper names and data**: the Mozilla Public License, third-party word lists, and what people type (the unit converters read `meter` as well as `metre`).
+
+`src/core/spelling.test.ts` fails when American spelling appears in tool and workflow copy, the UI, the README or the docs.
+
 ## The mark
 
 A speech bubble sealed with wax, on a teal ink tile. The words are written, but they stay with you. It is the sibling of Unsent's sealed envelope: the same tile, the same paper and the same seal, with a different object and a different ink.
