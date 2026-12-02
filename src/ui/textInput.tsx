@@ -77,7 +77,8 @@ export function useTextFile(onText: (text: string, name: string) => void) {
       {error}
     </p>
   );
-  return { dropProps, openButton, errorView };
+  /** `take`: read a file into the box (a file handed over by Unsent goes the same way); `showError`: say why one could not be. */
+  return { dropProps, openButton, errorView, take, showError: setError };
 }
 
 /**

@@ -133,3 +133,14 @@ describe('search ranking', () => {
     expect(registry.search('json')[0]!.title).toBe('JSON formatter');
   });
 });
+
+describe('result files', () => {
+  it('name a converter’s text after the format it makes, and anything else .txt', async () => {
+    const { valueToFile } = await import('./values');
+    expect(valueToFile({ type: 'text', value: '[]' }, 'csv-to-json')).toMatchObject({ name: 'csv-to-json.json', type: 'application/json' });
+    expect(valueToFile({ type: 'text', value: 'a: 1' }, 'step-2-json-to-yaml')).toMatchObject({ name: 'step-2-json-to-yaml.yaml', type: 'application/yaml' });
+    expect(valueToFile({ type: 'text', value: '<a/>' }, 'table-to-xml')).toMatchObject({ name: 'table-to-xml.xml', type: 'application/xml' });
+    expect(valueToFile({ type: 'text', value: 'a,b' }, 'table-to-csv')).toMatchObject({ name: 'table-to-csv.csv', type: 'text/csv;charset=utf-8' });
+    expect(valueToFile({ type: 'text', value: 'Hello' }, 'case-converter')).toMatchObject({ name: 'case-converter.txt', type: 'text/plain;charset=utf-8' });
+  });
+});

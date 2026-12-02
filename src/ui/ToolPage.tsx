@@ -15,7 +15,8 @@ import { ParamForm } from './ParamForm';
 import { homePath, workflowPath } from './router';
 import { recordRecent, toggleFavourite, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
-import { Announce, Failure, ValueActions, ValueView } from './ValueView';
+import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './ValueView';
+import { receiveFile, takeReceiveToken } from '../family/handoff';
 
 export function ToolPage({ tool }: { tool: AnyTool }) {
   // Keyed by tool id in App, so state resets when moving between tools.
@@ -72,6 +73,23 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
     undoInput.replacing({ input: text, params }, `Opened ${name}.`);
     setInput(text);
   });
+
+  // A file handed over by Unsent ("Open in Unsaid"), asked for by the token in this page's address (src/family/handoff.ts).
+  const takeFile = useRef(textFile);
+  takeFile.current = textFile;
+  useEffect(() => {
+    const token = takeReceiveToken();
+    if (!token) return;
+    let live = true;
+    void receiveFile('unsaid', token).then((file) => {
+      if (!live) return;
+      if (file) void takeFile.current.take(file);
+      else takeFile.current.showError('The file couldn’t be brought over from Unsent (its tab may have been closed). Open it here instead.');
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const resultPanel = useRef<HTMLElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const shown = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
@@ -194,7 +212,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
                   </button>
                 )}
               </div>
-              <ValueActions value={shown} fileName={tool.slug} />
+              <ValueActions value={shown} fileName={tool.slug} unsent={sendsToUnsent(shown, tool.category)} />
             </>
           ) : (
             <p className="muted">{valid ? 'The result appears here as you type.' : 'Fix the settings to see a result.'}</p>

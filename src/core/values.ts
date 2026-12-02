@@ -50,10 +50,15 @@ export function valueToClipboard(v: TypedValue): string | null {
 }
 
 /** What "Download" saves. */
+const TEXT_FORMATS = { csv: 'text/csv;charset=utf-8', json: 'application/json', xml: 'application/xml', yaml: 'application/yaml' } as const;
+
 export function valueToFile(v: TypedValue, baseName: string): { name: string; type: string; content: string | Uint8Array<ArrayBuffer> } {
   switch (v.type) {
-    case 'text':
-      return { name: `${baseName}.txt`, type: 'text/plain;charset=utf-8', content: v.value };
+    case 'text': {
+      // A converter's text is a file of the format it names (csv-to-json gives JSON): name it so, for Download and for Unsent.
+      const format = /-to-(csv|json|xml|yaml)$/.exec(baseName)?.[1] as keyof typeof TEXT_FORMATS | undefined;
+      return format ? { name: `${baseName}.${format}`, type: TEXT_FORMATS[format], content: v.value } : { name: `${baseName}.txt`, type: 'text/plain;charset=utf-8', content: v.value };
+    }
     case 'table':
       return { name: `${baseName}.csv`, type: 'text/csv;charset=utf-8', content: tableToCsv(v.value) };
     case 'summary':

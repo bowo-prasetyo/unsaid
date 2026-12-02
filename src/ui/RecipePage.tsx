@@ -15,7 +15,8 @@ import { homePath, toolPath, workflowPath } from './router';
 import { toggleFavourite, useLibrary } from './storage';
 import { RestoredNote } from './ToolPage';
 import { useLiveResult } from './useLiveResult';
-import { Announce, Failure, ValueActions, ValueView } from './ValueView';
+import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './ValueView';
+import { receiveFile, takeReceiveToken } from '../family/handoff';
 
 /** A recipe: a ready-made workflow with its own page. Its tools' definitions are loaded before it renders (App.tsx). */
 export function RecipePage({ entry }: { entry: CatalogueEntry }) {
@@ -33,6 +34,23 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
     undo.replacing(text, `Opened ${name}.`);
     setInput(text);
   });
+
+  // A file handed over by Unsent ("Open in Unsaid"), asked for by the token in this page's address (src/family/handoff.ts).
+  const takeFile = useRef(textFile);
+  takeFile.current = textFile;
+  useEffect(() => {
+    const token = takeReceiveToken();
+    if (!token) return;
+    let live = true;
+    void receiveFile('unsaid', token).then((file) => {
+      if (!live) return;
+      if (file) void takeFile.current.take(file);
+      else takeFile.current.showError('The file couldn’t be brought over from Unsent (its tab may have been closed). Open it here instead.');
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const resultHeading = useRef<HTMLHeadingElement>(null);
 
   // The input comes back after Back, another page or a reload, in this tab (drafts.ts).
@@ -136,7 +154,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
           ) : last?.status === 'ok' ? (
             <>
               <ValueView value={last.result} label={`${entry.title} result`} />
-              <ValueActions value={last.result} fileName={entry.slug} />
+              <ValueActions value={last.result} fileName={entry.slug} unsent={sendsToUnsent(last.result, entry.category)} />
             </>
           ) : (
             <p className="muted">The result appears here as you type.</p>

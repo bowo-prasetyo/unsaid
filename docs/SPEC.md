@@ -31,6 +31,8 @@ What sets it apart is that the tools are **connected**. Every tool is a function
 
 Where the two meet, they link to each other instead of duplicating work. A tool or recipe here that Unsent does for whole files ends with a "Working with files?" note linking to Unsent's page for it (`src/ui/sister.tsx`), and Unsent's matching pages link back. The links, and Unsent's address, are data in `src/ui/sister-links.json` (Unsent's are in its `src/landing/sister-links.json`). `scripts/check-sister-links.mjs`, the same script in both repositories, checks them in CI (`.github/workflows/sister-links.yml`): every page Unsent links to, as listed on Unsent's main branch, must exist in this build, so renaming or removing one fails the pull request; and every page linked here must be in Unsent's live sitemap, which warns on pull requests (Unsent may not have deployed a new page yet) and fails the daily run. To rename a linked page, keep the old one until Unsent links to the new one. Table tools point to Unsent's Excel conversions, and image info to Unsent's file type checker. The hash generator hashes text and points to Unsent's streaming checksums for files. Data tools here work on pasted text, and Unsent converts whole files. Image tools here (Phase 3) work on a pasted or dropped single image for inspection, and Unsent does batch conversion.
 
+**Handoffs** (`src/family/handoff.ts`). Unsaid, Unsent and [Intact](https://github.com/bowo-prasetyo/intact), the family's private .docx editor, share the origin `bowo-prasetyo.github.io`, so a file can go from one to another without being uploaded or stored: the sending app keeps it in memory and opens the receiving app in a new tab with a one-time token in its address (`#receive=<token>`); the new tab asks for it on the app's BroadcastChannel (`<app>-tabs`) and the sender answers once, or forgets it after a minute. It is Intact's own protocol between its tabs. Here, "Open in Unsent" sends a result Unsent can take further (a table, JSON, an image, or the text a data tool makes) as a file, named after the format a converter makes (`csv-to-json.json`, which Download now uses too); and a tool or recipe page handed a file by Unsent ("Open in Unsaid") reads it into its text box, as "Open file…" does. Offered only on the family's origin (`VITE_FAMILY_ORIGIN`, the local server in the tests). The protocol file is the same in Unsent.
+
 The two apps share patterns (operation registry, parameter schema, pre-rendering, service worker), not code. Once the patterns have settled in both, a shared package can be extracted (§10).
 
 ## 2. Goals and non-goals
@@ -426,6 +428,11 @@ A recipe is a good fit when people search for the conversion by name and the cha
 - ✅ Links to Unsent as data shared with Unsent's CI, checked both ways by `scripts/check-sister-links.mjs` (§1.1)
 - ✅ Table to XML, and the CSV to XML and CSV to YAML recipes, matching Unsent's pages
 - ✅ Table tools link to Unsent's Excel conversions; image info to its file type checker
+
+**Family (done)**
+- ✅ Handoffs with Unsent and Intact over a BroadcastChannel on the shared origin (§1.1): "Open in Unsent" on results Unsent takes further; files from Unsent read into text boxes
+- ✅ Converter results named after their format (`csv-to-json.json`) for Download and handoffs
+- ✅ Free and open source, like the rest of the family: no tiers, no accounts
 
 **Possible Phase 4**
 - Translations, once the questions in §10 are answered

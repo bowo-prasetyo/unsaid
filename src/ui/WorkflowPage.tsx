@@ -18,7 +18,7 @@ import { useTextFile, useUndo } from './textInput';
 import { libraryPath, toolPath, workflowPath } from './router';
 import { saveWorkflow, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
-import { Announce, Failure, ValueActions, ValueView } from './ValueView';
+import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './ValueView';
 
 interface EditorStep extends Step {
   /** Stable React key: steps can be reordered. */
@@ -456,7 +456,7 @@ export function WorkflowPage() {
                 <div className="step-result">
                   <h3 className="visually-hidden">Result of step {i + 1}</h3>
                   <ValueView value={result.result} label={`Result of step ${i + 1}`} />
-                  <ValueActions value={result.result} fileName={`step-${i + 1}-${tool?.slug ?? 'result'}`} />
+                  <ValueActions value={result.result} fileName={`step-${i + 1}-${tool?.slug ?? 'result'}`} unsent={sendsToUnsent(result.result, tool?.category)} />
                 </div>
               )}
               {result?.status === 'error' && <Failure message={result.message} previous={lastGood.current.get(`${step.key}:${step.tool}`)} label={`Result of step ${i + 1}`} />}
