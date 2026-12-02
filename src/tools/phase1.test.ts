@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { uuidV4, uuidV7Batch } from './developer';
-import { percentage } from './math';
-import { processLines, type LineOptions } from './text';
+import { uuidV4, uuidV7Batch } from './impl/developer';
+import { percentage } from './impl/math';
+import { processLines, type LineOptions } from './impl/text';
 import { AREA_UNITS, convertLinear, convertTemperature, DATA_UNITS, SPEED_UNITS, VOLUME_UNITS, WEIGHT_UNITS } from './units';
 
 const value = (items: { label: string; value: string }[], label: string) => items.find((i) => i.label === label)?.value;

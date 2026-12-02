@@ -7,7 +7,9 @@ import type { ValueType } from '../core/types';
 import { Link } from './Link';
 import { ParamForm } from './ParamForm';
 import { registry } from './registry';
-import { toolPath, workflowPath } from './router';
+import { downloadText as download } from './download';
+import { libraryPath, toolPath, workflowPath } from './router';
+import { saveWorkflow, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
 import { ValueActions, ValueView } from './ValueView';
 
@@ -47,20 +49,16 @@ function typeAfter(steps: readonly Step[], i: number): ValueType {
   return type;
 }
 
-function download(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 export function WorkflowPage() {
   const [input, setInput] = useState('');
   const [steps, setSteps] = useState<EditorStep[]>([]);
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
   const [shareInput, setShareInput] = useState(false);
+  const [name, setName] = useState('');
+  const [savedId, setSavedId] = useState<string | undefined>();
+  const { library, loaded } = useLibrary();
+  const saved = savedId ? library.workflows.find((w) => w.id === savedId) : undefined;
   const fileInput = useRef<HTMLInputElement>(null);
   const id = useId();
 
@@ -72,6 +70,11 @@ export function WorkflowPage() {
         if (!doc) return;
         setSteps(doc.steps.map((s) => editorStep(s.tool, s.params)));
         if (doc.input !== undefined) setInput(doc.input);
+        // Opened from the library: saving again updates that workflow.
+        const savedMatch = /[#&]saved=([^&]+)/.exec(window.location.hash);
+        setSavedId(savedMatch ? decodeURIComponent(savedMatch[1]!) : undefined);
+        setName(doc.name ?? '');
+        if (doc.input !== undefined) setShareInput(true);
         setMessage(null);
       } catch (error) {
         setMessage({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
@@ -107,6 +110,8 @@ export function WorkflowPage() {
   const loadExample = (ex: (typeof EXAMPLES)[number]) => {
     setSteps(ex.steps.map(([tool, params]) => editorStep(tool, params ? { ...defaultParams(registry.get(tool)!.params), ...params } : undefined)));
     setInput(ex.input);
+    setSavedId(undefined);
+    setName(ex.name);
     setMessage(null);
   };
 
@@ -131,6 +136,14 @@ export function WorkflowPage() {
     } catch (error) {
       setMessage({ kind: 'error', text: error instanceof WorkflowFormatError ? error.message : `Could not read ${file.name}: it is not a workflow file.` });
     }
+  };
+
+  const save = async (asNew: boolean) => {
+    const finalName = name.trim() || 'Untitled workflow';
+    const id = await saveWorkflow(finalName, toDocument(steps, registry, { name: finalName, ...(shareInput ? { input } : {}) }), asNew ? undefined : savedId);
+    setSavedId(id);
+    setName(finalName);
+    setMessage({ kind: 'info', text: `Saved “${finalName}” in your library, in this browser.` });
   };
 
   const lastType = typeAfter(steps, steps.length - 1);
@@ -258,19 +271,36 @@ export function WorkflowPage() {
       </section>
 
       <section className="panel" aria-labelledby={`${id}-share-h`}>
-          <h2 id={`${id}-share-h`}>Share and save</h2>
+          <h2 id={`${id}-share-h`}>Save and share</h2>
           {steps.length > 0 && (
             <>
+          <div className="params">
+            <div className="field">
+              <label htmlFor={`${id}-name`}>Name</label>
+              <input id={`${id}-name`} type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Untitled workflow" autoComplete="off" />
+            </div>
+          </div>
           <div className="field field-check">
             <input id={`${id}-share-input`} type="checkbox" checked={shareInput} onChange={(e) => setShareInput(e.target.checked)} />
             <label htmlFor={`${id}-share-input`}>Include the input text</label>
           </div>
-          <p className="help">Links keep the workflow after “#”, which browsers never send to any server. Secret settings are always left out.</p>
           <div className="actions">
-            <button type="button" className="primary" onClick={share}>
+            <button type="button" className="primary" disabled={!loaded} onClick={() => void save(false)}>
+              {saved ? 'Save changes' : 'Save to library'}
+            </button>
+            {saved && (
+              <button type="button" onClick={() => void save(true)}>
+                Save as new
+              </button>
+            )}
+            <Link href={libraryPath()}>Your saved workflows</Link>
+          </div>
+          <p className="help">Saved workflows stay in this browser. Share links keep the workflow after “#”, which browsers never send to any server. Secret settings are always left out of both.</p>
+          <div className="actions">
+            <button type="button" onClick={share}>
               Copy share link
             </button>
-            <button type="button" onClick={() => download('workflow.json', JSON.stringify(toDocument(steps, registry, shareInput ? { input } : {}), null, 2), 'application/json')}>
+            <button type="button" onClick={() => download('workflow.json', JSON.stringify(toDocument(steps, registry, { ...(name.trim() ? { name: name.trim() } : {}), ...(shareInput ? { input } : {}) }), null, 2), 'application/json')}>
               Export as file
             </button>
           </div>

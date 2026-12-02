@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '../core/types';
-import { base64Decode, base64Encode, jsonFormatter, regexMatches, urlEncoder } from './developer';
+import { jsonFormatter, urlEncoder } from './developer';
+import { base64Decode, base64Encode, regexMatches } from './impl/developer';
 import { parseJson, stringifyJson } from './lib/json';
 
 const run = (tool: typeof jsonFormatter, input: string, params: Record<string, unknown>) =>
   tool.run(input, params as never, { signal: new AbortController().signal });
 
 describe('JSON formatter', () => {
-  it('keeps numbers exactly as written', () => {
-    const out = run(jsonFormatter, '{"id":12345678901234567890,"p":1.50,"e":1E+2}', { indent: '2', sortKeys: false });
+  it('keeps numbers exactly as written', async () => {
+    const out = await run(jsonFormatter, '{"id":12345678901234567890,"p":1.50,"e":1E+2}', { indent: '2', sortKeys: false });
     expect(out).toBe('{\n  "id": 12345678901234567890,\n  "p": 1.50,\n  "e": 1E+2\n}');
   });
 
-  it('minifies and sorts keys', () => {
-    expect(run(jsonFormatter, '{ "b": [1, 2], "a": {} }', { indent: 'minify', sortKeys: true })).toBe('{"a":{},"b":[1,2]}');
+  it('minifies and sorts keys', async () => {
+    expect(await run(jsonFormatter, '{ "b": [1, 2], "a": {} }', { indent: 'minify', sortKeys: true })).toBe('{"a":{},"b":[1,2]}');
   });
 
   it('round-trips strings with escapes and unicode', () => {

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { defaultParams, paramErrors, publicParams } from '../core/params';
 import { runIsolated } from '../core/isolate';
 import { encodeFragment, toDocument } from '../core/share';
@@ -8,6 +8,7 @@ import { categoryTitle } from './meta';
 import { ParamForm } from './ParamForm';
 import { registry } from './registry';
 import { homePath, workflowPath } from './router';
+import { recordRecent, toggleFavourite, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
 import { ValueActions, ValueView } from './ValueView';
 
@@ -19,6 +20,12 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   const errors = paramErrors(tool.params, params);
   const valid = Object.keys(errors).length === 0;
   const id = useId();
+  const { library, loaded } = useLibrary();
+  const favourite = library.favourites.includes(tool.id);
+
+  useEffect(() => {
+    void recordRecent(tool.id);
+  }, [tool.id]);
 
   const state = useLiveResult<TypedValue>(
     (signal) => {
@@ -38,7 +45,12 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
       <nav aria-label="Breadcrumb" className="breadcrumb">
         <Link href={homePath()}>All tools</Link> <span aria-hidden="true">›</span> {categoryTitle(tool.category)}
       </nav>
-      <h1>{tool.title}</h1>
+      <div className="title-row">
+        <h1>{tool.title}</h1>
+        <button type="button" className="favourite" aria-pressed={favourite} disabled={!loaded} onClick={() => void toggleFavourite(tool.id)}>
+          <span aria-hidden="true">{favourite ? '★' : '☆'}</span> {favourite ? 'Favourite' : 'Add to favourites'}
+        </button>
+      </div>
       <p className="lead">{tool.summary}</p>
 
       <div className="workspace">
@@ -60,7 +72,13 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
               />
               <div className="actions">
                 {tool.example && (
-                  <button type="button" onClick={() => setInput(tool.example!)}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInput(tool.example!);
+                      if (tool.exampleParams) setParams((p) => ({ ...p, ...tool.exampleParams }));
+                    }}
+                  >
                     Try an example
                   </button>
                 )}

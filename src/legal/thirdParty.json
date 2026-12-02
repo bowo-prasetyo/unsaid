@@ -20,5 +20,12 @@
     "source": "https://github.com/facebook/react",
     "usedFor": "User interface",
     "partOf": "React DOM"
+  },
+  {
+    "name": "YAML",
+    "version": "2.9.1",
+    "license": "ISC",
+    "source": "https://github.com/eemeli/yaml",
+    "usedFor": "YAML to JSON and JSON to YAML"
   }
 ]

@@ -66,13 +66,28 @@ export class Registry {
     return this.list().filter((t) => t.category === category);
   }
 
-  /** Simple catalogue search over title, summary and keywords. Every word must match. */
+  /**
+   * Catalogue search over title, summary, slug and keywords. Every word must
+   * match somewhere; results are ordered by where they matched (title first,
+   * then keywords, then the summary), keeping catalogue order for ties.
+   */
   search(query: string): AnyTool[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length === 0) return this.list();
-    return this.list().filter((t) => {
-      const haystack = [t.title, t.summary, t.slug, ...(t.keywords ?? [])].join(' ').toLowerCase();
-      return words.every((w) => haystack.includes(w));
+    const scored = this.list().flatMap((t, index) => {
+      const title = t.title.toLowerCase();
+      const keywords = [t.slug, ...(t.keywords ?? [])].join(' ').toLowerCase();
+      const summary = t.summary.toLowerCase();
+      let score = 0;
+      for (const w of words) {
+        if (new RegExp(`(^|\\W)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(title)) score += 8;
+        else if (title.includes(w)) score += 6;
+        else if (keywords.includes(w)) score += 3;
+        else if (summary.includes(w)) score += 1;
+        else return [];
+      }
+      return [{ t, score, index }];
     });
+    return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((x) => x.t);
   }
 }

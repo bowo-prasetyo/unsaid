@@ -30,6 +30,7 @@ const CATALOGUE = [
   { name: 'React', npm: 'react', license: 'MIT', source: 'https://github.com/facebook/react', usedFor: 'User interface', texts: ['node_modules/react/LICENSE'] },
   { name: 'React DOM', npm: 'react-dom', license: 'MIT', source: 'https://github.com/facebook/react', usedFor: 'User interface', texts: ['node_modules/react-dom/LICENSE'] },
   { name: 'Scheduler', npm: 'scheduler', license: 'MIT', source: 'https://github.com/facebook/react', usedFor: 'User interface', partOf: 'React DOM', texts: ['node_modules/scheduler/LICENSE'] },
+  { name: 'YAML', npm: 'yaml', license: 'ISC', source: 'https://github.com/eemeli/yaml', usedFor: 'YAML to JSON and JSON to YAML', texts: ['node_modules/yaml/LICENSE'] },
 ];
 
 /** npm package names the catalogue covers. */

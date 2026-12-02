@@ -1,29 +1,7 @@
-import { defineTool, type SummaryItem } from '../core/types';
-import { formatNumber } from '../core/values';
+import { defineTool } from '../core/types';
 
-/** Average silent reading speed for adult English non-fiction (Brysbaert, 2019). */
-const WORDS_PER_MINUTE = 238;
-
-export function countText(text: string): { words: number; characters: number; charactersNoSpaces: number; lines: number; sentences: number; paragraphs: number } {
-  let words = 0;
-  for (const s of new Intl.Segmenter(undefined, { granularity: 'word' }).segment(text)) if (s.isWordLike) words++;
-  let characters = 0;
-  let charactersNoSpaces = 0;
-  for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)) {
-    characters++;
-    if (!/^\s+$/u.test(segment)) charactersNoSpaces++;
-  }
-  let sentences = 0;
-  for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(text)) if (/[\p{L}\p{N}]/u.test(segment)) sentences++;
-  return {
-    words,
-    characters,
-    charactersNoSpaces,
-    lines: text === '' ? 0 : text.split(/\r\n|\r|\n/).length,
-    sentences,
-    paragraphs: text.split(/(?:\r?\n){2,}/).filter((p) => p.trim() !== '').length,
-  };
-}
+/** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
+const impl = () => import('./impl/text');
 
 export const wordCount = defineTool({
   id: 'text.word-count',
@@ -38,65 +16,8 @@ export const wordCount = defineTool({
   output: 'summary',
   example: 'The quick brown fox jumps over the lazy dog. Then it sleeps.\n\nA new paragraph starts here 👋🏽.',
   params: [],
-  run: (text): SummaryItem[] => {
-    const c = countText(text);
-    const minutes = c.words / WORDS_PER_MINUTE;
-    return [
-      { label: 'Words', value: formatNumber(c.words) },
-      { label: 'Characters', value: formatNumber(c.characters) },
-      { label: 'Characters without spaces', value: formatNumber(c.charactersNoSpaces) },
-      { label: 'Sentences', value: formatNumber(c.sentences) },
-      { label: 'Lines', value: formatNumber(c.lines) },
-      { label: 'Paragraphs', value: formatNumber(c.paragraphs) },
-      { label: 'Reading time', value: c.words === 0 ? '0 min' : minutes < 1 ? 'under 1 min' : `${Math.round(minutes)} min`, note: `${WORDS_PER_MINUTE} words per minute` },
-    ];
-  },
+  run: async (text) => (await impl()).wordCountSummary(text),
 });
-
-/** Split an identifier or phrase into words: on anything that is not a letter or digit, and on camelCase boundaries. */
-export function splitWords(text: string): string[] {
-  return text
-    .split(/[^\p{L}\p{N}]+/u)
-    .flatMap((part) => part.split(/(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})|(?<=\p{N})(?=\p{L})/u))
-    .filter(Boolean);
-}
-
-const capitalize = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-
-export function convertCase(text: string, mode: string): string {
-  switch (mode) {
-    case 'lower':
-      return text.toLowerCase();
-    case 'upper':
-      return text.toUpperCase();
-    case 'title':
-      return text.replace(/[\p{L}\p{N}][\p{L}\p{N}'’]*/gu, capitalize);
-    case 'sentence':
-      return text.toLowerCase().replace(/(^\s*|[.!?]\s+)(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
-  }
-  // Identifier styles work line by line, so a list of names converts as a list.
-  return text
-    .split(/(\r?\n)/)
-    .map((line, i) => {
-      if (i % 2 === 1) return line;
-      const words = splitWords(line);
-      switch (mode) {
-        case 'camel':
-          return words.map((w, j) => (j === 0 ? w.toLowerCase() : capitalize(w))).join('');
-        case 'pascal':
-          return words.map(capitalize).join('');
-        case 'snake':
-          return words.map((w) => w.toLowerCase()).join('_');
-        case 'constant':
-          return words.map((w) => w.toUpperCase()).join('_');
-        case 'kebab':
-          return words.map((w) => w.toLowerCase()).join('-');
-        default:
-          return line;
-      }
-    })
-    .join('');
-}
 
 export const caseConverter = defineTool({
   id: 'text.case',
@@ -128,53 +49,8 @@ export const caseConverter = defineTool({
       ],
     },
   ],
-  run: (text, params) => convertCase(text, String(params.mode)),
+  run: async (text, params) => (await impl()).convertCase(text, String(params.mode)),
 });
-
-export interface LineOptions {
-  order: 'keep' | 'asc' | 'desc' | 'reverse' | 'length';
-  natural: boolean;
-  caseSensitive: boolean;
-  unique: boolean;
-  trim: boolean;
-  removeEmpty: boolean;
-}
-
-export function processLines(text: string, o: LineOptions): string {
-  if (text === '') return '';
-  let lines = text.split(/\r\n|\r|\n/);
-  // A final line break ends the last line; it does not start an empty one.
-  const trailingBreak = lines.length > 1 && lines[lines.length - 1] === '';
-  if (trailingBreak) lines.pop();
-  if (o.trim) lines = lines.map((l) => l.trim());
-  if (o.removeEmpty) lines = lines.filter((l) => l.trim() !== '');
-  if (o.unique) {
-    const seen = new Set<string>();
-    lines = lines.filter((l) => {
-      const key = (o.caseSensitive ? l : l.toLowerCase()).normalize('NFC');
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-  // Sorting is stable: lines the collator considers equal keep their order.
-  const collator = new Intl.Collator(undefined, { numeric: o.natural, sensitivity: o.caseSensitive ? 'variant' : 'accent' });
-  switch (o.order) {
-    case 'asc':
-      lines.sort(collator.compare);
-      break;
-    case 'desc':
-      lines.sort((a, b) => collator.compare(b, a));
-      break;
-    case 'reverse':
-      lines.reverse();
-      break;
-    case 'length':
-      lines.sort((a, b) => [...a].length - [...b].length);
-      break;
-  }
-  return lines.join('\n') + (trailingBreak ? '\n' : '');
-}
 
 export const sortLines = defineTool({
   id: 'text.lines',
@@ -208,13 +84,133 @@ export const sortLines = defineTool({
     { key: 'trim', type: 'boolean', label: 'Trim spaces at both ends', default: false },
     { key: 'removeEmpty', type: 'boolean', label: 'Remove empty lines', default: false },
   ],
-  run: (text, params) =>
-    processLines(text, {
-      order: params.order as LineOptions['order'],
+  run: async (text, params) =>
+    (await impl()).processLines(text, {
+      order: params.order as 'keep' | 'asc' | 'desc' | 'reverse' | 'length',
       natural: params.natural === true,
       caseSensitive: params.caseSensitive === true,
       unique: params.unique === true,
       trim: params.trim === true,
       removeEmpty: params.removeEmpty === true,
     }),
+});
+
+export const textDiff = defineTool({
+  id: 'text.diff',
+  slug: 'text-compare',
+  category: 'text',
+  title: 'Text compare',
+  summary: 'Compare two texts and see what was added, removed or changed, line by line, word by word or letter by letter.',
+  about:
+    'Uses Myers’ difference algorithm, the one behind git diff, so the result is the smallest set of changes. Removed text is struck through and added text underlined, so the result does not rely on colour alone. Copying gives a unified diff (lines starting with + and -) or, for words and letters, [-removed-]{+added+} markers. Very different texts (more than 3,000 separate changes) are shown as one replacement.',
+  keywords: ['diff', 'diff checker', 'compare text', 'text difference', 'compare files'],
+  input: 'text',
+  output: 'diff',
+  inputLabel: 'Original text',
+  example: 'The quick brown fox\njumps over the lazy dog.\nThe end.',
+  isolate: { timeoutMs: 5000 },
+  params: [
+    { key: 'changed', type: 'text', multiline: true, label: 'Changed text', default: 'The quick red fox\njumps over the lazy dog!\nThe end.', placeholder: 'Paste the changed version here' },
+    {
+      key: 'granularity',
+      type: 'select',
+      label: 'Compare by',
+      default: 'word',
+      options: [
+        { value: 'line', label: 'Lines' },
+        { value: 'word', label: 'Words' },
+        { value: 'char', label: 'Characters' },
+      ],
+    },
+    { key: 'ignoreCase', type: 'boolean', label: 'Ignore case', default: false },
+    { key: 'ignoreWhitespace', type: 'boolean', label: 'Ignore differences in spacing', default: false },
+  ],
+  run: async (text, params) => {
+    const { diffTexts } = await import('./impl/diff');
+    const { truncated, ...diff } = diffTexts(text, String(params.changed), {
+      granularity: params.granularity as 'line' | 'word' | 'char',
+      ignoreCase: params.ignoreCase === true,
+      ignoreWhitespace: params.ignoreWhitespace === true,
+    });
+    void truncated;
+    return diff;
+  },
+});
+
+export const findAndReplace = defineTool({
+  id: 'text.replace',
+  slug: 'find-and-replace',
+  category: 'text',
+  title: 'Find and replace',
+  summary: 'Replace every occurrence of a word, phrase or regular expression in text.',
+  about:
+    'Plain text and whole-word modes replace exactly what you type. In regular expression mode the replacement can use $1, $2… for groups, $<name> for named groups and $& for the whole match. Matching runs in a separate worker and stops after 2 seconds, so a runaway pattern cannot freeze the page.',
+  keywords: ['replace text', 'search and replace', 'regex replace', 'substitute'],
+  input: 'text',
+  output: 'text',
+  example: 'Colour, colour and more colour. Colourful!',
+  isolate: { timeoutMs: 2000 },
+  params: [
+    { key: 'find', type: 'text', label: 'Find', default: 'colour', code: true },
+    { key: 'replace', type: 'text', label: 'Replace with', default: 'color', code: true },
+    {
+      key: 'mode',
+      type: 'select',
+      label: 'Match',
+      default: 'plain',
+      options: [
+        { value: 'plain', label: 'Text anywhere' },
+        { value: 'word', label: 'Whole words only' },
+        { value: 'regex', label: 'Regular expression' },
+      ],
+    },
+    { key: 'ignoreCase', type: 'boolean', label: 'Ignore case', default: true },
+  ],
+  run: async (text, params) => (await impl()).findReplace(text, String(params.find), String(params.replace), String(params.mode), params.ignoreCase === true),
+});
+
+export const slugGenerator = defineTool({
+  id: 'text.slug',
+  slug: 'slug-generator',
+  category: 'text',
+  title: 'Slug generator',
+  summary: 'Turn titles into clean URL slugs such as “my-first-post”, one per line.',
+  about:
+    'Accents are removed (“Crème brûlée” becomes “creme-brulee”), common letters are spelled out (ß as ss, æ as ae, ø as o), apostrophes are dropped and everything else that is not a letter or digit becomes a separator. Each line becomes its own slug.',
+  keywords: ['url slug', 'permalink', 'slugify', 'seo url'],
+  input: 'text',
+  output: 'text',
+  example: 'My First Post: Hello, World!\nCrème brûlée — the 10 best recipes\nStraße & Øresund',
+  params: [
+    { key: 'separator', type: 'select', label: 'Separator', default: '-', options: [{ value: '-', label: 'Hyphen ( - )' }, { value: '_', label: 'Underscore ( _ )' }] },
+    { key: 'lowercase', type: 'boolean', label: 'Lower case', default: true },
+    { key: 'asciiOnly', type: 'boolean', label: 'Only a–z and 0–9 (drop other scripts)', default: true },
+    { key: 'maxLength', type: 'number', label: 'Maximum length (0 for none)', default: 0, min: 0, max: 500, integer: true },
+  ],
+  run: async (text, params) => {
+    const { slugify } = await impl();
+    return text
+      .split(/\r?\n/)
+      .map((line) => slugify(line, { separator: String(params.separator), lowercase: params.lowercase === true, asciiOnly: params.asciiOnly === true, maxLength: Number(params.maxLength) }))
+      .join('\n');
+  },
+});
+
+export const loremIpsum = defineTool({
+  id: 'text.lorem',
+  slug: 'lorem-ipsum-generator',
+  category: 'text',
+  title: 'Lorem ipsum generator',
+  summary: 'Generate placeholder text: paragraphs, sentences or words of lorem ipsum.',
+  about: 'Builds sentences from the words of the classic lorem ipsum passage, which comes from Cicero’s “De finibus bonorum et malorum” (45 BC). It can start with the familiar “Lorem ipsum dolor sit amet…”.',
+  keywords: ['placeholder text', 'dummy text', 'filler text', 'lipsum'],
+  input: null,
+  output: 'text',
+  random: true,
+  params: [
+    { key: 'unit', type: 'select', label: 'Generate', default: 'paragraphs', options: [{ value: 'paragraphs', label: 'Paragraphs' }, { value: 'sentences', label: 'Sentences' }, { value: 'words', label: 'Words' }] },
+    { key: 'count', type: 'number', label: 'How many', default: 3, min: 1, max: 1000, integer: true },
+    { key: 'startWithLorem', type: 'boolean', label: 'Start with “Lorem ipsum dolor sit amet”', default: true },
+  ],
+  run: async (_input, params) => (await impl()).lorem(String(params.unit), Number(params.count), params.startWithLorem === true),
 });

@@ -21,6 +21,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Performance budget: initial JavaScript and lazy chunk sizes (docs/SPEC.md §8).
+      - run: npm run size
 
   e2e:
     runs-on: ubuntu-latest

@@ -11,7 +11,7 @@
  * the first one's output type equals the second one's input type; there are
  * no implicit conversions (docs/SPEC.md §5.2).
  */
-export type ValueType = 'text' | 'table' | 'summary';
+export type ValueType = 'text' | 'table' | 'summary' | 'diff';
 
 /** Tabular data. Every row has exactly `columns.length` cells. Cells are text, so values such as 00123 stay exact. */
 export interface Table {
@@ -25,12 +25,29 @@ export interface SummaryItem {
   value: string;
   /** Optional note shown next to the value, e.g. "Pass" or "Fail". */
   note?: string;
+  /** Show the value in a monospace block, keeping line breaks (JSON, code). */
+  code?: boolean;
+  /** A CSS color to show as a swatch next to the value. */
+  swatch?: string;
+}
+
+/** One run of a diff: text both sides share, or text only the new or only the old side has. */
+export interface DiffOp {
+  op: 'equal' | 'insert' | 'delete';
+  text: string;
+}
+
+/** The differences between two texts, as a list of runs that rebuild either side. */
+export interface Diff {
+  granularity: 'line' | 'word' | 'char';
+  ops: DiffOp[];
 }
 
 export interface ValueMap {
   text: string;
   table: Table;
   summary: SummaryItem[];
+  diff: Diff;
 }
 
 export type ValueOf<T extends ValueType> = ValueMap[T];
@@ -81,6 +98,14 @@ export interface TextParam extends ParamBase {
   placeholder?: string;
   /** Monospace input, for patterns and codes. */
   code?: boolean;
+  /**
+   * A multi-line text area. This is how a tool takes a second text (the text
+   * to compare against, a key): it is a parameter, so in a workflow the main
+   * input still flows from the previous step.
+   */
+  multiline?: boolean;
+  /** Suggested values, offered as the user types (a datalist). Called in the browser only. */
+  suggestions?: () => readonly string[];
   /** Returns an error message, or null when valid. */
   validate?: (value: string) => string | null;
 }
@@ -122,6 +147,8 @@ export interface ToolDef<I extends ValueType | null, O extends ValueType> {
   inputLabel?: string;
   /** Sample input for the "Try an example" button. */
   example?: string;
+  /** Settings that go with the example, applied by "Try an example" (e.g. the HMAC key from RFC 4231). */
+  exampleParams?: ParamValues;
   params: readonly ParamDef[];
   /** Output is sensitive (passwords): never stored in history or put in URLs. */
   secretOutput?: boolean;

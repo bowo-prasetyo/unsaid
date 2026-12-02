@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { tableToCsv } from '../core/values';
-import { csvToTable, jsonToTable, tableToJson } from './data';
+import { csvToTable } from './data';
+import { jsonToTable, tableToJson } from './impl/data';
 import { detectDelimiter, parseCsv } from './lib/csv';
 
 const signal = new AbortController().signal;
