@@ -12,7 +12,7 @@ import { homePath, toolPath, workflowPath } from './router';
 import { toggleFavourite, useLibrary } from './storage';
 import { RestoredNote } from './ToolPage';
 import { useLiveResult } from './useLiveResult';
-import { ValueActions, ValueView } from './ValueView';
+import { Announce, Failure, ValueActions, ValueView } from './ValueView';
 
 /** A recipe: a ready-made workflow with its own page. Its tools' definitions are loaded before it renders (App.tsx). */
 export function RecipePage({ entry }: { entry: CatalogueEntry }) {
@@ -37,10 +37,22 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const state = useLiveResult<StepResult[]>(
     (signal) => (input === '' ? undefined : runSteps(input, recipe.steps, lookup, { signal, runner: runIsolated, adapters: { fromText, jsonAsText } })),
     [input],
+    { failed: (r) => r.some((step) => step.status === 'error') },
   );
   const results = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
   const failedAt = results?.findIndex((r) => r.status === 'error') ?? -1;
   const last = results?.at(-1);
+  const finalOf = (r?: StepResult[]) => {
+    const end = r?.at(-1);
+    return end?.status === 'ok' ? end.result : undefined;
+  };
+  const previous = state.status === 'done' || state.status === 'error' ? finalOf(state.previous) : undefined;
+  const failure =
+    state.status === 'error'
+      ? state.message
+      : failedAt >= 0
+        ? `Step ${failedAt + 1} (${catalogue.get(recipe.steps[failedAt]!.tool)?.title}): ${(results![failedAt] as { message: string }).message}`
+        : null;
   const workflowLink = workflowPath(encodeFragment(toDocument(recipe.steps, lookup, { name: entry.title })));
 
   return (
@@ -80,14 +92,8 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
 
         <section className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
           <h2 id={`${id}-out`}>Result</h2>
-          {state.status === 'error' ? (
-            <p className="error" role="alert">
-              {state.message}
-            </p>
-          ) : failedAt >= 0 ? (
-            <p className="error" role="alert">
-              Step {failedAt + 1} ({catalogue.get(recipe.steps[failedAt]!.tool)?.title}): {(results![failedAt] as { message: string }).message}
-            </p>
+          {failure !== null ? (
+            <Failure message={failure} previous={previous} label={`${entry.title} result`} />
           ) : last?.status === 'ok' ? (
             <>
               <ValueView value={last.result} label={`${entry.title} result`} />
@@ -96,6 +102,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
           ) : (
             <p className="muted">The result appears here as you type.</p>
           )}
+          <Announce text={failure !== null ? `Error: ${failure}` : ''} />
         </section>
       </div>
 

@@ -3,7 +3,7 @@ import { defaultParams, paramErrors } from '../core/params';
 import { runIsolated } from '../core/isolate';
 import { checkSteps, compatibleTools, runSteps, WORKFLOW_INPUT, type Step, type StepResult } from '../core/pipeline';
 import { decodeFragment, encodeFragment, fromDocument, toDocument, WORKFLOW_FORMAT, WORKFLOW_VERSION, WorkflowFormatError, type WorkflowDocument } from '../core/share';
-import type { ValueType } from '../core/types';
+import type { TypedValue, ValueType } from '../core/types';
 import { Link } from './Link';
 import { ParamForm } from './ParamForm';
 import { fromText, jsonAsText } from '../tools/adapters';
@@ -17,7 +17,7 @@ import { RestoredNote } from './ToolPage';
 import { libraryPath, toolPath, workflowPath } from './router';
 import { saveWorkflow, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
-import { ValueActions, ValueView } from './ValueView';
+import { Announce, Failure, ValueActions, ValueView } from './ValueView';
 
 interface EditorStep extends Step {
   /** Stable React key: steps can be reordered. */
@@ -215,8 +215,18 @@ export function WorkflowPage() {
   const state = useLiveResult<StepResult[]>(
     (signal) => (runnable && (!needsInput || input !== '') ? runSteps(input, steps, reg(), { signal, runner: runIsolated, adapters: { fromText, jsonAsText } }) : undefined),
     [input, steps, runnable, needsInput],
+    { failed: (r) => r.some((step) => step.status === 'error') },
   );
   const results = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
+  // Each step's last good result, shown under its error. Keyed by step and tool, so a step that
+  // changed tool never shows another tool's result. A finished run matches the current steps.
+  const lastGood = useRef(new Map<string, TypedValue>());
+  if (state.status === 'done') {
+    state.value.forEach((r, i) => {
+      if (r.status === 'ok' && steps[i]) lastGood.current.set(`${steps[i].key}:${steps[i].tool}`, r.result);
+    });
+  }
+  const firstFailure = results?.findIndex((r) => r.status === 'error') ?? -1;
 
   /** Every change the user makes goes through here, so the builder knows there is something to save. */
   const edit = (change: (s: EditorStep[]) => EditorStep[]) => {
@@ -408,16 +418,13 @@ export function WorkflowPage() {
                   <ValueActions value={result.result} fileName={`step-${i + 1}-${tool?.slug ?? 'result'}`} />
                 </div>
               )}
-              {result?.status === 'error' && (
-                <p className="error" role="alert">
-                  {result.message}
-                </p>
-              )}
+              {result?.status === 'error' && <Failure message={result.message} previous={lastGood.current.get(`${step.key}:${step.tool}`)} label={`Result of step ${i + 1}`} />}
               {result?.status === 'skipped' && <p className="muted">Waiting for the steps above.</p>}
             </li>
           );
         })}
       </ol>
+      <Announce text={firstFailure >= 0 ? `Error in step ${firstFailure + 1}: ${(results![firstFailure] as { message: string }).message}` : ''} />
 
       <section className="panel" aria-labelledby={`${id}-add-h`}>
         <h2 id={`${id}-add-h`}>{steps.length === 0 ? 'Add the first step' : 'Add a step'}</h2>

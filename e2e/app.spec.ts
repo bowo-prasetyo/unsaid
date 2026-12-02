@@ -46,7 +46,7 @@ test('JSON formatter formats as you type and reports errors with position', asyn
   await page.getByLabel('Indentation').selectOption('minify');
   await expect(page.getByLabel('JSON formatter result')).toHaveText('{"id":12345678901234567890,"a":[1,2]}');
   await input.fill('{"a": 1,}');
-  await expect(page.getByRole('alert')).toContainText('trailing comma before "}" at line 1, column 9');
+  await expect(page.locator('p.error')).toContainText('trailing comma before "}" at line 1, column 9');
   expect(errors).toEqual([]);
 });
 
@@ -60,7 +60,7 @@ test('regex tester runs in a worker and stops catastrophic patterns', async ({ p
 
   await page.getByLabel('Pattern').fill('^(a+)+$');
   await page.getByLabel('Test text').fill('a'.repeat(40) + 'b');
-  await expect(page.getByRole('alert')).toContainText('Stopped after 2 s', { timeout: 10_000 });
+  await expect(page.locator('p.error')).toContainText('Stopped after 2 s', { timeout: 10_000 });
   // The page stayed responsive while the worker was stuck.
   await page.getByLabel('Pattern').fill('a+');
   await expect(result.getByRole('cell', { name: 'a'.repeat(40), exact: true })).toBeVisible();
@@ -128,7 +128,7 @@ test('generators and converters update from their settings', async ({ page }) =>
   await page.getByLabel('Value').fill('100');
   await expect(page.getByLabel('Temperature converter result')).toContainText('212 °F');
   await page.getByLabel('Value').fill('-300');
-  await expect(page.getByRole('alert')).toContainText('below absolute zero');
+  await expect(page.locator('p.error')).toContainText('below absolute zero');
 
   await page.goto('sort-lines');
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill('item 10\nbanana\nitem 2\nbanana');

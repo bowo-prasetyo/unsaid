@@ -12,7 +12,7 @@ import { ParamForm } from './ParamForm';
 import { homePath, workflowPath } from './router';
 import { recordRecent, toggleFavourite, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
-import { ValueActions, ValueView } from './ValueView';
+import { Announce, Failure, ValueActions, ValueView } from './ValueView';
 
 export function ToolPage({ tool }: { tool: AnyTool }) {
   // Keyed by tool id in App, so state resets when moving between tools.
@@ -132,9 +132,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
         <section className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
           <h2 id={`${id}-out`}>Result</h2>
           {state.status === 'error' ? (
-            <p className="error" role="alert">
-              {state.message}
-            </p>
+            <Failure message={state.message} previous={state.previous} label={`${tool.title} result`} />
           ) : shown ? (
             <>
               <ValueView value={shown} label={`${tool.title} result`} />
@@ -150,6 +148,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           ) : (
             <p className="muted">{valid ? 'The result appears here as you type.' : 'Fix the settings to see a result.'}</p>
           )}
+          <Announce text={state.status === 'error' ? `Error: ${state.message}` : ''} />
         </section>
       </div>
 

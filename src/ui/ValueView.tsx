@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { Bytes, TypedValue } from '../core/types';
+import { useEffect, useRef, useState } from 'react';
+import type { Bytes, SummaryItem, TypedValue } from '../core/types';
 import { formatNumber, valueToClipboard, valueToFile } from '../core/values';
 import { stringifyJson } from '../tools/lib/json';
 
@@ -14,20 +14,7 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
         </pre>
       );
     case 'summary':
-      return (
-        <dl className="summary" aria-label={label}>
-          {value.value.map((item) => (
-            <div key={item.label} className={item.code ? 'summary-code' : undefined}>
-              <dt>{item.label}</dt>
-              <dd>
-                {item.swatch && <span className="swatch" style={{ background: item.swatch }} aria-hidden="true" />}
-                {item.code ? <pre tabIndex={0}>{item.value}</pre> : item.value}
-                {item.note && <span className={`note ${item.note === 'Pass' ? 'pass' : item.note === 'Fail' ? 'fail' : ''}`}>{item.note}</span>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      );
+      return <SummaryView items={value.value} label={label} />;
     case 'diff': {
       const { ops, granularity } = value.value;
       // A removal directly followed by an addition is one change (a replacement).
@@ -117,7 +104,7 @@ export function ValueActions({ value, fileName }: { value: TypedValue; fileName:
     <div className="actions">
       {text !== null && (
         <button type="button" onClick={copy}>
-          Copy
+          {value.type === 'summary' ? 'Copy all' : 'Copy'}
         </button>
       )}
       <button type="button" onClick={download}>
@@ -151,5 +138,90 @@ function BytesView({ value, label }: { value: Bytes; label: string }) {
         {value.type || 'unknown type'} · {formatBytes(value.bytes.length)}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * Labelled results, each with its own Copy button: people usually want one
+ * value (the inches, the HEX code, one hash), not the whole list. The value
+ * is copied as shown. One status line says what was copied.
+ */
+function SummaryView({ items, label }: { items: readonly SummaryItem[]; label: string }) {
+  const [copied, setCopied] = useState<{ index: number; ok: boolean } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async (index: number) => {
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(items[index]!.value);
+    } catch {
+      ok = false;
+    }
+    setCopied({ index, ok });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(null), 2000);
+  };
+  const shown = copied && items[copied.index];
+  return (
+    <>
+      <dl className="summary" aria-label={label}>
+        {items.map((item, i) => {
+          const done = copied?.index === i && copied.ok;
+          return (
+            <div key={item.label} className={item.code ? 'summary-code' : undefined}>
+              <dt>{item.label}</dt>
+              <dd>
+                <span className="summary-value">
+                  {item.swatch && <span className="swatch" style={{ background: item.swatch }} aria-hidden="true" />}
+                  {item.code ? <pre tabIndex={0}>{item.value}</pre> : item.value}
+                  {item.note && <span className={`note ${item.note === 'Pass' ? 'pass' : item.note === 'Fail' ? 'fail' : ''}`}>{item.note}</span>}
+                </span>
+                <button type="button" className="copy-row" data-copied={done || undefined} onClick={() => void copy(i)}>
+                  {done ? 'Copied' : 'Copy'}
+                  <span className="visually-hidden"> {item.label}</span>
+                </button>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+      <p role="status" className="visually-hidden">
+        {shown ? (copied.ok ? `Copied ${shown.label}: ${shown.value}` : `Could not copy ${shown.label}: select the text and copy it yourself`) : ''}
+      </p>
+      {copied && !copied.ok && (
+        <p className="muted" aria-hidden="true">
+          Could not copy: select the text and copy it yourself.
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * A failure in place of a result. The error is visible but not a live
+ * region itself: pages announce it once, through Announce, after typing
+ * pauses. The last good result stays below it, marked as such, so a
+ * briefly invalid input does not wipe out what was there.
+ */
+export function Failure({ message, previous, label }: { message: string; previous?: TypedValue; label: string }) {
+  return (
+    <>
+      <p className="error">{message}</p>
+      {previous && (
+        <div className="stale" role="group" aria-label={`${label}, before this error`}>
+          <p className="stale-caption muted">The last result, from before this error:</p>
+          <ValueView value={previous} label={`${label}, before this error`} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** A polite live region that is always in the page, so a change of its text is announced once. */
+export function Announce({ text }: { text: string }) {
+  return (
+    <p role="status" className="visually-hidden">
+      {text}
+    </p>
   );
 }

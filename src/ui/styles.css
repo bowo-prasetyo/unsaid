@@ -372,6 +372,17 @@ button.primary:hover:not(:disabled) {
   border-radius: var(--radius-sm);
   white-space: pre-wrap;
 }
+/* The last good result under an error: full contrast, set apart by a dashed rule and a caption. */
+.stale {
+  margin-top: 0.75rem;
+  padding-left: 0.8rem;
+  border-left: 3px dashed var(--border-strong);
+}
+.stale-caption {
+  margin: 0 0 0.4rem;
+  font-size: 0.88rem;
+}
+
 .info {
   background: var(--accent-soft);
   padding: 0.6rem 0.8rem;
@@ -413,6 +424,30 @@ button.primary:hover:not(:disabled) {
   font-weight: 600;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.summary-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Copy one value: small, but at least 24 by 24 px (WCAG 2.5.8). */
+.copy-row {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  min-width: 4.2rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.55rem;
+  text-align: center;
+}
+.copy-row[data-copied] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .note {
   font-weight: 500;
@@ -500,6 +535,10 @@ th {
 .summary-code dd {
   text-align: left;
   font-weight: 400;
+  align-items: flex-start;
+}
+.summary-code .summary-value {
+  flex: 1;
 }
 .summary-code pre {
   margin: 0;
