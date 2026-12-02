@@ -1,3 +1,4 @@
+import { familyUrl } from '../family/handoff';
 import { useEffect, useState } from 'react';
 import { Home } from './Home';
 import { Link } from './Link';
@@ -103,7 +104,7 @@ export function App({ path }: { path?: string }) {
         <p>Everything runs in your browser. Nothing you type is sent anywhere, and the tools keep working offline.</p>
         <p>
           Free software under the MPL-2.0: <a href="https://github.com/bowo-prasetyo/unsaid">source code</a> · <Link href={licencesPath()}>Licences</Link>. For files (PDFs, images, archives), see{' '}
-          <a href={UNSENT_URL}>Unsent</a>.
+          <a href={UNSENT_URL}>Unsent</a>; for Word documents, <a href={familyUrl('intact')}>Intact</a>.
         </p>
       </footer>
     </>

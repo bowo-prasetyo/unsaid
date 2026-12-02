@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Bytes, SummaryItem, TypedValue } from '../core/types';
 import { formatNumber, valueToClipboard, valueToFile } from '../core/values';
+import { canHandOff, handOff } from '../family/handoff';
 import { stringifyJson } from '../tools/lib/json';
 
 const MAX_ROWS = 500;
@@ -78,9 +79,27 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
   }
 }
 
-/** Copy and Download buttons for a result. */
-export function ValueActions({ value, fileName }: { value: TypedValue; fileName: string }) {
+/**
+ * Whether Unsent, the sister app for files, can take this result further: tables (to Excel), JSON,
+ * images, and the text a data tool makes (CSV, JSON, XML, YAML). Only on the family's origin, where
+ * the file can be handed over (src/family/handoff.ts).
+ */
+export function sendsToUnsent(value: TypedValue, category: string | undefined): boolean {
+  if (!canHandOff()) return false;
+  if (value.type === 'table' || value.type === 'json') return true;
+  if (value.type === 'bytes') return value.value.type.startsWith('image/');
+  return value.type === 'text' && category === 'data' && value.value !== '';
+}
+
+/** Copy and Download buttons for a result, and "Open in Unsent" for one Unsent can take further. */
+export function ValueActions({ value, fileName, unsent = false }: { value: TypedValue; fileName: string; unsent?: boolean }) {
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [sendProblem, setSendProblem] = useState<string | null>(null);
+  const send = () => {
+    const file = valueToFile(value, fileName);
+    const result = handOff('unsent', new File([file.content], file.name, { type: file.type }));
+    setSendProblem(result === 'blocked' ? 'Your browser blocked the new tab. Allow pop-ups for this site, or download the file and drop it on Unsent.' : result === 'unsupported' ? 'This copy of Unsaid can’t hand files to Unsent: download the file and drop it there.' : null);
+  };
   const text = valueToClipboard(value);
   const copy = async () => {
     try {
@@ -110,8 +129,13 @@ export function ValueActions({ value, fileName }: { value: TypedValue; fileName:
       <button type="button" onClick={download}>
         Download {value.type === 'table' ? 'CSV' : value.type === 'json' ? 'JSON' : value.type === 'bytes' ? 'file' : ''}
       </button>
+      {unsent && (
+        <button type="button" onClick={send} title="Opens Unsent, the sister app for files, in a new tab with this result as a file. Nothing is uploaded.">
+          Open in Unsent
+        </button>
+      )}
       <span role="status" className="muted">
-        {copied === 'copied' ? 'Copied' : copied === 'failed' ? 'Could not copy: select the text and copy it yourself' : ''}
+        {sendProblem ?? (copied === 'copied' ? 'Copied' : copied === 'failed' ? 'Could not copy: select the text and copy it yourself' : '')}
       </span>
     </div>
   );
