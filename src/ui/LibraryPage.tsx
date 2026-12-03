@@ -130,6 +130,10 @@ export function LibraryPage() {
 
       <section className="panel" aria-labelledby="data-heading">
         <h2 id="data-heading">Your data</h2>
+        <p className="muted" data-testid="shared-site-note">
+          On bowo-prasetyo.github.io, Unsaid shares its web address with Unsent, Intact and Plumb, so clearing that site’s data in your browser removes what all four keep there,
+          this library included. Export keeps a copy.
+        </p>
         <div className="actions">
           <button type="button" className="primary" disabled={empty} onClick={() => downloadText('unsaid-library.json', JSON.stringify(toExport(library), null, 2), 'application/json')}>
             Export library

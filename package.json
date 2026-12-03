@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "size": "node scripts/check-bundle-size.mjs",
-    "sister-links": "node scripts/check-sister-links.mjs src/ui/sister-links.json"
+    "sister-links": "node scripts/check-sister-links.mjs src/ui/sister-links.json",
+    "family-links": "node scripts/check-family-links.mjs src/family/family-pages.json"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
