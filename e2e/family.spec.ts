@@ -75,3 +75,8 @@ test('a result opens in Plumb, to keep and save as a file', async ({ page, conte
   expect(got?.name).toBe('csv-to-json.json');
   expect(JSON.parse(got!.text)).toEqual([{ id: '00123', name: 'Ada' }]);
 });
+
+test('the library says clearing the shared site’s data removes what all four apps keep', async ({ page }) => {
+  await page.goto('library');
+  await expect(page.getByTestId('shared-site-note')).toContainText('Unsaid shares its web address with Unsent, Intact and Plumb');
+});
