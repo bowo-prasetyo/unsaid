@@ -1,0 +1,28 @@
+{
+  "app": {
+    "skip": "Skip to content",
+    "loading": "Loading…",
+    "toolFailed": "This tool could not be loaded. Check your connection and reload.",
+    "pageFailed": "This page could not be loaded. Check your connection and reload."
+  },
+  "nav": {
+    "label": "Main",
+    "tools": "Tools",
+    "workflows": "Workflows",
+    "library": "Library",
+    "search": "Search"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "There is no tool at this address. {{seeAll}}.",
+    "seeAll": "See all tools"
+  },
+  "footer": {
+    "private": "Everything runs in your browser. Nothing you type is sent anywhere, and the tools keep working offline.",
+    "family": "Free software under the MPL-2.0: {{source}} · {{licences}}. For files (PDFs, images, archives), see {{unsent}}; for Word documents, {{intact}}; for text files, {{plumb}}.",
+    "source": "source code",
+    "licences": "Licences",
+    "language": "Language",
+    "languageAuto": "Same as the browser ({{language}})"
+  }
+}

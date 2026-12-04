@@ -168,6 +168,12 @@ main:focus {
 .site-footer p {
   margin: 0.25rem 0;
 }
+.language-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
 
 /* Catalogue */
 .hero {

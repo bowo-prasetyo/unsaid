@@ -12,8 +12,12 @@ import { CommandPalette, openCommandPalette } from './CommandPalette';
 import { homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
 import { ToolPage } from './ToolPage';
 import { LibraryPage, LicencesPage, WorkflowPage } from './pages';
+import { startLanguage, useT } from '../i18n/i18n';
+import { LanguageMenu } from './LanguageMenu';
+import { T } from './T';
 
 export function App({ path }: { path?: string }) {
+  const t = useT();
   const pathname = usePathname(path);
   const route = parseRoute(pathname);
   const entry = route.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
@@ -50,9 +54,11 @@ export function App({ path }: { path?: string }) {
     setMac(/mac|iphone|ipad/i.test(platform));
   }, []);
 
-  // Marks the page as interactive (hydrated), for tests and tools that need to know.
+  // Marks the page as interactive (hydrated), for tests and tools that need to know; then turns
+  // it, pre-rendered in English, to the reader's language (see i18n.ts).
   useEffect(() => {
     document.documentElement.dataset.ready = 'true';
+    void startLanguage();
   }, []);
 
   let page;
@@ -65,9 +71,9 @@ export function App({ path }: { path?: string }) {
   else
     page = (
       <>
-        <h1>Page not found</h1>
+        <h1>{t('notFound.title')}</h1>
         <p>
-          There is no tool at this address. <Link href={homePath()}>See all tools</Link>.
+          <T k="notFound.text" p={{ seeAll: <Link href={homePath()}>{t('notFound.seeAll')}</Link> }} />
         </p>
       </>
     );
@@ -75,24 +81,24 @@ export function App({ path }: { path?: string }) {
   return (
     <>
       <a className="skip" href="#main">
-        Skip to content
+        {t('app.skip')}
       </a>
       <header className="site-header">
         <Link href={homePath()} className="brand">
           <Logo />
         </Link>
-        <nav aria-label="Main">
+        <nav aria-label={t('nav.label')}>
           <Link href={homePath()} aria-current={route.page === 'home' ? 'page' : undefined}>
-            Tools
+            {t('nav.tools')}
           </Link>
           <Link href={workflowPath()} aria-current={route.page === 'workflow' ? 'page' : undefined}>
-            Workflows
+            {t('nav.workflows')}
           </Link>
           <Link href={libraryPath()} aria-current={route.page === 'library' ? 'page' : undefined}>
-            Library
+            {t('nav.library')}
           </Link>
           <button type="button" className="search-button" onClick={openCommandPalette} aria-keyshortcuts="Control+K Meta+K">
-            Search <kbd className="shortcut">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
+            {t('nav.search')} <kbd className="shortcut">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
           </button>
         </nav>
       </header>
@@ -101,11 +107,20 @@ export function App({ path }: { path?: string }) {
       </main>
       <CommandPalette />
       <footer className="site-footer">
-        <p>Everything runs in your browser. Nothing you type is sent anywhere, and the tools keep working offline.</p>
+        <p>{t('footer.private')}</p>
         <p>
-          Free software under the MPL-2.0: <a href="https://github.com/bowo-prasetyo/unsaid">source code</a> · <Link href={licencesPath()}>Licences</Link>. For files (PDFs, images, archives), see{' '}
-          <a href={UNSENT_URL}>Unsent</a>; for Word documents, <a href={familyUrl('intact')}>Intact</a>; for text files, <a href={familyUrl('plumb')}>Plumb</a>.
+          <T
+            k="footer.family"
+            p={{
+              source: <a href="https://github.com/bowo-prasetyo/unsaid">{t('footer.source')}</a>,
+              licences: <Link href={licencesPath()}>{t('footer.licences')}</Link>,
+              unsent: <a href={UNSENT_URL}>Unsent</a>,
+              intact: <a href={familyUrl('intact')}>Intact</a>,
+              plumb: <a href={familyUrl('plumb')}>Plumb</a>,
+            }}
+          />
         </p>
+        <LanguageMenu />
       </footer>
     </>
   );
@@ -117,6 +132,7 @@ export function App({ path }: { path?: string }) {
  * after client-side navigation it may wait a moment for them.
  */
 function ToolRoute({ id }: { id: string }) {
+  const t = useT();
   const [tool, setTool] = useState(() => loadedTool(id));
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -133,13 +149,14 @@ function ToolRoute({ id }: { id: string }) {
   if (tool) return <ToolPage tool={tool} />;
   return (
     <p className={failed ? 'error' : 'muted'} role={failed ? 'alert' : 'status'}>
-      {failed ? 'This tool could not be loaded. Check your connection and reload.' : 'Loading…'}
+      {failed ? t('app.toolFailed') : t('app.loading')}
     </p>
   );
 }
 
 /** A recipe page, once the definitions of the tools it uses have loaded (preloaded before hydration, like tool pages). */
 function RecipeRoute({ entry }: { entry: CatalogueEntry }) {
+  const t = useT();
   const ready = () => entry.recipe!.steps.every((s) => loadedTool(s.tool));
   const [loaded, setLoaded] = useState(ready);
   const [failed, setFailed] = useState(false);
@@ -157,7 +174,7 @@ function RecipeRoute({ entry }: { entry: CatalogueEntry }) {
   if (loaded) return <RecipePage entry={entry} />;
   return (
     <p className={failed ? 'error' : 'muted'} role={failed ? 'alert' : 'status'}>
-      {failed ? 'This page could not be loaded. Check your connection and reload.' : 'Loading…'}
+      {failed ? t('app.pageFailed') : t('app.loading')}
     </p>
   );
 }
