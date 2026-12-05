@@ -1,0 +1,1905 @@
+{
+  "categories": {
+    "text": {
+      "title": "Teks",
+      "summary": "Hitung, konversi, dan bandingkan teks."
+    },
+    "developer": {
+      "title": "Pengembang",
+      "summary": "Format, kodekan, dan uji."
+    },
+    "data": {
+      "title": "Data",
+      "summary": "Konversi antara CSV, JSON, dan tabel."
+    },
+    "math": {
+      "title": "Matematika",
+      "summary": "Kalkulator dan statistik."
+    },
+    "datetime": {
+      "title": "Tanggal dan waktu",
+      "summary": "Selisih, zona waktu, dan stempel waktu."
+    },
+    "units": {
+      "title": "Satuan",
+      "summary": "Panjang, berat, suhu, dan lainnya."
+    },
+    "color": {
+      "title": "Warna",
+      "summary": "Kontras, konversi, dan palet."
+    },
+    "security": {
+      "title": "Keamanan",
+      "summary": "Hash dan kata sandi."
+    },
+    "images": {
+      "title": "Gambar",
+      "summary": "Tugas kecil untuk gambar yang ditempel."
+    }
+  },
+  "tools": {
+    "text": {
+      "word-count": {
+        "title": "Penghitung kata",
+        "summary": "Hitung kata, karakter, kalimat, baris, dan paragraf, serta perkirakan waktu baca.",
+        "about": "Kata dan kalimat ditemukan dengan aturan bahasa milik peramban (Intl.Segmenter), sehingga teks dalam bahasa yang ditulis tanpa spasi, seperti bahasa Tionghoa atau Jepang, juga terhitung. Karakter dihitung seperti yang dilihat orang: emoji atau huruf beraksen dihitung satu kali, meskipun tersusun dari beberapa titik kode."
+      },
+      "case": {
+        "title": "Pengubah huruf besar/kecil",
+        "summary": "Ubah teks menjadi huruf kecil, HURUF BESAR, Huruf Judul atau Huruf kalimat, atau menjadi camelCase, snake_case, dan kebab-case.",
+        "about": "Gaya pengenal (camelCase, snake_case, dan seterusnya) mengonversi tiap baris secara terpisah, sehingga daftar nama tetap menjadi daftar. Kata dipisahkan pada spasi, tanda baca, dan batas camelCase: “parseHTTPResponse” menjadi parse, HTTP, Response.",
+        "params": {
+          "mode": {
+            "label": "Ubah menjadi",
+            "options": {
+              "lower": "huruf kecil",
+              "upper": "HURUF BESAR",
+              "title": "Huruf Judul",
+              "sentence": "Huruf kalimat",
+              "camel": "camelCase",
+              "pascal": "PascalCase",
+              "snake": "snake_case",
+              "constant": "CONSTANT_CASE",
+              "kebab": "kebab-case"
+            }
+          }
+        }
+      },
+      "diff": {
+        "title": "Bandingkan teks",
+        "summary": "Bandingkan dua teks dan lihat apa yang ditambahkan, dihapus, atau diubah, per baris, per kata, atau per huruf.",
+        "about": "Menggunakan algoritme selisih Myers, yang dipakai git diff, sehingga hasilnya adalah kumpulan perubahan terkecil. Teks yang dihapus dicoret dan teks yang ditambahkan digarisbawahi, sehingga hasilnya tidak hanya bergantung pada warna. Menyalin menghasilkan unified diff (baris yang diawali + dan -) atau, untuk kata dan huruf, penanda [-dihapus-]{+ditambah+}. Teks yang sangat berbeda (lebih dari 3.000 perubahan terpisah) ditampilkan sebagai satu penggantian.",
+        "inputLabel": "Teks asli",
+        "params": {
+          "changed": {
+            "label": "Teks yang diubah",
+            "placeholder": "Tempel versi yang diubah di sini"
+          },
+          "granularity": {
+            "label": "Bandingkan per",
+            "options": {
+              "line": "Baris",
+              "word": "Kata",
+              "char": "Karakter"
+            }
+          },
+          "ignoreCase": {
+            "label": "Abaikan huruf besar/kecil"
+          },
+          "ignoreWhitespace": {
+            "label": "Abaikan perbedaan spasi"
+          }
+        }
+      },
+      "replace": {
+        "title": "Cari dan ganti",
+        "summary": "Ganti setiap kemunculan kata, frasa, atau ekspresi reguler dalam teks.",
+        "about": "Mode teks biasa dan kata utuh mengganti persis apa yang Anda ketik. Dalam mode ekspresi reguler, pengganti dapat memakai $1, $2… untuk grup, $<name> untuk grup bernama, dan $& untuk seluruh kecocokan. Pencocokan berjalan di worker terpisah dan berhenti setelah 2 detik, sehingga pola yang tak terkendali tidak dapat membekukan halaman.",
+        "params": {
+          "find": {
+            "label": "Cari"
+          },
+          "replace": {
+            "label": "Ganti dengan"
+          },
+          "mode": {
+            "label": "Cocokkan",
+            "options": {
+              "plain": "Teks di mana saja",
+              "word": "Hanya kata utuh",
+              "regex": "Ekspresi reguler"
+            }
+          },
+          "ignoreCase": {
+            "label": "Abaikan huruf besar/kecil"
+          }
+        }
+      },
+      "lines": {
+        "title": "Urutkan baris",
+        "summary": "Urutkan baris menurut abjad atau panjang, balikkan urutannya, hapus duplikat, pangkas spasi, dan buang baris kosong.",
+        "about": "Pengurutan mengikuti aturan abjad bahasa Anda (Intl.Collator), sehingga “é” diurutkan bersama “e”, bukan setelah “z”. Urutan alami menempatkan “item 2” sebelum “item 10”. Pengurutan bersifat stabil: baris yang dianggap sama tetap dalam urutan aslinya. Menghapus duplikat mempertahankan kemunculan pertama dan mengikuti pengaturan huruf besar/kecil.",
+        "params": {
+          "order": {
+            "label": "Urutan",
+            "options": {
+              "asc": "A → Z",
+              "desc": "Z → A",
+              "length": "Terpendek dulu",
+              "reverse": "Balikkan urutan saat ini",
+              "keep": "Pertahankan urutan saat ini"
+            }
+          },
+          "natural": {
+            "label": "Urutan angka alami (2 sebelum 10)"
+          },
+          "caseSensitive": {
+            "label": "Bedakan huruf besar/kecil"
+          },
+          "unique": {
+            "label": "Hapus baris duplikat"
+          },
+          "trim": {
+            "label": "Pangkas spasi di kedua ujung"
+          },
+          "removeEmpty": {
+            "label": "Hapus baris kosong"
+          }
+        }
+      },
+      "slug": {
+        "title": "Pembuat slug",
+        "summary": "Ubah judul menjadi slug URL yang rapi seperti “my-first-post”, satu per baris.",
+        "about": "Aksen dihapus (“Crème brûlée” menjadi “creme-brulee”), huruf umum dieja (ß menjadi ss, æ menjadi ae, ø menjadi o), apostrof dibuang, dan semua hal lain yang bukan huruf atau angka menjadi pemisah. Setiap baris menjadi slug tersendiri.",
+        "params": {
+          "separator": {
+            "label": "Pemisah",
+            "options": {
+              "-": "Tanda hubung ( - )",
+              "_": "Garis bawah ( _ )"
+            }
+          },
+          "lowercase": {
+            "label": "Huruf kecil"
+          },
+          "asciiOnly": {
+            "label": "Hanya a–z dan 0–9 (buang aksara lain)"
+          },
+          "maxLength": {
+            "label": "Panjang maksimum (0 untuk tanpa batas)"
+          }
+        }
+      },
+      "lorem": {
+        "title": "Pembuat lorem ipsum",
+        "summary": "Buat teks pengisi: paragraf, kalimat, atau kata lorem ipsum.",
+        "about": "Menyusun kalimat dari kata-kata bagian lorem ipsum klasik, yang berasal dari “De finibus bonorum et malorum” karya Cicero (45 SM). Teksnya dapat diawali dengan “Lorem ipsum dolor sit amet…” yang sudah dikenal.",
+        "params": {
+          "unit": {
+            "label": "Buat",
+            "options": {
+              "paragraphs": "Paragraf",
+              "sentences": "Kalimat",
+              "words": "Kata"
+            }
+          },
+          "count": {
+            "label": "Berapa banyak"
+          },
+          "startWithLorem": {
+            "label": "Awali dengan “Lorem ipsum dolor sit amet”"
+          }
+        }
+      },
+      "extract-email-addresses": {
+        "title": "Ekstrak alamat email",
+        "summary": "Temukan setiap alamat email dalam blok teks dan cantumkan masing-masing satu kali.",
+        "about": "Mencocokkan alamat dengan pola yang sengaja dibuat sederhana (sesuatu@domain.tld), hanya menyimpan alamat yang cocok, dan menghapus duplikat tanpa membedakan huruf besar/kecil. Alat ini menemukan alamat dalam teks; alat ini tidak memeriksa apakah alamat itu ada.",
+        "inputLabel": "Teks"
+      },
+      "extract-urls": {
+        "title": "Ekstrak URL",
+        "summary": "Temukan setiap alamat web (http dan https) dalam blok teks dan cantumkan masing-masing satu kali.",
+        "about": "Mencocokkan alamat http:// dan https:// dan menghilangkan tanda baca yang biasanya mengakhiri kalimat, bukan alamat (titik, koma, atau kurung tutup di akhir). Duplikat dihapus.",
+        "inputLabel": "Teks"
+      }
+    },
+    "developer": {
+      "json-format": {
+        "title": "Pemformat JSON",
+        "summary": "Validasi, rapikan, atau perkecil JSON, dengan galat yang menunjukkan baris dan kolomnya.",
+        "about": "Angka dipertahankan persis seperti ditulis: 12345678901234567890 dan 1.50 tetap apa adanya, sementara banyak pemformat membulatkannya. Urutan kunci dipertahankan kecuali Anda memilih untuk mengurutkannya. Komentar dan koma di akhir bukan JSON dan dilaporkan sebagai galat.",
+        "params": {
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi",
+              "tab": "Tab",
+              "minify": "Perkecil (tanpa spasi)"
+            }
+          },
+          "sortKeys": {
+            "label": "Urutkan kunci"
+          }
+        }
+      },
+      "base64": {
+        "title": "Pengode dan pendekode Base64",
+        "summary": "Kodekan teks ke Base64 atau dekode Base64 menjadi teks, termasuk varian yang aman untuk URL.",
+        "about": "Teks dikodekan sebagai UTF-8 terlebih dahulu, sehingga bahasa apa pun dan emoji dapat bolak-balik dengan benar. Dekode menerima alfabet standar maupun yang aman untuk URL, baris yang terpotong, dan padding “=” yang hilang.",
+        "params": {
+          "mode": {
+            "label": "Arah",
+            "options": {
+              "encode": "Kodekan teks → Base64",
+              "decode": "Dekode Base64 → teks"
+            }
+          },
+          "urlSafe": {
+            "label": "Alfabet aman URL (- dan _, tanpa padding)",
+            "help": "Dipakai saat mengodekan."
+          }
+        }
+      },
+      "url-encode": {
+        "title": "Pengode dan pendekode URL",
+        "summary": "Kodekan teks dengan persen untuk URL, atau dekode kembali.",
+        "about": "“Komponen” mengodekan semuanya kecuali huruf, angka, dan - _ . ! ~ * ' ( ), yang tepat untuk satu nilai kueri atau segmen jalur. “URL lengkap” membiarkan karakter seperti / ? & = sehingga seluruh alamat tetap dapat dipakai. Dekode formulir juga mengubah “+” menjadi spasi, seperti yang dikirim formulir HTML.",
+        "params": {
+          "mode": {
+            "label": "Mode",
+            "options": {
+              "component": "Kodekan komponen (nilai kueri, segmen jalur)",
+              "uri": "Kodekan URL lengkap",
+              "decode": "Dekode",
+              "decode-form": "Dekode data formulir (+ adalah spasi)"
+            }
+          }
+        }
+      },
+      "regex": {
+        "title": "Penguji regex",
+        "summary": "Uji ekspresi reguler JavaScript dan cantumkan setiap kecocokan beserta posisi dan grupnya.",
+        "about": "Menjalankan mesin ekspresi reguler milik peramban, sehingga hasilnya sama dengan yang akan dilakukan kode JavaScript Anda. Pencocokan berjalan di worker terpisah dan berhenti setelah 2 detik, sehingga pola yang melakukan backtracking berlebihan, seperti (a+)+$, tidak dapat membekukan halaman. Paling banyak 10.000 kecocokan ditampilkan.",
+        "inputLabel": "Teks uji",
+        "params": {
+          "pattern": {
+            "label": "Pola",
+            "placeholder": "[a-z]+"
+          },
+          "ignoreCase": {
+            "label": "Abaikan huruf besar/kecil (i)"
+          },
+          "multiline": {
+            "label": "^ dan $ cocok di jeda baris (m)"
+          },
+          "dotAll": {
+            "label": ". cocok dengan jeda baris (s)"
+          },
+          "unicode": {
+            "label": "Unicode (u)"
+          }
+        }
+      },
+      "jwt": {
+        "title": "Pendekode JWT",
+        "summary": "Dekode JSON Web Token untuk membaca header, payload, dan waktu kedaluwarsanya.",
+        "about": "Menampilkan header dan payload sebagai JSON yang dirapikan dan mengubah waktu iat, nbf, dan exp menjadi tanggal. Tanda tangan tidak diverifikasi: dekode hanya membaca apa yang dikatakan token, dan siapa pun dapat menulis token yang mengatakan apa saja. Token didekode di halaman ini dan tidak pernah dikirim ke mana pun, tetapi perlakukan token asli seperti kata sandi.",
+        "inputLabel": "Token"
+      },
+      "uuid": {
+        "title": "Pembuat UUID",
+        "summary": "Buat UUID acak (versi 4) atau berurutan waktu (versi 7), satu atau banyak sekaligus.",
+        "about": "UUID versi 4 terdiri dari 122 bit acak dari pembangkit bilangan acak kriptografis milik peramban. UUID versi 7 diawali waktu saat ini dalam milidetik, sehingga terurut sesuai waktu pembuatan, yang menjaga indeks basis data tetap ringkas; dalam satu kelompok, nilainya selalu naik. Keduanya mengikuti RFC 9562.",
+        "params": {
+          "version": {
+            "label": "Versi",
+            "options": {
+              "v4": "Versi 4 (acak)",
+              "v7": "Versi 7 (berurutan waktu)"
+            }
+          },
+          "count": {
+            "label": "Berapa banyak"
+          },
+          "uppercase": {
+            "label": "Huruf besar"
+          },
+          "hyphens": {
+            "label": "Tanda hubung"
+          }
+        }
+      },
+      "number-base": {
+        "title": "Pengonversi basis bilangan",
+        "summary": "Konversi bilangan bulat antara desimal, heksadesimal, oktal, biner, dan basis apa pun dari 2 sampai 36.",
+        "about": "Bekerja dengan bilangan bulat berukuran berapa pun secara tepat (BigInt), sehingga 2^128 dikonversi tanpa pembulatan. Dengan “Deteksi”, awalan 0x berarti heksadesimal, 0b biner, dan 0o oktal; selain itu desimal. Spasi, garis bawah, dan apostrof di antara angka diabaikan.",
+        "inputLabel": "Bilangan",
+        "params": {
+          "from": {
+            "label": "Basis masukan",
+            "options": {
+              "2": "Biner (2)",
+              "8": "Oktal (8)",
+              "10": "Desimal (10)",
+              "16": "Heksadesimal (16)",
+              "36": "Basis 36",
+              "auto": "Deteksi (awalan 0x, 0b, 0o)"
+            }
+          },
+          "custom": {
+            "label": "Tampilkan juga basis"
+          }
+        }
+      }
+    },
+    "data": {
+      "json-query": {
+        "title": "Kueri JSON",
+        "summary": "Ambil nilai dari JSON dengan jalur seperti items[*].name, dan dapatkan JSON kembali.",
+        "about": "Jalur memakai sebagian kecil JSONPath: kunci (items.name atau [\"key with spaces\"]), indeks (items[0], items[-1] untuk yang terakhir), setiap elemen (items[*]), irisan (items[1:3], akhir tidak termasuk), dan “..id” untuk setiap id di kedalaman mana pun. Awalan $ bersifat opsional. Jalur dengan *, .. atau irisan menghasilkan daftar semua kecocokan; jalur biasa menghasilkan satu nilai yang ditunjuknya, atau memberi tahu di mana ia berhenti. Angka dipertahankan persis seperti ditulis. Dalam alur kerja, lanjutkan dengan JSON ke tabel untuk mendapatkan tabel.",
+        "params": {
+          "path": {
+            "label": "Jalur",
+            "placeholder": "mis. items[*].name"
+          }
+        }
+      },
+      "json-to-table": {
+        "title": "JSON ke tabel",
+        "summary": "Ubah daftar objek JSON menjadi tabel, siap disalin ke spreadsheet atau disimpan sebagai CSV.",
+        "about": "Setiap kunci menjadi kolom, dalam urutan kemunculan pertamanya; kunci yang tidak ada meninggalkan sel kosong. Objek dan daftar bersarang disimpan sebagai JSON ringkas di selnya. Angka dipertahankan persis seperti ditulis.",
+        "inputLabel": "JSON"
+      },
+      "csv-to-table": {
+        "title": "Penampil CSV",
+        "summary": "Baca CSV atau teks yang dipisahkan tab menjadi tabel yang dapat Anda periksa, salin, atau konversi.",
+        "about": "Menangani kolom berkutip, kutip di dalam kutip, dan jeda baris di dalam kolom (RFC 4180). Pemisah dideteksi dari baris-baris pertama kecuali Anda memilihnya. Setiap nilai tetap berupa teks, sehingga kode seperti 00123 mempertahankan nol di depannya.",
+        "inputLabel": "CSV",
+        "params": {
+          "delimiter": {
+            "label": "Pemisah",
+            "options": {
+              "auto": "Deteksi",
+              "comma": "Koma ( , )",
+              "semicolon": "Titik koma ( ; )",
+              "tab": "Tab",
+              "pipe": "Garis tegak ( | )"
+            }
+          },
+          "header": {
+            "label": "Baris pertama adalah header"
+          }
+        }
+      },
+      "table-query": {
+        "title": "Saring dan urutkan tabel",
+        "summary": "Simpan baris yang cocok dengan suatu kondisi, urutkan menurut kolom, dan pilih kolom yang disimpan.",
+        "about": "Kolom dapat disebut dengan nama (huruf besar/kecil apa pun) atau nomor mulai dari 1. Angka dibandingkan dan diurutkan menurut nilainya, sehingga 9 datang sebelum 10; teks dibandingkan tanpa membedakan huruf besar/kecil. Sel kosong selalu diurutkan terakhir. Gunakan dalam alur kerja setelah Penampil CSV atau JSON ke tabel, lalu simpan hasilnya sebagai CSV atau JSON.",
+        "params": {
+          "filterColumn": {
+            "label": "Saring pada kolom",
+            "placeholder": "Nama atau nomor (kosongkan jika tanpa saringan)"
+          },
+          "operator": {
+            "label": "Kondisi",
+            "options": {
+              "contains": "berisi",
+              "not-contains": "tidak berisi",
+              "equals": "sama dengan",
+              "not-equals": "tidak sama dengan",
+              "starts-with": "diawali dengan",
+              "ends-with": "diakhiri dengan",
+              "_3e": "lebih besar dari",
+              "_3e_3d": "paling sedikit",
+              "_3c": "lebih kecil dari",
+              "_3c_3d": "paling banyak",
+              "empty": "kosong",
+              "not-empty": "tidak kosong"
+            }
+          },
+          "value": {
+            "label": "Nilai"
+          },
+          "sortColumn": {
+            "label": "Urutkan menurut kolom",
+            "placeholder": "Nama atau nomor (kosongkan untuk mempertahankan urutan)"
+          },
+          "sortOrder": {
+            "label": "Urutan",
+            "options": {
+              "asc": "Naik (A → Z, 1 → 9)",
+              "desc": "Turun (Z → A, 9 → 1)"
+            }
+          },
+          "columns": {
+            "label": "Kolom yang disimpan",
+            "placeholder": "mis. name, city (kosongkan untuk semua)"
+          },
+          "limit": {
+            "label": "Simpan baris pertama sebanyak (0 untuk semua)"
+          }
+        }
+      },
+      "table-to-csv": {
+        "title": "Tabel ke CSV",
+        "summary": "Tulis tabel sebagai teks CSV dengan pemisah pilihan Anda.",
+        "about": "Kolom yang berisi pemisah, tanda kutip, atau jeda baris diberi tanda kutip, seperti yang dijelaskan RFC 4180. Baris diakhiri dengan CRLF, yang dapat dibaca setiap spreadsheet.",
+        "params": {
+          "delimiter": {
+            "label": "Pemisah",
+            "options": {
+              "comma": "Koma ( , )",
+              "semicolon": "Titik koma ( ; )",
+              "tab": "Tab",
+              "pipe": "Garis tegak ( | )"
+            }
+          },
+          "header": {
+            "label": "Awali dengan baris header"
+          }
+        }
+      },
+      "table-to-json": {
+        "title": "Tabel ke JSON",
+        "summary": "Tulis tabel sebagai daftar objek JSON, satu per baris.",
+        "about": "Dengan deteksi tipe aktif, sel yang berupa angka JSON yang valid, true, atau false ditulis tanpa tanda kutip dan sel kosong menjadi null. Nilai dengan nol di depan seperti 00123 bukan angka JSON yang valid, sehingga tetap berupa string. Angka ditulis persis seperti yang tampak di sel.",
+        "params": {
+          "detectTypes": {
+            "label": "Deteksi angka, true/false, dan sel kosong"
+          }
+        }
+      },
+      "table-to-xml": {
+        "title": "Tabel ke XML",
+        "summary": "Tulis tabel sebagai XML: satu elemen per baris, satu elemen anak per kolom.",
+        "about": "Setiap baris menjadi elemen <item> (atau nama pilihan Anda) di dalam elemen akar, dan setiap kolom menjadi elemen anak yang dinamai sesuai header-nya. Header yang tidak dapat menjadi nama XML disesuaikan: “first name” menjadi first_name, “2024” menjadi _2024, dan header kosong menjadi column_3 sesuai posisinya. Setiap nilai ditulis sebagai teks, persis seperti di sel, sehingga 00123 mempertahankan nolnya; &, <, dan > di-escape.",
+        "params": {
+          "declaration": {
+            "label": "Awali dengan deklarasi XML"
+          },
+          "root": {
+            "label": "Elemen akar"
+          },
+          "row": {
+            "label": "Elemen untuk setiap baris"
+          }
+        }
+      },
+      "yaml-to-json": {
+        "title": "YAML ke JSON",
+        "summary": "Konversi YAML (manifes Kubernetes, konfigurasi CI, front matter) ke JSON, dengan galat yang menunjukkan barisnya.",
+        "about": "Mengikuti YAML 1.2, sehingga “yes” dan “no” tetap berupa teks, seperti pada parser modern. Bilangan bulat berukuran berapa pun tetap tepat. Beberapa dokumen yang dipisahkan --- menjadi daftar JSON. Anchor dan alias dijabarkan (paling banyak 1.000, sehingga berkas “billion laughs” tidak dapat menghabiskan memori).",
+        "inputLabel": "YAML",
+        "params": {
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi",
+              "minify": "Perkecil"
+            }
+          }
+        }
+      },
+      "json-to-yaml": {
+        "title": "JSON ke YAML",
+        "summary": "Konversi JSON ke YAML yang mudah dibaca.",
+        "about": "String yang jika tidak akan dibaca YAML sebagai hal lain (“true”, “1.0”, “null”, “2026-01-01”) diberi tanda kutip, sehingga YAML berarti persis sama dengan JSON-nya. Bilangan bulat berukuran berapa pun tetap tepat; baris panjang tidak pernah dilipat.",
+        "inputLabel": "JSON",
+        "params": {
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi"
+            }
+          }
+        }
+      },
+      "xml-to-json": {
+        "title": "XML ke JSON",
+        "summary": "Konversi XML ke JSON: atribut menjadi kunci “@name”, dan elemen berulang menjadi daftar.",
+        "about": "Atribut ditulis sebagai kunci yang diawali @ (id=\"1\" menjadi \"@id\": \"1\"), dan teks dari elemen yang juga memiliki atribut atau anak sebagai \"#text\". Setiap nilai tetap berupa teks, seperti dalam XML, sehingga 08.95 tidak diubah menjadi 8.95. Elemen yang muncul lebih dari sekali menjadi daftar; pilih “Daftar untuk rekaman” agar setiap elemen yang berisi elemen lain menjadi daftar, dan bentuknya tidak bergantung pada jumlahnya. Teks yang bercampur dengan elemen (<p>a <b>b</b> c</p>) kehilangan urutannya. Definisi entitas (<!ENTITY>) ditolak, bukan dijabarkan.",
+        "inputLabel": "XML",
+        "params": {
+          "alwaysLists": {
+            "label": "Daftar untuk rekaman (elemen yang berisi elemen)"
+          }
+        }
+      },
+      "json-to-xml": {
+        "title": "JSON ke XML",
+        "summary": "Konversi JSON ke XML berindentasi, dengan kunci “@name” sebagai atribut.",
+        "about": "Mengikuti konvensi yang sama dengan XML ke JSON, sehingga keduanya dapat bolak-balik: kunci yang diawali @ menjadi atribut, \"#text\" menjadi teks elemen, dan daftar menjadi elemen berulang. Angka ditulis persis seperti dalam JSON. Jika JSON berupa objek dengan satu kunci, kunci itu menjadi elemen akar; jika tidak, semuanya dibungkus dalam elemen akar yang Anda namai. Kunci yang tidak dapat menjadi nama XML (seperti “2nd” atau “a b”) dilaporkan.",
+        "params": {
+          "declaration": {
+            "label": "Awali dengan deklarasi XML"
+          },
+          "root": {
+            "label": "Elemen akar (bila diperlukan)"
+          }
+        }
+      },
+      "csv-to-json": {
+        "title": "CSV ke JSON",
+        "summary": "Konversi CSV (atau teks yang dipisahkan tab) ke daftar objek JSON, satu per baris.",
+        "about": "Membaca CSV dengan Penampil CSV (pemisah dideteksi, kolom berkutip ditangani, baris pertama sebagai header), lalu menulis setiap baris sebagai objek JSON dengan Tabel ke JSON. Angka, true, dan false menjadi nilai JSON; kode dengan nol di depan seperti 00123 tetap berupa teks.",
+        "inputLabel": "CSV"
+      },
+      "json-to-csv": {
+        "title": "JSON ke CSV",
+        "summary": "Konversi daftar objek JSON ke CSV, siap untuk spreadsheet.",
+        "about": "Setiap kunci menjadi kolom, dalam urutan kemunculan pertamanya; nilai bersarang disimpan sebagai JSON ringkas di selnya; angka dipertahankan persis seperti ditulis. Kolom yang berisi koma, tanda kutip, atau jeda baris diberi tanda kutip seperti yang dijelaskan RFC 4180.",
+        "inputLabel": "JSON"
+      },
+      "xml-to-csv": {
+        "title": "XML ke CSV",
+        "summary": "Ubah rekaman berulang dalam dokumen XML menjadi baris CSV.",
+        "about": "Mengonversi XML ke JSON, memilih elemen berulang dengan jalur, membuat tabel, dan menulis CSV. Setiap elemen yang langsung berada di dalam akar menjadi satu baris, baik ada satu maupun banyak; buka resep di pembuat alur kerja untuk memilih tingkat lain, misalnya catalog[*].book[*]. Atribut menjadi kolom bernama @name.",
+        "inputLabel": "XML"
+      },
+      "yaml-to-csv": {
+        "title": "YAML ke CSV",
+        "summary": "Konversi daftar rekaman YAML ke CSV.",
+        "about": "Membaca YAML (YAML 1.2, sehingga yes dan no tetap berupa teks), mengubah daftar rekaman menjadi tabel, lalu menulis CSV. Bilangan bulat berukuran berapa pun tetap tepat.",
+        "inputLabel": "YAML"
+      },
+      "xml-to-yaml": {
+        "title": "XML ke YAML",
+        "summary": "Konversi XML ke YAML yang mudah dibaca, dengan atribut sebagai kunci “@name”.",
+        "about": "Mengonversi XML ke JSON (atribut sebagai @name, elemen berulang sebagai daftar, setiap nilai sebagai teks), lalu menuliskannya sebagai YAML, dengan memberi tanda kutip pada nilai yang jika tidak akan dibaca YAML secara berbeda.",
+        "inputLabel": "XML"
+      },
+      "csv-to-xml": {
+        "title": "CSV ke XML",
+        "summary": "Konversi CSV (atau teks yang dipisahkan tab) ke XML, dengan satu elemen per baris.",
+        "about": "Membaca CSV dengan Penampil CSV (pemisah dideteksi, kolom berkutip ditangani, baris pertama sebagai header), lalu menulis setiap baris sebagai elemen <item> dengan Tabel ke XML, satu elemen anak per kolom. Header yang tidak dapat menjadi nama XML disesuaikan (“first name” menjadi first_name). Setiap nilai tetap berupa teks, sehingga kode dengan nol di depan seperti 00123 mempertahankannya.",
+        "inputLabel": "CSV"
+      },
+      "csv-to-yaml": {
+        "title": "CSV ke YAML",
+        "summary": "Konversi CSV (atau teks yang dipisahkan tab) ke daftar YAML, satu pemetaan per baris.",
+        "about": "Membaca CSV dengan Penampil CSV, menulis setiap baris sebagai objek JSON dengan Tabel ke JSON, lalu menulis YAML. Angka, true, dan false menjadi nilai YAML; kode dengan nol di depan seperti 00123 diberi tanda kutip, sehingga tetap berupa teks saat YAML dibaca kembali.",
+        "inputLabel": "CSV"
+      }
+    },
+    "math": {
+      "calculator": {
+        "title": "Kalkulator",
+        "summary": "Kalkulator ilmiah yang Anda ketik: satu perhitungan per baris, dengan variabel, fungsi, dan persentase.",
+        "about": "Setiap baris dihitung dan hasilnya ditampilkan setelah “=”. Pangkat mengikat lebih kuat daripada tanda minus, seperti dalam matematika (−2^2 adalah −4), dan dikelompokkan dari kanan (2^3^2 adalah 512). “50%” adalah 0,5, “5!” adalah faktorial, “7 mod 3” adalah sisa bagi. Tulis “r = 2” untuk menamai nilai dan memakainya di baris berikutnya; “ans” adalah hasil sebelumnya. Fungsi: sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, sqrt, cbrt, ln, log (basis 10), log2, exp, abs, round, floor, ceil, sign, min, max. Konstanta: pi, e, tau, phi. Teks setelah # adalah komentar. Hasil menampilkan hingga 12 angka penting.",
+        "inputLabel": "Perhitungan",
+        "params": {
+          "angles": {
+            "label": "Sudut",
+            "options": {
+              "deg": "Derajat",
+              "rad": "Radian"
+            }
+          }
+        }
+      },
+      "percentage": {
+        "title": "Kalkulator persentase",
+        "summary": "Hitung X% dari Y, berapa persen X dari Y, persentase perubahan antara dua angka, atau tambah dan kurangi persentase.",
+        "about": "Persentase perubahan diukur terhadap nilai awal: dari 50 ke 75 adalah +50%, dan dari 75 kembali ke 50 adalah −33,33%. Perubahan dari nilai awal negatif diukur terhadap besarnya, sehingga kenaikan selalu ditampilkan sebagai peningkatan. Hasil menampilkan hingga 12 angka penting.",
+        "params": {
+          "mode": {
+            "label": "Perhitungan",
+            "options": {
+              "of": "Berapa X% dari Y?",
+              "what": "X adalah berapa persen dari Y?",
+              "change": "Persentase perubahan dari X ke Y",
+              "add": "Y ditambah X% (mis. menambahkan pajak)",
+              "subtract": "Y dikurangi X% (mis. diskon)"
+            }
+          },
+          "x": {
+            "label": "X"
+          },
+          "y": {
+            "label": "Y"
+          }
+        }
+      },
+      "statistics": {
+        "title": "Kalkulator statistik",
+        "summary": "Tempel angka untuk mendapatkan rata-rata, median, modus, simpangan baku, varians, kuartil, dan rentang.",
+        "about": "Kedua simpangan baku ditampilkan dan diberi label: simpangan baku sampel (dibagi n − 1) memperkirakan populasi yang lebih besar dari data Anda; simpangan baku populasi (dibagi n) menggambarkan tepat nilai yang diberikan. Kuartil memakai interpolasi linear, sama dengan QUARTILE.INC di Excel dan bawaan R. Angka dapat dipisahkan dengan spasi, jeda baris, koma, atau titik koma; pilih koma desimal untuk angka yang ditulis seperti 3,5.",
+        "inputLabel": "Angka",
+        "params": {
+          "decimal": {
+            "label": "Pemisah desimal",
+            "options": {
+              "point": "Titik (3.5)",
+              "comma": "Koma (3,5)"
+            }
+          }
+        }
+      }
+    },
+    "datetime": {
+      "difference": {
+        "title": "Selisih tanggal",
+        "summary": "Hitung tahun, bulan, minggu, hari, dan hari kerja di antara dua tanggal.",
+        "about": "Tahun dan bulan adalah bulan kalender, bukan blok 30 hari. Sebulan setelah tanggal yang tidak ada di bulan yang lebih pendek adalah hari terakhir bulan itu, sehingga dari 31 Januari ke 28 Februari adalah 1 bulan, dan dari 31 Januari ke 31 Maret adalah 2 bulan. Secara bawaan tanggal akhir tidak dihitung (dari Senin ke Jumat adalah 4 hari); centang “Sertakan tanggal akhir” untuk menghitungnya. Kosongkan tanggal untuk hari ini.",
+        "params": {
+          "start": {
+            "label": "Tanggal mulai",
+            "placeholder": "YYYY-MM-DD (kosongkan untuk hari ini)"
+          },
+          "end": {
+            "label": "Tanggal akhir",
+            "placeholder": "YYYY-MM-DD (kosongkan untuk hari ini)"
+          },
+          "includeEnd": {
+            "label": "Sertakan tanggal akhir"
+          }
+        }
+      },
+      "timezone": {
+        "title": "Pengonversi zona waktu",
+        "summary": "Konversi tanggal dan waktu dari satu zona waktu ke zona waktu lain, dengan waktu musim panas diperhitungkan.",
+        "about": "Memakai basis data zona waktu milik peramban Anda, sehingga aturan waktu musim panas benar untuk tanggal yang Anda pilih, di masa lalu atau masa depan. Saat jam dimajukan, waktu pada jam yang terlewati tidak ada dan dibaca sebagai waktu setelah perubahan; saat jam dimundurkan, jam yang berulang terjadi dua kali dan keduanya ditampilkan. Ketik nama zona (Europe/Paris) atau kota (Tokyo); kosongkan untuk zona waktu Anda sendiri, dan kosongkan tanggal atau waktu untuk saat ini.",
+        "params": {
+          "date": {
+            "label": "Tanggal",
+            "placeholder": "YYYY-MM-DD (kosongkan untuk hari ini)"
+          },
+          "time": {
+            "label": "Waktu",
+            "placeholder": "HH:MM (kosongkan untuk saat ini)"
+          },
+          "from": {
+            "label": "Dari zona waktu",
+            "placeholder": "Zona waktu Anda"
+          },
+          "to": {
+            "label": "Ke zona waktu",
+            "placeholder": "mis. America/New_York atau Tokyo"
+          }
+        }
+      },
+      "timestamp": {
+        "title": "Pengonversi stempel waktu Unix",
+        "summary": "Ubah stempel waktu Unix menjadi tanggal yang mudah dibaca, atau tanggal menjadi stempel waktu, di zona waktu mana pun.",
+        "about": "Stempel waktu dibedakan menurut ukurannya dan hasilnya menyebutkan mana yang dipakai: hingga 11 digit adalah detik, hingga 14 milidetik, hingga 17 mikrodetik, yang lebih panjang nanodetik. Tanggal dapat diketik sebagai 2026-01-01, 2026-01-01 09:30 (dibaca dalam zona waktu yang dipilih), atau dengan selisih seperti 2026-01-01T09:30:00+01:00. Ketik “now” untuk waktu saat ini.",
+        "inputLabel": "Stempel waktu atau tanggal",
+        "params": {
+          "zone": {
+            "label": "Zona waktu",
+            "placeholder": "Zona waktu Anda"
+          }
+        }
+      }
+    },
+    "units": {
+      "length": {
+        "title": "Pengonversi panjang",
+        "summary": "Konversi antara meter, kilometer, inci, kaki, yard, mil, dan mil laut.",
+        "about": "Faktor konversinya tepat: menurut definisi, satu inci adalah 25,4 mm dan satu mil adalah 1.609,344 m. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "mm": "Milimeter",
+          "cm": "Sentimeter",
+          "m": "Meter",
+          "km": "Kilometer",
+          "in": "Inci",
+          "ft": "Kaki",
+          "yd": "Yard",
+          "mi": "Mil",
+          "nmi": "Mil laut"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 5 ft 3 in."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "mm": "Milimeter (mm)",
+              "cm": "Sentimeter (cm)",
+              "m": "Meter (m)",
+              "km": "Kilometer (km)",
+              "in": "Inci (in)",
+              "ft": "Kaki (ft)",
+              "yd": "Yard (yd)",
+              "mi": "Mil (mi)",
+              "nmi": "Mil laut (nmi)"
+            }
+          }
+        }
+      },
+      "weight": {
+        "title": "Pengonversi berat",
+        "summary": "Konversi antara gram, kilogram, ton metrik, ons, pon, stone, dan ton.",
+        "about": "Menurut definisi, satu pon tepat 0,45359237 kg, dan satu ons adalah seperenam belas pon. “Ton” bersifat ambigu, sehingga ton AS (pendek, 2.000 lb) dan ton imperial (panjang, 2.240 lb) dicantumkan terpisah dari ton metrik. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "mg": "Miligram",
+          "g": "Gram",
+          "kg": "Kilogram",
+          "t": "Ton metrik",
+          "oz": "Ons",
+          "lb": "Pon",
+          "st": "Stone",
+          "sh_20tn": "Ton AS",
+          "long_20tn": "Ton imperial"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 1 lb 4 oz."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "mg": "Miligram (mg)",
+              "g": "Gram (g)",
+              "kg": "Kilogram (kg)",
+              "t": "Ton metrik (t)",
+              "oz": "Ons (oz)",
+              "lb": "Pon (lb)",
+              "st": "Stone (st)",
+              "sh_20tn": "Ton AS (sh tn)",
+              "long_20tn": "Ton imperial (long tn)"
+            }
+          }
+        }
+      },
+      "volume": {
+        "title": "Pengonversi volume",
+        "summary": "Konversi antara mililiter, liter, cangkir, ons cairan, pint, galon, dan satuan kubik.",
+        "about": "Satuan AS dan imperial berbeda, sehingga keduanya dicantumkan: satu galon AS tepat 3,785411784 liter dan satu galon imperial tepat 4,54609 liter. Cangkir AS adalah cangkir customary (236,59 ml), bukan cangkir “legal” 240 ml yang dipakai pada label gizi. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "ml": "Mililiter",
+          "l": "Liter",
+          "m_b3": "Meter kubik",
+          "tsp": "Sendok teh AS",
+          "tbsp": "Sendok makan AS",
+          "US_20fl_20oz": "Ons cairan AS",
+          "cup": "Cangkir AS",
+          "US_20pt": "Pint AS",
+          "US_20qt": "Quart AS",
+          "US_20gal": "Galon AS",
+          "imp_20fl_20oz": "Ons cairan imperial",
+          "imp_20pt": "Pint imperial",
+          "imp_20gal": "Galon imperial",
+          "in_b3": "Inci kubik",
+          "ft_b3": "Kaki kubik"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 2 cups."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "ml": "Mililiter (ml)",
+              "l": "Liter (l)",
+              "m_b3": "Meter kubik (m³)",
+              "tsp": "Sendok teh AS (tsp)",
+              "tbsp": "Sendok makan AS (tbsp)",
+              "US_20fl_20oz": "Ons cairan AS (US fl oz)",
+              "cup": "Cangkir AS (cup)",
+              "US_20pt": "Pint AS (US pt)",
+              "US_20qt": "Quart AS (US qt)",
+              "US_20gal": "Galon AS (US gal)",
+              "imp_20fl_20oz": "Ons cairan imperial (imp fl oz)",
+              "imp_20pt": "Pint imperial (imp pt)",
+              "imp_20gal": "Galon imperial (imp gal)",
+              "in_b3": "Inci kubik (in³)",
+              "ft_b3": "Kaki kubik (ft³)"
+            }
+          }
+        }
+      },
+      "area": {
+        "title": "Pengonversi luas",
+        "summary": "Konversi antara meter persegi, hektare, kaki persegi, acre, dan mil persegi.",
+        "about": "Faktornya mengikuti definisi panjang yang tepat: satu kaki persegi tepat 0,09290304 m² dan satu acre tepat 4.046,8564224 m². Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "mm_b2": "Milimeter persegi",
+          "cm_b2": "Sentimeter persegi",
+          "m_b2": "Meter persegi",
+          "ha": "Hektare",
+          "km_b2": "Kilometer persegi",
+          "in_b2": "Inci persegi",
+          "ft_b2": "Kaki persegi",
+          "yd_b2": "Yard persegi",
+          "ac": "Acre",
+          "mi_b2": "Mil persegi"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 1,200 sq ft."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "mm_b2": "Milimeter persegi (mm²)",
+              "cm_b2": "Sentimeter persegi (cm²)",
+              "m_b2": "Meter persegi (m²)",
+              "ha": "Hektare (ha)",
+              "km_b2": "Kilometer persegi (km²)",
+              "in_b2": "Inci persegi (in²)",
+              "ft_b2": "Kaki persegi (ft²)",
+              "yd_b2": "Yard persegi (yd²)",
+              "ac": "Acre (ac)",
+              "mi_b2": "Mil persegi (mi²)"
+            }
+          }
+        }
+      },
+      "temperature": {
+        "title": "Pengonversi suhu",
+        "summary": "Konversi antara Celsius, Fahrenheit, Kelvin, dan Rankine.",
+        "about": "Skala suhu memiliki titik nol yang berbeda, sehingga konversinya bukan sekadar faktor: °F = °C × 9/5 + 32, dan K = °C + 273,15. Nilai di bawah nol mutlak (0 K, −273,15 °C, −459,67 °F) ditolak. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "C": "Celsius",
+          "F": "Fahrenheit",
+          "K": "Kelvin",
+          "R": "Rankine"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 98.6 °F."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "C": "Celsius (°C)",
+              "F": "Fahrenheit (°F)",
+              "K": "Kelvin (K)",
+              "R": "Rankine (°R)"
+            }
+          }
+        }
+      },
+      "speed": {
+        "title": "Pengonversi kecepatan",
+        "summary": "Konversi antara km/j, mph, meter per detik, knot, dan kaki per detik.",
+        "about": "Satu knot adalah satu mil laut (tepat 1.852 m) per jam; satu mil per jam tepat 0,44704 m/s. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "m_2fs": "Meter per detik",
+          "km_2fh": "Kilometer per jam",
+          "mph": "Mil per jam",
+          "kn": "Knot",
+          "ft_2fs": "Kaki per detik"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 60 mph."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "m_2fs": "Meter per detik (m/s)",
+              "km_2fh": "Kilometer per jam (km/h)",
+              "mph": "Mil per jam (mph)",
+              "kn": "Knot (kn)",
+              "ft_2fs": "Kaki per detik (ft/s)"
+            }
+          }
+        }
+      },
+      "pressure": {
+        "title": "Pengonversi tekanan",
+        "summary": "Konversi antara pascal, bar, atmosfer, psi, mmHg, dan inHg.",
+        "about": "Satu atmosfer standar tepat 101.325 Pa dan satu bar tepat 100.000 Pa; psi diturunkan dari pon dan inci yang tepat serta gravitasi standar (9,80665 m/s²). Tekanan ban dalam psi adalah tekanan gauge, di atas udara sekitar. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "Pa": "Pascal",
+          "hPa": "Hektopascal",
+          "kPa": "Kilopascal",
+          "MPa": "Megapascal",
+          "bar": "Bar",
+          "mbar": "Milibar",
+          "atm": "Atmosfer standar",
+          "psi": "Pon per inci persegi",
+          "mmHg": "Milimeter raksa",
+          "inHg": "Inci raksa",
+          "Torr": "Torr"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 30 psi."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "Pa": "Pascal (Pa)",
+              "hPa": "Hektopascal (hPa)",
+              "kPa": "Kilopascal (kPa)",
+              "MPa": "Megapascal (MPa)",
+              "bar": "Bar (bar)",
+              "mbar": "Milibar (mbar)",
+              "atm": "Atmosfer standar (atm)",
+              "psi": "Pon per inci persegi (psi)",
+              "mmHg": "Milimeter raksa (mmHg)",
+              "inHg": "Inci raksa (inHg)",
+              "Torr": "Torr (Torr)"
+            }
+          }
+        }
+      },
+      "energy": {
+        "title": "Pengonversi energi",
+        "summary": "Konversi antara joule, kalori, kilokalori, kilowatt-jam, BTU, dan elektronvolt.",
+        "about": "Kalori adalah kalori termokimia (tepat 4,184 J); “Kalori” pada label makanan adalah kilokalori. BTU adalah BTU tabel internasional. Satu elektronvolt tepat 1,602176634 × 10⁻¹⁹ J sejak definisi ulang SI tahun 2019. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "J": "Joule",
+          "kJ": "Kilojoule",
+          "MJ": "Megajoule",
+          "cal": "Kalori",
+          "kcal": "Kilokalori (kalori makanan)",
+          "Wh": "Watt-jam",
+          "kWh": "Kilowatt-jam",
+          "BTU": "British thermal unit",
+          "ft_b7lbf": "Kaki-pon",
+          "eV": "Elektronvolt"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 250 kcal."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "J": "Joule (J)",
+              "kJ": "Kilojoule (kJ)",
+              "MJ": "Megajoule (MJ)",
+              "cal": "Kalori (cal)",
+              "kcal": "Kilokalori (kalori makanan) (kcal)",
+              "Wh": "Watt-jam (Wh)",
+              "kWh": "Kilowatt-jam (kWh)",
+              "BTU": "British thermal unit (BTU)",
+              "ft_b7lbf": "Kaki-pon (ft·lbf)",
+              "eV": "Elektronvolt (eV)"
+            }
+          }
+        }
+      },
+      "duration": {
+        "title": "Pengonversi durasi waktu",
+        "summary": "Konversi antara milidetik, detik, menit, jam, hari, minggu, bulan, dan tahun.",
+        "about": "Panjang bulan dan tahun berbeda-beda, sehingga dipakai rata-rata dari siklus Gregorian 400 tahun: satu tahun adalah 365,2425 hari dan satu bulan seperdua belasnya (30,436875 hari). Untuk rentang tepat di antara dua tanggal, gunakan alat selisih tanggal. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "ms": "Milidetik",
+          "s": "Detik",
+          "min": "Menit",
+          "h": "Jam",
+          "d": "Hari",
+          "wk": "Minggu",
+          "mo": "Bulan (rata-rata)",
+          "yr": "Tahun (rata-rata)"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 1 h 30 min."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "ms": "Milidetik (ms)",
+              "s": "Detik (s)",
+              "min": "Menit (min)",
+              "h": "Jam (h)",
+              "d": "Hari (d)",
+              "wk": "Minggu (wk)",
+              "mo": "Bulan (rata-rata) (mo)",
+              "yr": "Tahun (rata-rata) (yr)"
+            }
+          }
+        }
+      },
+      "data-size": {
+        "title": "Pengonversi ukuran data",
+        "summary": "Konversi antara bit, byte, kilobyte, megabyte, gigabyte, dan padanan binernya (KiB, MiB, GiB).",
+        "about": "Ada dua sistem yang dipakai, dan keduanya dicantumkan. Awalan SI adalah pangkat 1.000 (1 MB = 1.000.000 byte), seperti yang dipakai produsen disk dan kecepatan jaringan. Awalan biner IEC adalah pangkat 1.024 (1 MiB = 1.048.576 byte), yang ditampilkan banyak sistem operasi tetapi diberi label “MB”. Itulah sebabnya disk “500 GB” tampil sekitar 465 GB. Hasil menampilkan hingga 12 angka penting.",
+        "words": {
+          "bit": "Bit",
+          "B": "Byte",
+          "kB": "Kilobyte",
+          "MB": "Megabyte",
+          "GB": "Gigabyte",
+          "TB": "Terabyte",
+          "KiB": "Kibibyte",
+          "MiB": "Mebibyte",
+          "GiB": "Gibibyte",
+          "TiB": "Tebibyte"
+        },
+        "params": {
+          "value": {
+            "label": "Nilai",
+            "help": "Angka dalam satuan di bawah, atau nilai dengan satuannya sendiri, seperti 1.5 GB."
+          },
+          "from": {
+            "label": "Dari",
+            "options": {
+              "bit": "Bit (bit)",
+              "B": "Byte (B)",
+              "kB": "Kilobyte (kB)",
+              "MB": "Megabyte (MB)",
+              "GB": "Gigabyte (GB)",
+              "TB": "Terabyte (TB)",
+              "KiB": "Kibibyte (KiB)",
+              "MiB": "Mebibyte (MiB)",
+              "GiB": "Gibibyte (GiB)",
+              "TiB": "Tebibyte (TiB)"
+            }
+          }
+        }
+      }
+    },
+    "color": {
+      "convert": {
+        "title": "Pengonversi warna",
+        "summary": "Konversi warna antara HEX, RGB, HSL, dan OKLCH, dan lihat kontrasnya dengan putih dan hitam.",
+        "about": "Menerima bentuk CSS: #rgb, #rrggbb (dengan alfa opsional), rgb(), hsl(), dan oklch(), baik dalam sintaks modern yang dipisahkan spasi maupun sintaks koma yang lebih lama. OKLCH adalah ruang warna perseptual: langkah kecerahan yang sama terlihat sama, sehingga cocok untuk palet. Warna di luar rentang sRGB dipotong dan ditandai. Rasio kontras mengikuti WCAG 2.x dan mengabaikan transparansi.",
+        "params": {
+          "color": {
+            "label": "Warna",
+            "placeholder": "#1a73e8, rgb(…), hsl(…), atau oklch(…)"
+          }
+        }
+      },
+      "palette": {
+        "title": "Pembuat palet warna",
+        "summary": "Buat skala gradasi 50–950 atau harmoni warna (komplementer, triadik, dan lainnya) dari satu warna, beserta warna teks yang dibutuhkan setiap gradasi.",
+        "about": "Bekerja dalam OKLCH, ruang warna perseptual, sehingga langkah-langkah skala terlihat berjarak rata dan harmoni mempertahankan kecerahan yang sama. Jika warna terlalu mencolok untuk layar (di luar sRGB), kromanya dikurangi sampai pas, dengan kecerahan dan rona tetap. Setiap contoh warna menyebutkan apakah teks putih atau hitam lebih terbaca di atasnya, dengan rasio kontras WCAG 2.x, sehingga skalanya dapat langsung dipakai dalam sistem desain.",
+        "params": {
+          "color": {
+            "label": "Warna dasar",
+            "placeholder": "#1a73e8, rgb(…), hsl(…), atau oklch(…)"
+          },
+          "scheme": {
+            "label": "Palet",
+            "options": {
+              "scale": "Skala gradasi (50–950)",
+              "complementary": "Komplementer",
+              "analogous": "Analog",
+              "triadic": "Triadik",
+              "split": "Komplementer terbagi",
+              "tetradic": "Tetradik"
+            }
+          }
+        }
+      },
+      "contrast": {
+        "title": "Pemeriksa kontras",
+        "summary": "Periksa rasio kontras dua warna terhadap persyaratan WCAG 2.2 AA dan AAA.",
+        "about": "Memakai rasio kontras WCAG 2.x. Rasionya dipotong, tidak pernah dibulatkan ke atas, sehingga 4,499 tampil sebagai 4,49 dan gagal memenuhi persyaratan 4,5 : 1 sebagaimana mestinya. Teks besar berarti paling sedikit 24 px, atau 18,66 px tebal.",
+        "params": {
+          "foreground": {
+            "label": "Warna teks"
+          },
+          "background": {
+            "label": "Warna latar"
+          }
+        }
+      }
+    },
+    "security": {
+      "hash": {
+        "title": "Pembuat hash",
+        "summary": "Hitung hash SHA-256, SHA-384, SHA-512, SHA-1, atau MD5 dari teks.",
+        "about": "Teks di-hash sebagai UTF-8, persis seperti dimasukkan; jeda baris adalah LF. SHA-1 dan MD5 sudah tidak aman untuk keperluan keamanan dan hanya disediakan untuk memeriksa checksum lama.",
+        "params": {
+          "algorithm": {
+            "label": "Algoritme",
+            "options": {
+              "SHA-256": "SHA-256",
+              "SHA-384": "SHA-384",
+              "SHA-512": "SHA-512",
+              "SHA-1": "SHA-1 (tidak aman, hanya untuk checksum lama)",
+              "MD5": "MD5 (tidak aman, hanya untuk checksum lama)"
+            }
+          },
+          "format": {
+            "label": "Keluaran",
+            "options": {
+              "hex": "Heksadesimal",
+              "base64": "Base64"
+            }
+          }
+        }
+      },
+      "hmac": {
+        "title": "Pembuat HMAC",
+        "summary": "Hitung tanda tangan HMAC dari teks dengan kunci rahasia, memakai SHA-256, SHA-384, SHA-512, atau SHA-1.",
+        "about": "HMAC (RFC 2104) membuktikan bahwa pesan berasal dari seseorang yang mengetahui kuncinya, seperti yang dipakai tanda tangan webhook dan penandatanganan permintaan API. Kunci tidak pernah disimpan, tidak pernah dimasukkan ke tautan berbagi, dan tidak pernah meninggalkan halaman ini. Teks ditandatangani sebagai UTF-8, persis seperti dimasukkan.",
+        "params": {
+          "key": {
+            "label": "Kunci rahasia",
+            "placeholder": "Kunci rahasia Anda"
+          },
+          "keyEncoding": {
+            "label": "Format kunci",
+            "options": {
+              "utf8": "Teks",
+              "hex": "Heksadesimal",
+              "base64": "Base64"
+            }
+          },
+          "algorithm": {
+            "label": "Hash",
+            "options": {
+              "SHA-256": "SHA-256",
+              "SHA-384": "SHA-384",
+              "SHA-512": "SHA-512",
+              "SHA-1": "SHA-1 (lama)"
+            }
+          },
+          "format": {
+            "label": "Keluaran",
+            "options": {
+              "hex": "Heksadesimal",
+              "base64": "Base64"
+            }
+          }
+        }
+      },
+      "password": {
+        "title": "Pembuat kata sandi",
+        "summary": "Buat kata sandi acak yang kuat dengan karakter pilihan Anda.",
+        "about": "Memakai pembangkit bilangan acak kriptografis milik peramban (crypto.getRandomValues), tanpa bias modulo. Kata sandi dibuat di perangkat Anda, tidak pernah disimpan, dan tidak pernah dimasukkan ke tautan. Entropi yang ditampilkan adalah jumlah tebakan yang dibutuhkan penyerang yang mengetahui pengaturan ini, sebagai pangkat dua.",
+        "params": {
+          "length": {
+            "label": "Panjang"
+          },
+          "lower": {
+            "label": "Huruf kecil (a–z)"
+          },
+          "upper": {
+            "label": "Huruf besar (A–Z)"
+          },
+          "digits": {
+            "label": "Angka (0–9)"
+          },
+          "symbols": {
+            "label": "Simbol (!#$%…)"
+          },
+          "avoidAmbiguous": {
+            "label": "Hindari karakter yang mirip (I l 1 O 0 o |)"
+          }
+        }
+      },
+      "passphrase": {
+        "title": "Pembuat frasa sandi",
+        "summary": "Buat frasa sandi yang kuat dan mudah diingat dari kata-kata acak, seperti “ladle-tumble-reverse-oasis-spotty-fernlike”.",
+        "about": "Kata-kata diambil dari EFF Large Wordlist (7.776 kata bahasa Inggris, CC BY 3.0 US, oleh Electronic Frontier Foundation) dengan pembangkit bilangan acak kriptografis milik peramban, tanpa bias modulo. Setiap kata menambah sekitar 12,9 bit entropi, sehingga enam kata memberi sekitar 77 bit: cukup kuat untuk kata sandi utama pengelola kata sandi. Huruf kapital dan angka menambah sedikit kekuatan, tetapi memenuhi situs yang mewajibkannya. Frasa sandi tidak pernah disimpan atau dimasukkan ke tautan.",
+        "params": {
+          "words": {
+            "label": "Kata"
+          },
+          "separator": {
+            "label": "Di antara kata",
+            "options": {
+              "-": "Tanda hubung ( - )",
+              "_20": "Spasi",
+              "_2e": "Titik ( . )",
+              "_": "Garis bawah ( _ )",
+              "_empty": "Tidak ada"
+            }
+          },
+          "capitalize": {
+            "label": "Awali setiap kata dengan huruf kapital"
+          },
+          "number": {
+            "label": "Tambahkan angka pada satu kata"
+          }
+        }
+      },
+      "password-hash": {
+        "title": "Pembuat hash kata sandi",
+        "summary": "Hash kata sandi dengan Argon2id atau bcrypt, atau periksa kata sandi terhadap hash yang ada.",
+        "about": "Argon2id (RFC 9106) adalah pilihan yang disarankan untuk sistem baru; bcrypt umum dipakai di sistem yang sudah ada. Nilai bawaannya adalah batas minimum OWASP: Argon2id dengan memori 19 MiB, 2 putaran, dan 1 jalur, serta bcrypt dengan cost 10. Setiap hash mendapat salt acak 16 byte yang baru, sehingga meng-hash kata sandi yang sama dua kali memberi hasil berbeda; untuk menguji hash, gunakan “Periksa kata sandi”. bcrypt hanya membaca 72 byte pertama kata sandi, sehingga kata sandi yang lebih panjang ditolak, bukan dipotong diam-diam. Berjalan sebagai WebAssembly (hash-wasm) di worker terpisah; kata sandi tidak pernah meninggalkan halaman ini.",
+        "inputLabel": "Kata sandi",
+        "params": {
+          "mode": {
+            "label": "Tindakan",
+            "options": {
+              "hash": "Buat hash",
+              "verify": "Periksa kata sandi terhadap hash"
+            }
+          },
+          "algorithm": {
+            "label": "Algoritme",
+            "options": {
+              "argon2id": "Argon2id (disarankan)",
+              "bcrypt": "bcrypt"
+            }
+          },
+          "memory": {
+            "label": "Memori Argon2 (MiB)"
+          },
+          "iterations": {
+            "label": "Putaran Argon2"
+          },
+          "parallelism": {
+            "label": "Jalur Argon2"
+          },
+          "cost": {
+            "label": "Cost bcrypt"
+          },
+          "hash": {
+            "label": "Hash pembanding",
+            "placeholder": "$argon2id$… atau $2b$…"
+          }
+        }
+      }
+    },
+    "images": {
+      "info": {
+        "title": "Info gambar",
+        "summary": "Lihat format asli gambar, dimensi, rasio aspek, dan detail seperti kedalaman bit, animasi, dan orientasi EXIF.",
+        "about": "Hanya membaca header berkas, sehingga instan bahkan untuk gambar besar dan tidak ada yang didekode. Format ditentukan dari isinya, bukan nama berkas, dan ketidakcocokan dengan klaim berkas ditampilkan. Mendukung PNG (termasuk APNG beranimasi), JPEG (baseline atau progresif, orientasi EXIF), GIF (jumlah bingkai), WebP, BMP, ICO, AVIF, HEIC, TIFF (hanya format), dan SVG (ukuran dari width, height, atau viewBox; skrip ditandai). Berkas hingga 50 MB.",
+        "inputLabel": "Gambar"
+      },
+      "to-base64": {
+        "title": "Gambar ke Base64",
+        "summary": "Ubah gambar menjadi data URL Base64, siap untuk CSS, HTML, atau JSON.",
+        "about": "Jenis media dalam data URL ditentukan dari isi gambar, bukan nama berkasnya. Base64 membuat berkas sekitar sepertiga lebih besar, sehingga data URL cocok untuk gambar kecil seperti ikon; gambar yang lebih besar sebaiknya disajikan sebagai berkas.",
+        "inputLabel": "Gambar",
+        "params": {
+          "format": {
+            "label": "Keluaran",
+            "options": {
+              "url": "Data URL (data:image/…;base64,…)",
+              "base64": "Hanya Base64",
+              "css": "CSS background-image",
+              "html": "Tag HTML <img>"
+            }
+          }
+        }
+      },
+      "from-base64": {
+        "title": "Base64 ke gambar",
+        "summary": "Ubah string Base64 atau data URL kembali menjadi gambar yang dapat Anda lihat dan unduh.",
+        "about": "Menerima data: URL atau Base64 biasa (standar atau aman URL, dengan atau tanpa jeda baris). Jenis gambar dideteksi dari isi yang didekode. Gambar raster ditampilkan pratinjaunya; SVG hanya ditawarkan untuk diunduh, sehingga tidak ada skrip di dalamnya yang dapat berjalan di sini.",
+        "inputLabel": "Base64 atau data URL"
+      }
+    },
+    "isolate": {
+      "timeout": "Dihentikan setelah {{seconds}} dtk: ini akan memakan waktu terlalu lama. Pola dengan pengulangan bersarang, seperti (a+)+, dapat berjalan tanpa akhir pada beberapa masukan."
+    },
+    "library": {
+      "notObject": "Bukan berkas pustaka: seharusnya objek JSON.",
+      "imported": "Alur kerja yang diimpor",
+      "notLibrary": "Bukan berkas pustaka atau alur kerja.",
+      "version": "Versi pustaka {{version}} tidak didukung.",
+      "tooMany": "Satu berkas pustaka dapat memuat paling banyak {{max}} alur kerja.",
+      "untitled": "Alur kerja tanpa judul"
+    },
+    "code": {
+      "number": {
+        "readAs": "Dibaca sebagai {{shown}}.",
+        "forDecimal": "Untuk angka desimal, ketik {{decimal}}."
+      },
+      "adapters": {
+        "pasteTableCsv": "Tempel tabel sebagai CSV atau teks yang dipisahkan tab, dengan baris header.",
+        "typedText": "{{type}} tidak dapat diketik sebagai teks.",
+        "dataUrl": "Bukan data: URL."
+      },
+      "color": {
+        "enterHex": "Masukkan warna heksadesimal seperti #1a73e8 atau #fff",
+        "hexColour": "“{{value}}” bukan warna heksadesimal.",
+        "needed": "{{min}} : 1 diperlukan",
+        "pass": "Lulus",
+        "fail": "Gagal",
+        "contrastRatio": "Rasio kontras",
+        "aaNormal": "AA, teks normal",
+        "aaLarge": "AA, teks besar",
+        "aaGraphics": "AA, komponen antarmuka dan grafik",
+        "aaaNormal": "AAA, teks normal",
+        "aaaLarge": "AAA, teks besar",
+        "number": "“{{text}}” bukan angka dalam {{what}}.",
+        "hue": "“{{text}}” bukan rona.",
+        "enterColourSuch": "Masukkan warna seperti #1a73e8, rgb(26 115 232), hsl(217 82% 51%), atau oklch(0.58 0.19 258).",
+        "needsThreeValues": "{{fn}}() memerlukan tiga nilai.",
+        "outsideGamut": "di luar rentang sRGB: dipotong ke warna terdekat yang dapat ditampilkan",
+        "passText": "Lulus untuk teks (AA)",
+        "largeOnly": "Hanya teks besar (AA)",
+        "failText": "Gagal untuk teks",
+        "hex": "HEX",
+        "rgb": "RGB",
+        "hsl": "HSL",
+        "oklch": "OKLCH",
+        "contrastWhite": "Kontras dengan putih",
+        "contrastBlack": "Kontras dengan hitam",
+        "whiteText": "teks putih {{ratio}}",
+        "whiteLarge": "teks putih {{ratio}}, hanya teks besar",
+        "whiteLow": "teks putih {{ratio}}, terlalu rendah untuk teks",
+        "blackText": "teks hitam {{ratio}}",
+        "blackLarge": "teks hitam {{ratio}}, hanya teks besar",
+        "blackLow": "teks hitam {{ratio}}, terlalu rendah untuk teks",
+        "base": "Dasar",
+        "complement": "Komplemen",
+        "unknownScheme": "Skema “{{scheme}}” tidak dikenal."
+      },
+      "dates": {
+        "date": "Tanggal",
+        "formYyyyMm": "{{what}}: gunakan bentuk YYYY-MM-DD, misalnya 2026-03-31.",
+        "dateCalendar": "{{what}}: {{value}} bukan tanggal yang ada di kalender.",
+        "unknownTimeZone": "Zona waktu “{{q}}” tidak dikenal. Gunakan nama seperti Europe/Paris, America/New_York, atau kota seperti Tokyo.",
+        "timeHourForm": "Waktu: gunakan bentuk 24 jam HH:MM, misalnya 09:30 atau 18:45.",
+        "monday": "Senin",
+        "tuesday": "Selasa",
+        "wednesday": "Rabu",
+        "thursday": "Kamis",
+        "friday": "Jumat",
+        "saturday": "Sabtu",
+        "sunday": "Minggu"
+      },
+      "developer": {
+        "badPercent": "Tidak dapat mendekode: “%” di posisi {{position}} tidak diikuti dua digit heksadesimal.",
+        "notUtf8": "Tidak dapat mendekode: byte yang dikodekan persen bukan UTF-8 yang valid.",
+        "notBase64Character": "Bukan Base64: “{{character}}” bukan karakter Base64.",
+        "basePaddingOnly": "Bukan Base64: padding “=” hanya boleh muncul di akhir.",
+        "baseLengthWrong": "Bukan Base64: panjangnya salah, sehingga beberapa karakter hilang.",
+        "decodedDataBytes": "Data yang didekode ({{length}} byte) bukan teks UTF-8, jadi mungkin berupa berkas atau gambar, bukan teks.",
+        "enterPattern": "Masukkan pola.",
+        "invalidPattern": "Pola tidak valid: {{problem}}",
+        "validBaseUrl": "{{what}} bukan Base64URL yang valid.",
+        "encryptedTokenJwe": "Ini adalah token terenkripsi (JWE): isinya tidak dapat dibaca tanpa kunci.",
+        "jwtHasThree": "JWT memiliki tiga bagian yang dipisahkan titik; yang ini memiliki {{length}}.",
+        "jwtHeader": "header",
+        "jwtPayload": "payload",
+        "notStated": "tidak disebutkan",
+        "algorithm": "Algoritme",
+        "unsignedAnyoneCould": "Tidak ditandatangani: siapa pun bisa menulis token ini",
+        "header": "Header",
+        "payload": "Payload",
+        "issued": "Diterbitkan",
+        "validFrom": "Berlaku sejak",
+        "expires": "Kedaluwarsa",
+        "expired": "Sudah kedaluwarsa",
+        "notExpired": "Belum kedaluwarsa",
+        "notYetValid": "Belum berlaku",
+        "signature": "Tanda tangan",
+        "present": "Ada, tidak diverifikasi",
+        "missing": "Tidak ada",
+        "decodingDoesCheck": "Dekode tidak memeriksa tanda tangan: jangan percayai isinya sampai server Anda memverifikasinya",
+        "enterNumber": "Masukkan angka.",
+        "enterSomeDigits": "Masukkan beberapa digit setelah awalan.",
+        "notDigit": "“{{digit}}” di posisi {{position}} bukan digit dalam basis {{base}}.",
+        "decimalBase": "Desimal (basis 10)",
+        "hexadecimalBase": "Heksadesimal (basis 16)",
+        "octalBase": "Oktal (basis 8)",
+        "binaryBase": "Biner (basis 2)",
+        "base": "Basis {{base}}",
+        "readAs": "Dibaca sebagai",
+        "baseValue": "basis {{base}}",
+        "bitsNegative": "{{bits}} bit, negatif",
+        "bits": "{{bits}} bit"
+      },
+      "calc": {
+        "factorialWhole": "faktorial memerlukan bilangan bulat paling sedikit 0",
+        "factorialLarge": "faktorial dari lebih dari 170 terlalu besar untuk dinyatakan",
+        "tanUndefined": "tan({{x}}) tidak terdefinisi",
+        "divisionByZero": "pembagian dengan nol",
+        "remainderByZero": "sisa pembagian dengan nol",
+        "powerNoResult": "pangkat ini tidak memiliki hasil real",
+        "endsEarly": "ekspresi berakhir terlalu cepat",
+        "oneValue": "{{name}} menerima satu nilai",
+        "noResult": "{{call}} tidak memiliki hasil real",
+        "needsBrackets": "{{name}} memerlukan tanda kurung, seperti {{name}}(2)",
+        "unknownName": "nama “{{name}}” tidak dikenal",
+        "functionName": "“{{name}}” adalah nama fungsi",
+        "empty": "ekspresi kosong",
+        "tooLarge": "hasilnya terlalu besar",
+        "atColumn": "{{problem}} di kolom {{column}}"
+      },
+      "data": {
+        "makeTableJson": "Untuk membuat tabel, JSON harus berupa objek, daftar objek, atau daftar dari daftar.",
+        "noColumn": "{{what}}: tidak ada kolom “{{column}}”. Kolom: {{columns}}.",
+        "filter": "Saringan",
+        "notNumber": "“{{text}}” bukan angka, sehingga tidak dapat dibandingkan dengan {{operator}}.",
+        "unknownCondition": "Kondisi “{{operator}}” tidak dikenal.",
+        "sort": "Urutkan",
+        "columns": "Kolom"
+      },
+      "datetime": {
+        "years_other": "{{n}} tahun",
+        "months_other": "{{n}} bulan",
+        "weeks_other": "{{n}} minggu",
+        "days_other": "{{n}} hari",
+        "listSeparator": ", ",
+        "startDate": "Tanggal mulai",
+        "endDate": "Tanggal akhir",
+        "difference": "Selisih",
+        "endDateBefore": "tanggal akhir sebelum tanggal mulai",
+        "totalDays": "Jumlah hari",
+        "weeksDays": "Minggu dan hari",
+        "totalMonths": "Jumlah bulan",
+        "wholeMonths": "bulan penuh",
+        "weekdaysMondayFriday": "Hari kerja (Senin–Jumat)",
+        "publicHolidaysExcluded": "hari libur nasional tidak dikecualikan",
+        "from": "Dari",
+        "to": "Ke",
+        "included": "disertakan",
+        "notIncluded": "tidak disertakan",
+        "note": "Catatan",
+        "doesNotExist": "{{time}} tidak ada di {{zone}}: jam dimajukan pada saat itu.",
+        "readAsTime": "dibaca sebagai {{time}}",
+        "twice": "{{time}} terjadi dua kali di {{zone}}: jam dimundurkan pada saat itu.",
+        "bothShown": "keduanya ditampilkan",
+        "firstTime": "{{zone}} (kali pertama)",
+        "secondTime": "{{zone}} (kali kedua)",
+        "timeDifference": "Selisih waktu",
+        "none": "tidak ada",
+        "ahead_other": "{{to}} {{hours}} jam lebih awal dari {{from}}",
+        "behind_other": "{{to}} {{hours}} jam lebih lambat dari {{from}}",
+        "utcIso": "UTC (ISO 8601)",
+        "now": "sekarang",
+        "seconds": "detik sejak 1970-01-01 UTC",
+        "milliseconds": "milidetik sejak 1970-01-01 UTC",
+        "microseconds": "mikrodetik sejak 1970-01-01 UTC",
+        "nanoseconds": "nanodetik sejak 1970-01-01 UTC",
+        "enterUnixTimestamp": "Masukkan stempel waktu Unix (seperti 1767225600) atau tanggal dalam bentuk 2026-01-01 atau 2026-01-01T12:00:00Z.",
+        "withOffset": "tanggal dan waktu dengan selisih UTC-nya",
+        "inZone": "tanggal dan waktu di {{zone}}",
+        "timestampOutsideRange": "Stempel waktu ini di luar rentang tanggal yang dapat ditampilkan.",
+        "readAs": "Dibaca sebagai",
+        "unixTimeSeconds": "Waktu Unix (detik)",
+        "unixTimeMilliseconds": "Waktu Unix (milidetik)",
+        "isoUtc": "ISO 8601 (UTC)",
+        "relative": "Relatif"
+      },
+      "images": {
+        "yes": "ya",
+        "no": "tidak",
+        "greyscale": "skala abu-abu",
+        "frames": "ya, {{n}} bingkai",
+        "indexed": "terindeks (palet)",
+        "greyscaleAlpha": "skala abu-abu dengan alfa",
+        "rgbAlpha": "RGB dengan alfa",
+        "type": "tipe {{type}}",
+        "bitDepth": "Kedalaman bit",
+        "bitsPerChannel": "{{bits}} bit per kanal",
+        "colour": "Warna",
+        "interlaced": "Interlace",
+        "adam7": "ya (Adam7)",
+        "animated": "Animasi",
+        "apng": "ya, {{n}} bingkai (APNG)",
+        "jpegFileDamaged": "Berkas JPEG ini rusak: penanda segmen hilang.",
+        "encoding": "Pengodean",
+        "progressive": "progresif",
+        "baseline": "baseline",
+        "ycbcr": "YCbCr (berwarna)",
+        "components": "{{n}} komponen",
+        "exifOrientation": "Orientasi EXIF",
+        "rotated": "ditampilkan berputar, sebagai {{size}}",
+        "flipped": "ditampilkan terbalik atau berputar 180°",
+        "jpegFileHas": "Berkas JPEG ini tidak memiliki header bingkai, sehingga ukurannya tidak dapat dibaca.",
+        "transparency": "Transparansi",
+        "webpFileHas": "Berkas WebP ini memiliki struktur yang tidak dikenal.",
+        "brand": "Merek",
+        "kind": "Jenis",
+        "vector": "vektor: dapat diperbesar ke ukuran berapa pun",
+        "viewbox": "viewBox",
+        "scripts": "Skrip",
+        "svgContainsScripts": "SVG ini berisi skrip atau penangan peristiwa",
+        "bitsPerPixel": "{{bits}} bit per piksel",
+        "imagesFile": "Gambar dalam berkas",
+        "sizeShownFirst": "ukuran yang ditampilkan adalah yang pertama",
+        "notImageSays": "Ini tidak tampak seperti gambar (berkas mengatakan {{type}}): tidak ditemukan header PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, HEIC, TIFF, atau SVG.",
+        "notImage": "Ini tidak tampak seperti gambar: tidak ditemukan header PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, HEIC, TIFF, atau SVG.",
+        "format": "Format",
+        "fileSays": "berkas mengatakan {{type}}",
+        "dimensions": "Dimensi",
+        "aspectRatio": "Rasio aspek",
+        "megapixels": "Megapiksel",
+        "fileSize": "Ukuran berkas",
+        "bytes": "{{n}} byte",
+        "mediaType": "Jenis media",
+        "pasteBaseData": "Tempel Base64 atau data: URL.",
+        "dataUrlBase": "data: URL ini tidak dikodekan Base64; hanya data URL Base64 yang didukung.",
+        "validBase": "Ini bukan Base64 yang valid."
+      },
+      "jsonquery": {
+        "pathCharacter": "Jalur: {{problem}} di karakter {{position}}.",
+        "keyAfterDots": "seharusnya ada kunci setelah “..”",
+        "keyAfterDot": "seharusnya ada kunci setelah “.”",
+        "notClosed": "“[” tidak pernah ditutup",
+        "badBracket": "“[{{inner}}]” bukan indeks, irisan, *, atau kunci berkutip",
+        "unexpected": "karakter tak terduga",
+        "unexpectedChar": "“{{character}}” tak terduga",
+        "nothingKeyIndex": "Tidak ada apa pun di {{path}}: kunci atau indeks itu tidak ada."
+      },
+      "math": {
+        "of": "{{x}}% dari {{y}}",
+        "sayWhatPercentage": "Tidak dapat menyebutkan berapa persen dari 0 suatu angka: pembagian dengan nol tidak memiliki jawaban.",
+        "percentage": "{{x}} adalah persentase ini dari {{y}}",
+        "changeHasPercentage": "Perubahan dari 0 tidak memiliki persentase: setiap perubahan dari nol akan tak terhingga besarnya.",
+        "change": "Perubahan dari {{x}} ke {{y}}",
+        "increase": "kenaikan",
+        "decrease": "penurunan",
+        "noChange": "tidak berubah",
+        "difference": "Selisih",
+        "plus": "{{y}} ditambah {{x}}%",
+        "minus": "{{y}} dikurangi {{x}}%",
+        "unknownCalculation": "Perhitungan “{{mode}}” tidak dikenal.",
+        "valueNumber": "“{{text}}” (nilai ke-{{n}}) bukan angka.",
+        "enterSomeNumbers": "Masukkan beberapa angka.",
+        "needsTwo": "Memerlukan paling sedikit 2 nilai",
+        "count": "Jumlah data",
+        "sum": "Total",
+        "mean": "Rata-rata",
+        "median": "Median",
+        "mode": "Modus",
+        "none": "tidak ada",
+        "appearsOnce": "setiap nilai muncul sekali",
+        "appears": "muncul {{n}} kali",
+        "minimum": "Minimum",
+        "maximum": "Maksimum",
+        "range": "Rentang",
+        "standardDeviationSample": "Simpangan baku (sampel)",
+        "dividesN": "dibagi n − 1",
+        "standardDeviationPopulation": "Simpangan baku (populasi)",
+        "dividesN2": "dibagi n",
+        "varianceSample": "Varians (sampel)",
+        "variancePopulation": "Varians (populasi)",
+        "firstQuartileQ": "Kuartil pertama (Q1)",
+        "thirdQuartileQ": "Kuartil ketiga (Q3)",
+        "interquartileRange": "Jangkauan antarkuartil"
+      },
+      "security": {
+        "keyHexadecimalPairs": "Kunci bukan heksadesimal: gunakan pasangan 0–9 dan a–f.",
+        "keyValidBase": "Kunci bukan Base64 yang valid.",
+        "enterKey": "Masukkan kunci.",
+        "chooseLeastOne": "Pilih paling sedikit satu jenis karakter.",
+        "passwordKindsCharacter": "Kata sandi dengan {{kinds}} jenis karakter memerlukan paling sedikit {{kinds}} karakter.",
+        "couldGeneratePassword": "Tidak dapat membuat kata sandi dengan pengaturan ini.",
+        "enterPassword": "Masukkan kata sandi.",
+        "pasteHashCheck": "Tempel hash untuk memeriksa kata sandi.",
+        "argonArgonBcrypt": "Ini bukan hash Argon2 ($argon2…) atau bcrypt ($2b$…).",
+        "hashCouldRead": "Hash tidak dapat dibaca: {{problem}}",
+        "match": "Cocok: kata sandi benar untuk hash ini.",
+        "noMatch": "Tidak cocok: kata sandi tidak sesuai dengan hash ini.",
+        "bcryptOnlyUses": "bcrypt hanya memakai 72 byte pertama kata sandi. Gunakan kata sandi yang lebih pendek atau Argon2id.",
+        "veryStrong": "Sekitar {{bits}} bit entropi: sangat kuat.",
+        "strong": "Sekitar {{bits}} bit entropi: kuat.",
+        "fair": "Sekitar {{bits}} bit entropi: cukup.",
+        "weak": "Sekitar {{bits}} bit entropi: lemah."
+      },
+      "text": {
+        "enterTextFind": "Masukkan teks yang dicari.",
+        "invalidPattern": "Pola tidak valid: {{problem}}",
+        "words": "Kata",
+        "characters": "Karakter",
+        "charactersWithoutSpaces": "Karakter tanpa spasi",
+        "sentences": "Kalimat",
+        "lines": "Baris",
+        "paragraphs": "Paragraf",
+        "readingTime": "Waktu baca",
+        "minutes": "{{n}} mnt",
+        "underMinute": "kurang dari 1 mnt",
+        "wordsPerMinute": "{{n}} kata per menit"
+      },
+      "xml": {
+        "enterSomeXml": "Masukkan XML.",
+        "xmlDefinesOwn": "XML ini mendefinisikan entitasnya sendiri (<!ENTITY …>), yang tidak dijabarkan alat ini.",
+        "invalidXmlLine": "XML tidak valid: {{problem}} (baris {{line}}, kolom {{column}}).",
+        "badAttributeIn": "“{{name}}” (di {{path}}) tidak dapat menjadi nama atribut XML.",
+        "badAttribute": "“{{name}}” tidak dapat menjadi nama atribut XML.",
+        "badElementIn": "“{{name}}” (di {{path}}) tidak dapat menjadi nama elemen XML.",
+        "badElement": "“{{name}}” tidak dapat menjadi nama elemen XML.",
+        "attributeMustSingle": "Atribut “{{name}}” harus berupa satu nilai, bukan daftar atau objek.",
+        "badRoot": "Elemen akar: “{{name}}” tidak dapat menjadi nama elemen XML.",
+        "badRow": "Elemen baris: “{{name}}” tidak dapat menjadi nama elemen XML."
+      },
+      "yaml": {
+        "suchInfNan": "{{value}} (seperti .inf atau .nan dalam YAML) tidak memiliki padanan JSON.",
+        "enterSomeYaml": "Masukkan YAML.",
+        "couldReadYaml": "Tidak dapat membaca YAML ini.",
+        "invalidYamlLine": "YAML tidak valid: {{problem}} (baris {{line}}, kolom {{column}})."
+      },
+      "csv": {
+        "invalidCsvQuoted": "CSV tidak valid: kolom berkutip yang dimulai di baris {{line}} tidak pernah ditutup."
+      },
+      "json": {
+        "invalidJsonLine": "JSON tidak valid: {{message}} di baris {{line}}, kolom {{column}}.",
+        "endOfInput": "akhir masukan",
+        "unterminated": "string tidak ditutup",
+        "controlCharacter": "jeda baris atau karakter kontrol di dalam string (gunakan \\n)",
+        "invalidUnicode": "escape \\u tidak valid",
+        "invalidEscape": "escape “\\{{escape}}” tidak valid",
+        "tooDeep": "bersarang lebih dari {{max}} tingkat",
+        "expectedName": "seharusnya nama properti dalam tanda kutip ganda, tetapi ditemukan {{found}}",
+        "expectedColon": "seharusnya “:”, tetapi ditemukan {{found}}",
+        "trailingObject": "koma berlebih sebelum “}”",
+        "expectedObject": "seharusnya “,” atau “}”, tetapi ditemukan {{found}}",
+        "trailingArray": "koma berlebih sebelum “]”",
+        "expectedArray": "seharusnya “,” atau “]”, tetapi ditemukan {{found}}",
+        "doubleQuotes": "string harus memakai tanda kutip ganda",
+        "unexpected": "{{found}} tak terduga",
+        "enterSomeJson": "Masukkan JSON.",
+        "afterEnd": "{{found}} tak terduga setelah akhir nilai JSON"
+      },
+      "quantity": {
+        "number": "“{{text}}” bukan angka.",
+        "writeUnitAfter": "Tulis satuan setelah setiap angka, seperti 5 ft 3 in. Satuan di sini: {{known}}.",
+        "unknownUnitUnits": "Satuan “{{written}}” tidak dikenal. Satuan di sini: {{known}}.",
+        "readAs": "Dibaca sebagai {{written}}.",
+        "readAsTotal": "Dibaca sebagai {{written}} = {{total}}.",
+        "writeOneTemperature": "Tulis satu suhu, seperti 98.6 °F. Satuan di sini: {{known}}."
+      },
+      "units": {
+        "unknownUnit": "Satuan “{{unit}}” tidak dikenal.",
+        "belowAbsoluteZero": "{{value}} {{symbol}} di bawah nol mutlak (0 K), sehingga tidak mungkin ada."
+      }
+    },
+    "params": {
+      "number": "{{label}} harus berupa angka",
+      "whole": "{{label}} harus berupa bilangan bulat",
+      "min": "{{label}} paling sedikit {{min}}",
+      "max": "{{label}} paling banyak {{max}}",
+      "oneOf": "{{label}} harus salah satu dari {{values}}",
+      "onOff": "{{label}} harus aktif atau nonaktif",
+      "text": "{{label}} harus berupa teks"
+    },
+    "pipeline": {
+      "unknownTool": "Alat “{{tool}}” tidak dikenal",
+      "noInput": "{{tool}} tidak menerima masukan, sehingga hanya dapat menjadi langkah pertama",
+      "notFirst": "{{tool}} memerlukan {{type}}, yang tidak dapat diketik sebagai teks, sehingga tidak dapat menjadi langkah pertama",
+      "mismatch": "{{tool}} memerlukan {{type}}, tetapi langkah sebelumnya menghasilkan {{given}}",
+      "needs": "{{tool}} memerlukan {{type}}",
+      "unexpected": "Galat tak terduga: {{message}}",
+      "unexpectedBare": "Galat tak terduga"
+    },
+    "share": {
+      "notObject": "Bukan alur kerja: seharusnya objek JSON.",
+      "notWorkflow": "Bukan berkas alur kerja.",
+      "version": "Versi alur kerja {{version}} tidak didukung.",
+      "steps": "Alur kerja memerlukan daftar berisi paling banyak 100 langkah.",
+      "stepTool": "Setiap langkah memerlukan alat.",
+      "damaged": "Tautan ini rusak: alur kerja di dalamnya tidak dapat dibaca."
+    },
+    "types": {
+      "text": "teks",
+      "table": "tabel",
+      "summary": "daftar hasil",
+      "diff": "perbandingan",
+      "json": "JSON",
+      "bytes": "berkas"
+    }
+  },
+  "sisterLinks": {
+    "json-formatter": {
+      "title": "pemformat dan validator JSON"
+    },
+    "yaml-to-json": {
+      "title": "pengonversi YAML ke JSON"
+    },
+    "json-to-yaml": {
+      "title": "pengonversi JSON ke YAML"
+    },
+    "xml-to-json": {
+      "title": "pengonversi XML ke JSON"
+    },
+    "json-to-xml": {
+      "title": "pengonversi JSON ke XML"
+    },
+    "csv-to-json": {
+      "title": "pengonversi CSV ke JSON"
+    },
+    "json-to-csv": {
+      "title": "pengonversi JSON ke CSV"
+    },
+    "xml-to-csv": {
+      "title": "pengonversi XML ke CSV"
+    },
+    "yaml-to-csv": {
+      "title": "pengonversi YAML ke CSV"
+    },
+    "csv-to-xml": {
+      "title": "pengonversi CSV ke XML"
+    },
+    "csv-to-yaml": {
+      "title": "pengonversi CSV ke YAML"
+    },
+    "xml-to-yaml": {
+      "title": "pengonversi XML ke YAML"
+    },
+    "table-to-xml": {
+      "title": "pengonversi CSV ke XML",
+      "does": "mengonversi seluruh berkas CSV ke XML, banyak sekaligus"
+    },
+    "table-to-json": {
+      "title": "pengonversi CSV ke JSON",
+      "does": "mengonversi seluruh berkas CSV ke JSON, banyak sekaligus"
+    },
+    "csv-viewer": {
+      "title": "pengonversi CSV ke Excel",
+      "does": "mengubah seluruh berkas CSV menjadi buku kerja Excel, lengkap dengan nol di depan"
+    },
+    "json-to-table": {
+      "title": "pengonversi JSON ke Excel",
+      "does": "mengubah seluruh berkas JSON menjadi buku kerja Excel"
+    },
+    "table-to-csv": {
+      "title": "pengonversi Excel ke CSV",
+      "does": "mengubah buku kerja Excel menjadi berkas CSV, banyak sekaligus"
+    },
+    "hash-generator": {
+      "title": "kalkulator checksum berkas",
+      "does": "meng-hash berkas berukuran berapa pun secara streaming, banyak sekaligus"
+    },
+    "image-info": {
+      "title": "pemeriksa jenis berkas",
+      "does": "mengenali banyak berkas sekaligus dari isinya, dan menampilkan detail kamera serta lokasi GPS pada foto"
+    }
+  },
+  "licenceList": {
+    "React": {
+      "usedFor": "Antarmuka pengguna"
+    },
+    "React_20DOM": {
+      "usedFor": "Antarmuka pengguna"
+    },
+    "Scheduler": {
+      "usedFor": "Antarmuka pengguna"
+    },
+    "YAML": {
+      "usedFor": "YAML ke JSON dan JSON ke YAML"
+    },
+    "fast-xml-parser": {
+      "usedFor": "XML ke JSON dan JSON ke XML"
+    },
+    "fast-xml-builder": {
+      "usedFor": "JSON ke XML"
+    },
+    "strnum": {
+      "usedFor": "XML"
+    },
+    "anynum": {
+      "usedFor": "XML"
+    },
+    "is-unsafe": {
+      "usedFor": "XML"
+    },
+    "path-expression-matcher": {
+      "usedFor": "XML"
+    },
+    "xml-naming": {
+      "usedFor": "XML"
+    },
+    "_40nodable_2fentities": {
+      "usedFor": "XML"
+    },
+    "hash-wasm": {
+      "usedFor": "Hash kata sandi Argon2id dan bcrypt (WebAssembly)"
+    },
+    "EFF_20Large_20Wordlist": {
+      "usedFor": "Pembuat frasa sandi"
+    }
+  },
+  "library": {
+    "imported": "{{name}} diimpor: {{added}}",
+    "added_other": "{{count}} alur kerja ditambahkan",
+    "skipped_other": "{{count}} sudah ada",
+    "newFavourites_other": "{{count}} favorit baru",
+    "listSeparator": ", ",
+    "end": ".",
+    "notLibrary": "Tidak dapat membaca {{name}}: ini bukan berkas pustaka atau alur kerja.",
+    "crumb": "Pustaka",
+    "title": "Pustaka Anda",
+    "lead": "Alat favorit dan alur kerja yang disimpan. Semuanya hanya disimpan di peramban ini, tidak pernah diunggah. Ekspor untuk menyimpan salinan atau memindahkannya ke peramban lain.",
+    "notPersistent": "Peramban ini tidak mengizinkan situs menyimpan data (penjelajahan pribadi dapat menyebabkan hal ini), sehingga pustaka Anda akan hilang saat halaman ditutup. Ekspor untuk menyimpannya.",
+    "workflows": "Alur kerja yang disimpan",
+    "noWorkflows": "Belum ada. Buat satu di {{builder}} lalu pilih “Simpan”.",
+    "builder": "pembuat alur kerja",
+    "saved": "disimpan {{date}}",
+    "deleted": "“{{name}}” dihapus.",
+    "deleteLabel": "Hapus {{name}}",
+    "delete": "Hapus",
+    "favourites": "Alat favorit",
+    "noFavourites": "Belum ada. Gunakan “Tambahkan ke favorit” di halaman alat mana pun; favorit muncul pertama di beranda.",
+    "removed": "{{tool}} dihapus dari favorit.",
+    "removeLabel": "Hapus {{tool}} dari favorit",
+    "remove": "Hapus",
+    "data": "Data Anda",
+    "sharedSite": "Di bowo-prasetyo.github.io, Unsaid berbagi alamat web dengan Unsent, Intact, dan Plumb, sehingga menghapus data situs itu di peramban Anda akan menghapus apa yang disimpan keempatnya di sana, termasuk pustaka ini. Ekspor menyimpan salinannya.",
+    "export": "Ekspor pustaka",
+    "import": "Impor berkas…",
+    "cleared": "Semua yang disimpan situs ini di peramban ini telah dihapus, termasuk yang disimpan di halaman-halamannya di tab ini.",
+    "confirmClear": "Ya, hapus semuanya",
+    "cancel": "Batal",
+    "clear": "Hapus semua data…",
+    "importHelp": "Mengimpor menambah isi pustaka Anda: tidak ada yang ditimpa. Alat yang baru dipakai tidak diekspor."
+  },
+  "licences": {
+    "title": "Lisensi",
+    "lead": "{{app}} adalah perangkat lunak bebas di bawah {{mpl}}. Anda dapat membaca, mengubah, dan membagikan {{source}}-nya. Aplikasi ini dibangun di atas perangkat lunak sumber terbuka di bawah ini.",
+    "sourceCode": "kode sumber",
+    "included": "Perangkat lunak yang disertakan dalam {{app}}",
+    "texts": "Teks lisensi lengkap ada di {{notices}} (juga {{md}} di kode sumber).",
+    "software": "Perangkat lunak",
+    "version": "Versi",
+    "licence": "Lisensi",
+    "usedFor": "Digunakan untuk",
+    "partOf": "dalam {{name}}",
+    "data": "Setiap alat berjalan di peramban Anda. Tidak ada yang Anda ketik yang dikirim ke server mana pun, dan situs ini menetapkan Content-Security-Policy yang mencegah halaman menghubungi situs lain. Tidak ada cookie, analitik, atau iklan."
+  },
+  "workflowExamples": {
+    "jsonCsv": "JSON → CSV",
+    "csvJson": "CSV → JSON",
+    "emails": "Email dalam teks → CSV"
+  },
+  "workflow": {
+    "addedBetween": "Langkah {{n}} ditambahkan: {{tool}}. Langkah-langkah setelahnya bergeser turun satu.",
+    "added": "Langkah {{n}} ditambahkan: {{tool}}.",
+    "linkCopied": "Tautan disalin. Semuanya ada di dalam tautan itu sendiri; tidak ada yang diunggah.",
+    "linkInAddress": "Tautan sekarang ada di bilah alamat: salin dari sana.",
+    "imported": "{{name}} diimpor.",
+    "notWorkflow": "Tidak dapat membaca {{name}}: ini bukan berkas alur kerja.",
+    "untitled": "Alur kerja tanpa judul",
+    "saved": "“{{name}}” disimpan di pustaka Anda, di peramban ini.",
+    "title": "Pembuat alur kerja",
+    "lead": "Rangkai alat-alat. Setiap langkah bekerja pada hasil langkah sebelumnya, dan setiap hasil diperbarui saat Anda mengetik.",
+    "new": "Alur kerja baru",
+    "orExample": "atau mulai dari contoh:",
+    "examplesLabel": "Contoh:",
+    "replacedNamed": "Perubahan yang belum disimpan pada “{{name}}” telah diganti.",
+    "replaced": "Alur kerja Anda yang belum disimpan telah diganti.",
+    "inputLabel": "Masukan alur kerja",
+    "step": "Langkah {{n}}",
+    "toolFor": "Alat untuk langkah {{n}}",
+    "doesNotFit": "{{tool}} (tidak cocok di sini)",
+    "moveUp": "Pindahkan langkah {{n}} ke atas",
+    "moveDown": "Pindahkan langkah {{n}} ke bawah",
+    "removeStep": "Hapus langkah {{n}}",
+    "openTool": "Buka alat",
+    "waiting": "Menunggu langkah-langkah di atas.",
+    "errorIn": "Galat di langkah {{n}}: {{message}}",
+    "addFirst": "Tambahkan langkah pertama",
+    "addStepHeading": "Tambahkan langkah",
+    "where": "Di mana",
+    "atEnd": "Di akhir",
+    "atStart": "Di awal, sebelum langkah 1",
+    "between": "Di antara langkah {{a}} dan langkah {{b}}",
+    "endOfChain": "Belum ada alat yang menerima {{type}} sebagai masukan, jadi ini adalah akhir rangkaian.",
+    "noneFirst": "Tidak ada alat yang cocok sebelum langkah 1.",
+    "noneBetween": "Tidak ada alat yang cocok di antara langkah {{a}} dan langkah {{b}}: alat itu harus menerima {{type}} dan menghasilkan apa yang diterima langkah {{b}}.",
+    "accepting": "Alat yang menerima {{type}}",
+    "chooseTool": "Pilih alat…",
+    "addStep": "Tambahkan langkah",
+    "saveShare": "Simpan dan bagikan",
+    "name": "Nama",
+    "saveInput": "Simpan masukan bersamanya",
+    "saveChanges": "Simpan perubahan",
+    "saveLibrary": "Simpan ke pustaka",
+    "saveNew": "Simpan sebagai baru",
+    "yourSaved": "Alur kerja Anda yang disimpan",
+    "stayHere": "Alur kerja yang disimpan tetap ada di peramban ini.",
+    "share": "Bagikan",
+    "shareInput": "Sertakan masukan dalam tautan dan berkas",
+    "shareHelp": "Tautan berbagi menyimpan alur kerja setelah “#”, yang tidak pernah dikirim peramban ke server mana pun. Pengaturan rahasia selalu dikeluarkan dari tautan, berkas, dan alur kerja yang disimpan.",
+    "copyLink": "Salin tautan berbagi",
+    "export": "Ekspor sebagai berkas"
+  },
+  "meta": {
+    "description": "Alat gratis untuk teks, pengembang, data, satuan, warna, dan keamanan yang bekerja secara luring dan tidak pernah mengirim apa yang Anda ketik ke mana pun. Rangkai menjadi alur kerja.",
+    "notFound": "Halaman tidak ditemukan · {{app}}",
+    "tagline": "Alat sehari-hari untuk apa yang Anda ketik",
+    "workflowTitle": "Pembuat alur kerja · {{app}}",
+    "workflowDescription": "Rangkai alat menjadi alur kerja: tempel JSON, konversi menjadi tabel, simpan sebagai CSV. Setiap langkah menampilkan hasilnya saat Anda mengetik.",
+    "libraryTitle": "Pustaka Anda · {{app}}",
+    "libraryDescription": "Alat favorit dan alur kerja yang Anda simpan, hanya disimpan di peramban ini.",
+    "licencesTitle": "Lisensi · {{app}}",
+    "licencesDescription": "{{app}} adalah perangkat lunak bebas di bawah Mozilla Public License 2.0. Perangkat lunak sumber terbuka yang disertakannya, beserta versi dan lisensinya.",
+    "toolTitle": "{{tool}}: gratis dan privat · {{app}}"
+  },
+  "storage": {
+    "untitled": "Alur kerja tanpa judul"
+  }
+}
