@@ -54,13 +54,24 @@ A speech bubble sealed with wax, on a plum ink tile. The words are written, but 
 | `public/favicon.svg`, `favicon.ico` | Favicons: a bolder version for 16–32 px (larger bubble and seal, no ring) |
 | `public/icon-192.png`, `icon-512.png` | App icons (web app manifest) |
 | `public/icon-maskable-512.png`, `apple-touch-icon.png` | Full-bleed versions for Android adaptive icons and iOS, which crop the corners themselves |
-| `public/og-image.png` | The social preview (1200 × 630) |
+| `public/og-image.png` | The site's social image (1200 × 630), for links to the app |
+| `docs/brand/social-preview.png` | The GitHub repository's social preview (1280 × 640), for links to the repository |
 
 Rules:
 - Leave clear space around the mark of at least a quarter of its height. Don't use it smaller than 16 px.
 - Don't recolour the tile or the seal, put words, dots or a cursor in the bubble, or add motion lines. The mark is about keeping quiet.
 - Use the small version below 48 px and the standard one above.
 - Next to Unsent, keep both marks the same size. The tile colour is what tells them apart: plum for Unsaid, indigo for Unsent.
+
+## The repository's social preview
+
+`docs/brand/social-preview.png` is what people see when a link to the GitHub repository is shared. Its readers are mostly developers, often seeing it only about 400 px wide, so it shows what Unsaid does rather than repeating the site's image:
+
+- **Left, on paper: the promise.** The lockup, the hero line *Every quick task. Nothing said.* (the seal colour is its one accent), the tagline, and the four things Unsaid is proud of as chips: Instant, Exact, Composable, Private.
+- **Right, on the plum ink: the proof.** A real workflow, JSON → table → CSV, with the real tool names between the steps, and `00123` highlighted in soft plum at every step because it keeps its zeros. It shows Composable and Exact without saying them twice.
+- 1280 × 640, GitHub's recommended size. The type is large enough to read at 400 px wide, and nothing sits within 40 px of the left or right edge, because some sites crop to 1.91:1.
+
+It is drawn by `scripts/make-brand-assets.ts` from `src/brand/brand.ts`, like every brand file, and a test checks its size and the contrast of its colours. GitHub has no API for it, so after it changes, upload it by hand: the repository's **Settings → General → Social preview → Edit → Upload an image…**.
 
 ## The wordmark
 

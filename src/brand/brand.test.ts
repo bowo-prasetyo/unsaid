@@ -19,6 +19,13 @@ describe('brand assets', () => {
     expect(manifest.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true);
   });
 
+  it('the repository social preview is the size GitHub asks for (1280 × 640 PNG, under 1 MB)', () => {
+    const png = readFileSync(new URL('../../docs/brand/social-preview.png', import.meta.url));
+    expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1280, 640]);
+    expect(png.length).toBeLessThan(1024 * 1024);
+  });
+
   it('the wordmark fits inside the lockup', () => {
     const [, ty, s] = LOCKUP.wordmarkTransform.match(/translate\([\d.]+ ([\d.]+)\) scale\(([\d.]+)\)/)!.map(Number);
     expect(ty).toBeGreaterThan(0);
@@ -33,6 +40,8 @@ describe('brand colours', () => {
     expect(css).toContain(`--bg: ${COLORS.paperDeep};`);
     expect(css).toContain(`--bg: ${COLORS.night};`);
     expect(JSON.parse(file('public/manifest.webmanifest')).theme_color).toBe(COLORS.ink);
+    // The artwork's soft plum is the light theme's, so highlights look the same in the app and in images.
+    expect(css).toContain(`--accent-soft: ${COLORS.inkSoft};`);
   });
 });
 
@@ -62,6 +71,19 @@ describe('the family’s colours (docs/BRAND.md)', () => {
   it('keep Unsaid’s ink at least 45° of OKLCH hue from the other inks, the seal and the error red', () => {
     const others = { 'Unsent indigo': '#3542b5', 'Intact Teal': '#0e6467', seal: COLORS.seal, 'error red': '#b42318' };
     for (const [name, hex] of Object.entries(others)) expect(hueGap(COLORS.ink, hex), name).toBeGreaterThanOrEqual(45);
+  });
+
+  it('meet WCAG AA contrast in the social images', () => {
+    const pairs: [string, string, string, number][] = [
+      ['text on paper', COLORS.text, COLORS.paperDeep, 4.5],
+      ['muted on paper', COLORS.muted, COLORS.paperDeep, 4.5],
+      ['seal text on paper (large text)', COLORS.sealText, COLORS.paperDeep, 3],
+      ['ink on soft plum (chips, kept values)', COLORS.ink, COLORS.inkSoft, 4.5],
+      ['text in the cards', COLORS.text, COLORS.paper, 4.5],
+      ['muted in the cards', COLORS.muted, COLORS.paper, 4.5],
+      ['paper on ink (step names)', COLORS.paper, COLORS.ink, 4.5],
+    ];
+    for (const [name, fg, bg, min] of pairs) expect(contrast(fg, bg), name).toBeGreaterThanOrEqual(min);
   });
 
   it('meet WCAG AA contrast in both themes', () => {
