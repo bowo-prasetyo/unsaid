@@ -1,3 +1,4 @@
+import { tm } from '../i18n/messages';
 /**
  * Reading a number typed into a setting.
  *
@@ -47,7 +48,7 @@ export function readNumber(text: string): ReadNumber {
     const digits = `${integer.replace(/\D/g, '')}${fraction ? `.${fraction}` : ''}`;
     const value = (negative ? -1 : 1) * Number(digits);
     const shown = `${negative ? '-' : ''}${digits}`;
-    return { value, note: note ? `Read as ${shown}. ${note}` : `Read as ${shown}.` };
+    return { value, note: note ? `${tm('tools.code.number.readAs', 'Read as {{shown}}.', { shown })} ${note}` : tm('tools.code.number.readAs', 'Read as {{shown}}.', { shown }) };
   };
 
   // English style: thousands separated by commas or spaces, an optional decimal point.
@@ -55,7 +56,7 @@ export function readNumber(text: string): ReadNumber {
   if (english && (COMMAS.test(english[1]!) || SPACES.test(english[1]!))) {
     const [, integer, fraction] = english;
     const ambiguous = fraction === undefined && /^\d{1,3},\d{3}$/.test(integer!);
-    return make(integer!, fraction, ambiguous ? `For a decimal, type ${integer!.replace(',', '.')}.` : undefined);
+    return make(integer!, fraction, ambiguous ? tm('tools.code.number.forDecimal', 'For a decimal, type {{decimal}}.', { decimal: integer!.replace(',', '.') }) : undefined);
   }
 
   // European style: a decimal comma, with thousands separated by dots or spaces (or not at all).

@@ -1,4 +1,5 @@
 /** XML ⇄ JSON with fast-xml-parser, loaded only when these tools run. */
+import { tm } from '../../i18n/messages';
 import { XMLBuilder, XMLParser, XMLValidator } from 'fast-xml-parser';
 import { ToolError } from '../../core/types';
 import type { JsonNode } from '../lib/json';
@@ -13,11 +14,11 @@ function toNode(v: unknown): JsonNode {
 }
 
 export function xmlToJson(text: string, alwaysLists: boolean): JsonNode {
-  if (text.trim() === '') throw new ToolError('Enter some XML.');
+  if (text.trim() === '') throw new ToolError(tm('tools.code.xml.enterSomeXml', 'Enter some XML.'));
   // Entity definitions can expand exponentially ("billion laughs"); this tool does not support them.
-  if (/<!ENTITY/i.test(text)) throw new ToolError('This XML defines its own entities (<!ENTITY …>), which this tool does not expand.');
+  if (/<!ENTITY/i.test(text)) throw new ToolError(tm('tools.code.xml.xmlDefinesOwn', 'This XML defines its own entities (<!ENTITY …>), which this tool does not expand.'));
   const valid = XMLValidator.validate(text);
-  if (valid !== true) throw new ToolError(`Invalid XML: ${valid.err.msg} (line ${valid.err.line}, column ${valid.err.col}).`);
+  if (valid !== true) throw new ToolError(tm('tools.code.xml.invalidXmlLine', 'Invalid XML: {{problem}} (line {{line}}, column {{column}}).', { problem: valid.err.msg, line: valid.err.line, column: valid.err.col }));
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@',
@@ -60,8 +61,16 @@ function checkNames(n: JsonNode, path: string) {
   if (n.t !== 'object') return;
   for (const [k, v] of n.entries) {
     const name = k.startsWith('@') ? k.slice(1) : k;
-    if (k !== '#text' && !NAME.test(name)) throw new ToolError(`“${k}”${path ? ` (in ${path})` : ''} cannot be an XML ${k.startsWith('@') ? 'attribute' : 'element'} name.`);
-    if (k.startsWith('@') && (v.t === 'object' || v.t === 'array')) throw new ToolError(`Attribute “${k}” must be a single value, not a list or an object.`);
+    if (k !== '#text' && !NAME.test(name)) throw new ToolError(
+        k.startsWith('@')
+          ? path
+            ? tm('tools.code.xml.badAttributeIn', '“{{name}}” (in {{path}}) cannot be an XML attribute name.', { name: k, path })
+            : tm('tools.code.xml.badAttribute', '“{{name}}” cannot be an XML attribute name.', { name: k })
+          : path
+            ? tm('tools.code.xml.badElementIn', '“{{name}}” (in {{path}}) cannot be an XML element name.', { name: k, path })
+            : tm('tools.code.xml.badElement', '“{{name}}” cannot be an XML element name.', { name: k }),
+      );
+    if (k.startsWith('@') && (v.t === 'object' || v.t === 'array')) throw new ToolError(tm('tools.code.xml.attributeMustSingle', 'Attribute “{{name}}” must be a single value, not a list or an object.', { name: k }));
     checkNames(v, path ? `${path}.${k}` : k);
   }
 }
@@ -72,7 +81,7 @@ export function jsonToXml(json: JsonNode, declaration: boolean, rootName: string
   // XML has one root element: use the object's only key, or wrap everything.
   const single = json.t === 'object' && json.entries.length === 1 && !json.entries[0]![0].startsWith('@') && json.entries[0]![1].t !== 'array';
   if (!single) {
-    if (!NAME.test(rootName)) throw new ToolError(`“${rootName}” cannot be an XML element name.`);
+    if (!NAME.test(rootName)) throw new ToolError(tm('tools.code.xml.badElement', '“{{name}}” cannot be an XML element name.', { name: rootName }));
     value = { [rootName]: Array.isArray(value) ? { item: value } : value };
   }
   const builder = new XMLBuilder({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', format: true, indentBy: '  ', suppressEmptyNode: true });
@@ -95,9 +104,8 @@ export function xmlElementName(header: string, index: number): string {
 
 /** A table as XML: one row element per row, one child element per column, every value as text. */
 export function tableToXml(table: { columns: string[]; rows: string[][] }, declaration: boolean, rootName: string, rowName: string): string {
-  for (const [what, name] of [['Root', rootName], ['Row', rowName]] as const) {
-    if (!NAME.test(name)) throw new ToolError(`${what} element: “${name}” cannot be an XML element name.`);
-  }
+  if (!NAME.test(rootName)) throw new ToolError(tm('tools.code.xml.badRoot', 'Root element: “{{name}}” cannot be an XML element name.', { name: rootName }));
+  if (!NAME.test(rowName)) throw new ToolError(tm('tools.code.xml.badRow', 'Row element: “{{name}}” cannot be an XML element name.', { name: rowName }));
   const names = table.columns.map(xmlElementName);
   const rows: JsonNode[] = table.rows.map((r) => ({ t: 'object', entries: names.map((n, i): [string, JsonNode] => [n, { t: 'string', v: r[i] ?? '' }]) }));
   const body: JsonNode = rows.length === 0 ? { t: 'string', v: '' } : { t: 'object', entries: [[rowName, { t: 'array', items: rows }]] };

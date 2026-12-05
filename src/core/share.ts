@@ -3,6 +3,7 @@
  * used for exported files and, base64url-encoded, for share links in the URL
  * fragment, which browsers never send to the server.
  */
+import { tm } from '../i18n/messages';
 import { publicParams, sanitizeParams } from './params';
 import type { ToolLookup } from './registry';
 import type { Step } from './pipeline';
@@ -45,14 +46,14 @@ export class WorkflowFormatError extends Error {
  * still opens; parameters are sanitised against the tool's schema.
  */
 export function fromDocument(data: unknown, registry: ToolLookup): WorkflowDocument {
-  if (typeof data !== 'object' || data === null) throw new WorkflowFormatError('Not a workflow: expected a JSON object.');
+  if (typeof data !== 'object' || data === null) throw new WorkflowFormatError(tm('tools.share.notObject', 'Not a workflow: expected a JSON object.'));
   const doc = data as Record<string, unknown>;
-  if (doc.format !== WORKFLOW_FORMAT) throw new WorkflowFormatError('Not a workflow file.');
-  if (doc.version !== WORKFLOW_VERSION) throw new WorkflowFormatError(`Unsupported workflow version ${String(doc.version)}.`);
-  if (!Array.isArray(doc.steps) || doc.steps.length > 100) throw new WorkflowFormatError('A workflow needs a list of at most 100 steps.');
+  if (doc.format !== WORKFLOW_FORMAT) throw new WorkflowFormatError(tm('tools.share.notWorkflow', 'Not a workflow file.'));
+  if (doc.version !== WORKFLOW_VERSION) throw new WorkflowFormatError(tm('tools.share.version', 'Unsupported workflow version {{version}}.', { version: String(doc.version) }));
+  if (!Array.isArray(doc.steps) || doc.steps.length > 100) throw new WorkflowFormatError(tm('tools.share.steps', 'A workflow needs a list of at most 100 steps.'));
   const steps: Step[] = doc.steps.map((raw: unknown) => {
     const s = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
-    if (typeof s.tool !== 'string') throw new WorkflowFormatError('Every step needs a tool.');
+    if (typeof s.tool !== 'string') throw new WorkflowFormatError(tm('tools.share.stepTool', 'Every step needs a tool.'));
     const tool = registry.get(s.tool);
     const params = typeof s.params === 'object' && s.params !== null ? (s.params as Record<string, unknown>) : {};
     return { tool: s.tool, params: tool ? sanitizeParams(tool.params, params) : {} };
@@ -90,7 +91,7 @@ export function decodeFragment(fragment: string, registry: ToolLookup): Workflow
   try {
     json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64Url(match[1]!)));
   } catch {
-    throw new WorkflowFormatError('This link is damaged: the workflow in it could not be read.');
+    throw new WorkflowFormatError(tm('tools.share.damaged', 'This link is damaged: the workflow in it could not be read.'));
   }
   return fromDocument(json, registry);
 }

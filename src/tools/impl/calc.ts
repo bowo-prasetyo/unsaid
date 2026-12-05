@@ -12,6 +12,7 @@
  *   r = 2              assignment; later lines can use r, and ans is the last result
  *   sin(30)            trigonometry in degrees or radians (a setting)
  */
+import { tm } from '../../i18n/messages';
 import { ToolError } from '../../core/types';
 
 type Token = { type: 'num'; value: number; pos: number } | { type: 'id'; value: string; pos: number } | { type: 'op'; value: string; pos: number };
@@ -49,8 +50,8 @@ export interface CalcContext {
 }
 
 function factorial(n: number, pos: number): number {
-  if (!Number.isInteger(n) || n < 0) throw new CalcError('factorial needs a whole number of at least 0', pos);
-  if (n > 170) throw new CalcError('factorial of more than 170 is too large to represent', pos);
+  if (!Number.isInteger(n) || n < 0) throw new CalcError(tm('tools.code.calc.factorialWhole', 'factorial needs a whole number of at least 0'), pos);
+  if (n > 170) throw new CalcError(tm('tools.code.calc.factorialLarge', 'factorial of more than 170 is too large to represent'), pos);
   let r = 1;
   for (let i = 2; i <= n; i++) r *= i;
   return r;
@@ -76,7 +77,7 @@ export function evaluate(src: string, ctx: CalcContext): { value: number; assign
     sin: trig(Math.sin),
     cos: trig(Math.cos),
     tan: (x) => {
-      if (ctx.degrees && ((x % 180) + 180) % 180 === 90) throw new ToolError(`tan(${x}) is undefined`);
+      if (ctx.degrees && ((x % 180) + 180) % 180 === 90) throw new ToolError(tm('tools.code.calc.tanUndefined', 'tan({{x}}) is undefined', { x }));
       return trig(Math.tan)(x);
     },
     asin: (x) => fromRad(Math.asin(x)),
@@ -120,12 +121,12 @@ export function evaluate(src: string, ctx: CalcContext): { value: number; assign
       if (isOp('*') || isOp('/')) {
         i++;
         const r = unary();
-        if (t!.value === '/' && r === 0) throw new CalcError('division by zero', t!.pos);
+        if (t!.value === '/' && r === 0) throw new CalcError(tm('tools.code.calc.divisionByZero', 'division by zero'), t!.pos);
         v = t!.value === '*' ? v * r : v / r;
       } else if (t?.type === 'id' && t.value === 'mod') {
         i++;
         const r = unary();
-        if (r === 0) throw new CalcError('remainder of division by zero', t.pos);
+        if (r === 0) throw new CalcError(tm('tools.code.calc.remainderByZero', 'remainder of division by zero'), t.pos);
         v = ((v % r) + r) % r;
       } else if (startsFactor()) {
         v *= unary(); // implicit multiplication: 2pi, 3(4 + 1)
@@ -143,7 +144,7 @@ export function evaluate(src: string, ctx: CalcContext): { value: number; assign
       const t = tokens[i++]!;
       const exponent = unary(); // right-associative, and 2^-1 works
       const r = base ** exponent;
-      if (Number.isNaN(r)) throw new CalcError('this power has no real result', t.pos);
+      if (Number.isNaN(r)) throw new CalcError(tm('tools.code.calc.powerNoResult', 'this power has no real result'), t.pos);
       return r;
     }
     return base;
@@ -158,7 +159,7 @@ export function evaluate(src: string, ctx: CalcContext): { value: number; assign
   };
   const primary = (): number => {
     const t = peek();
-    if (!t) throw new CalcError('expression ends too early', src.length);
+    if (!t) throw new CalcError(tm('tools.code.calc.endsEarly', 'expression ends too early'), src.length);
     if (t.type === 'num') return i++, t.value;
     if (t.type === 'op' && t.value === '(') {
       i++;
@@ -175,15 +176,15 @@ export function evaluate(src: string, ctx: CalcContext): { value: number; assign
         while (isOp(',')) i++, args.push(expression());
         expect(')');
         const fn = FUNCTIONS[name]!;
-        if (!['min', 'max'].includes(name) && args.length !== 1) throw new CalcError(`${name} takes one value`, t.pos);
+        if (!['min', 'max'].includes(name) && args.length !== 1) throw new CalcError(tm('tools.code.calc.oneValue', '{{name}} takes one value', { name }), t.pos);
         const r = fn(...args);
-        if (Number.isNaN(r)) throw new CalcError(`${name}(${args.join(', ')}) has no real result`, t.pos);
+        if (Number.isNaN(r)) throw new CalcError(tm('tools.code.calc.noResult', '{{call}} has no real result', { call: `${name}(${args.join(', ')})` }), t.pos);
         return r;
       }
-      if (FUNCTIONS[name]) throw new CalcError(`${name} needs brackets, as in ${name}(2)`, t.pos);
+      if (FUNCTIONS[name]) throw new CalcError(tm('tools.code.calc.needsBrackets', '{{name}} needs brackets, as in {{name}}(2)', { name }), t.pos);
       if (ctx.variables.has(t.value)) return ctx.variables.get(t.value)!;
       if (name in CONSTANTS) return CONSTANTS[name]!;
-      throw new CalcError(`unknown name "${t.value}"`, t.pos);
+      throw new CalcError(tm('tools.code.calc.unknownName', 'unknown name "{{name}}"', { name: t.value }), t.pos);
     }
     throw new CalcError(`unexpected "${t.value}"`, t.pos);
   };
@@ -192,13 +193,13 @@ export function evaluate(src: string, ctx: CalcContext): { value: number; assign
   let assigned: string | undefined;
   if (tokens[0]?.type === 'id' && tokens[1]?.type === 'op' && tokens[1].value === '=') {
     assigned = tokens[0].value;
-    if (assigned.toLowerCase() in FUNCTIONS || assigned.toLowerCase() === 'mod') throw new CalcError(`"${assigned}" is a function name`, 0);
+    if (assigned.toLowerCase() in FUNCTIONS || assigned.toLowerCase() === 'mod') throw new CalcError(tm('tools.code.calc.functionName', '"{{name}}" is a function name', { name: assigned }), 0);
     i = 2;
   }
-  if (tokens.length === i) throw new CalcError('expression is empty', src.length);
+  if (tokens.length === i) throw new CalcError(tm('tools.code.calc.empty', 'expression is empty'), src.length);
   const value = expression();
   if (i < tokens.length) throw new CalcError(`unexpected "${tokens[i]!.value}"`, tokens[i]!.pos);
-  if (!Number.isFinite(value)) throw new CalcError('the result is too large', 0);
+  if (!Number.isFinite(value)) throw new CalcError(tm('tools.code.calc.tooLarge', 'the result is too large'), 0);
   if (assigned) ctx.variables.set(assigned, value);
   ctx.variables.set('ans', value);
   return { value, assigned };
@@ -218,7 +219,7 @@ export function calculate(text: string, degrees: boolean, format: (n: number) =>
         const { value } = evaluate(src, ctx);
         return `${src.trimEnd()} = ${format(value)}${comment}`;
       } catch (error) {
-        const msg = error instanceof CalcError ? `${error.message} at column ${error.pos + 1}` : error instanceof Error ? error.message : String(error);
+        const msg = error instanceof CalcError ? tm('tools.code.calc.atColumn', '{{problem}} at column {{column}}', { problem: error.message, column: error.pos + 1 }) : error instanceof Error ? error.message : String(error);
         return `${src.trimEnd()}  ⚠ ${msg}${comment}`;
       }
     })

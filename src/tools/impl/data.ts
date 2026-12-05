@@ -1,4 +1,5 @@
 /** Data tool implementations, loaded when a data tool first runs. */
+import { tm } from '../../i18n/messages';
 import { ToolError, type Table } from "../../core/types";
 import { detectDelimiter, parseCsv } from "../lib/csv";
 import { nodeToCell, parseJson, type JsonNode } from "../lib/json";
@@ -25,7 +26,7 @@ export function jsonToTable(text: string): Table {
   if (records.every((r) => r.t === 'array')) {
     return rectangular([], records.map((r) => (r.t === 'array' ? r.items.map(nodeToCell) : [])));
   }
-  if (!records.every((r) => r.t === 'object')) throw new ToolError('To make a table, the JSON must be an object, a list of objects or a list of lists.');
+  if (!records.every((r) => r.t === 'object')) throw new ToolError(tm('tools.code.data.makeTableJson', 'To make a table, the JSON must be an object, a list of objects or a list of lists.'));
   // Columns: every key, in the order first seen.
   const columns: string[] = [];
   const seen = new Set<string>();
@@ -61,7 +62,7 @@ export function findColumn(table: Table, ref: string, what: string): number {
   const byName = table.columns.findIndex((c) => c.toLowerCase() === r.toLowerCase());
   if (byName >= 0) return byName;
   if (/^\d+$/.test(r) && Number(r) >= 1 && Number(r) <= table.columns.length) return Number(r) - 1;
-  throw new ToolError(`${what}: there is no column “${r}”. Columns: ${table.columns.map((c, i) => c || `#${i + 1}`).join(', ')}.`);
+  throw new ToolError(tm('tools.code.data.noColumn', '{{what}}: there is no column “{{column}}”. Columns: {{columns}}.', { what, column: r, columns: table.columns.map((c, i) => c || `#${i + 1}`).join(', ') }));
 }
 
 export const numeric = (s: string) => (/^\s*-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test(s) ? Number(s) : null);
@@ -79,12 +80,12 @@ export interface TableQuery {
 export function queryTable(table: Table, q: TableQuery): Table {
   let rows = table.rows;
   if (q.filterColumn.trim()) {
-    const col = findColumn(table, q.filterColumn, 'Filter');
+    const col = findColumn(table, q.filterColumn, tm('tools.code.data.filter', 'Filter'));
     const v = q.value.toLowerCase();
     const target = numeric(q.value);
     const compare = (cell: string, test: (a: number, b: number) => boolean) => {
       const n = numeric(cell);
-      if (target === null) throw new ToolError(`“${q.value}” is not a number, so it cannot be compared with ${q.operator}.`);
+      if (target === null) throw new ToolError(tm('tools.code.data.notNumber', '“{{text}}” is not a number, so it cannot be compared with {{operator}}.', { text: q.value, operator: q.operator }));
       return n !== null && test(n, target);
     };
     const tests: Record<string, (cell: string) => boolean> = {
@@ -102,11 +103,11 @@ export function queryTable(table: Table, q: TableQuery): Table {
       'not-empty': (c) => c.trim() !== '',
     };
     const test = tests[q.operator];
-    if (!test) throw new ToolError(`Unknown condition “${q.operator}”.`);
+    if (!test) throw new ToolError(tm('tools.code.data.unknownCondition', 'Unknown condition “{{operator}}”.', { operator: q.operator }));
     rows = rows.filter((r) => test(r[col] ?? ''));
   }
   if (q.sortColumn.trim()) {
-    const col = findColumn(table, q.sortColumn, 'Sort');
+    const col = findColumn(table, q.sortColumn, tm('tools.code.data.sort', 'Sort'));
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
     const dir = q.sortOrder === 'desc' ? -1 : 1;
     rows = [...rows].sort((a, b) => {
@@ -121,6 +122,6 @@ export function queryTable(table: Table, q: TableQuery): Table {
   }
   if (q.limit > 0) rows = rows.slice(0, q.limit);
   if (!q.columns.trim()) return { columns: table.columns, rows };
-  const keep = q.columns.split(',').map((c) => findColumn(table, c, 'Columns'));
+  const keep = q.columns.split(',').map((c) => findColumn(table, c, tm('tools.code.data.columns', 'Columns')));
   return { columns: keep.map((i) => table.columns[i]!), rows: rows.map((r) => keep.map((i) => r[i] ?? '')) };
 }

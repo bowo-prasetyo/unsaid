@@ -170,6 +170,7 @@ main:focus {
 }
 .language-menu {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 0.4rem;
   margin-top: 0.5rem;

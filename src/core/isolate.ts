@@ -7,11 +7,18 @@
  */
 import { runDirect, type ToolRunner } from './pipeline';
 import { ToolError } from './types';
+import { codeLanguage, tm } from '../i18n/messages';
+import { locale } from '../i18n/locale';
 
 export interface IsolateRequest {
   toolId: string;
   input: unknown;
   params: Record<string, unknown>;
+  /** The interface language, and its translations of the tools' messages, so errors are in it. */
+  lang: string;
+  messages?: unknown;
+  /** The locale numbers in messages are written for. */
+  locale: string;
 }
 
 export type IsolateResponse = { ok: true; value: unknown } | { ok: false; message: string; userError: boolean };
@@ -32,7 +39,7 @@ export const runIsolated: ToolRunner = (tool, input, params, signal) => {
     };
     const timer = setTimeout(() => {
       finish();
-      reject(new ToolError(`Stopped after ${timeoutMs / 1000} s: this would take too long. A pattern with nested repetition, such as (a+)+, can take forever on some inputs.`));
+      reject(new ToolError(tm('tools.isolate.timeout', 'Stopped after {{seconds}} s: this would take too long. A pattern with nested repetition, such as (a+)+, can take forever on some inputs.', { seconds: timeoutMs / 1000 })));
     }, timeoutMs);
     signal.addEventListener('abort', onAbort, { once: true });
     worker.onmessage = (event: MessageEvent<IsolateResponse>) => {
@@ -45,6 +52,7 @@ export const runIsolated: ToolRunner = (tool, input, params, signal) => {
       finish();
       reject(new Error(event.message || 'The worker failed to start'));
     };
-    worker.postMessage({ toolId: tool.id, input, params } satisfies IsolateRequest);
+    const { lang, messages } = codeLanguage();
+    worker.postMessage({ toolId: tool.id, input, params, lang, messages: messages?.tools ? { tools: messages.tools } : undefined, locale: locale() } satisfies IsolateRequest);
   });
 };

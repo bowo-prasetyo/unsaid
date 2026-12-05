@@ -3,6 +3,8 @@
  * step's input type must equal the previous step's output type
  * (docs/SPEC.md §5.3).
  */
+import { tm } from '../i18n/messages';
+import { toolTitle, typeName } from '../i18n/toolText';
 import { sanitizeParams } from './params';
 import type { Registry, ToolLookup } from './registry';
 import { canFeed, FROM_TEXT, ToolError, type AnyTool, type ParamValues, type TypedValue, type ValueType } from './types';
@@ -31,14 +33,18 @@ export function checkSteps(steps: readonly Step[], registry: ToolLookup): (strin
     const tool = registry.get(step.tool);
     if (!tool) {
       previous = null;
-      return `Unknown tool "${step.tool}"`;
+      return tm('tools.pipeline.unknownTool', 'Unknown tool "{{tool}}"', { tool: step.tool });
     }
     const expected = previous;
     previous = tool.output;
-    if (tool.input === null) return i === 0 ? null : `${tool.title} takes no input, so it can only be the first step`;
-    if (i === 0) return FROM_TEXT.includes(tool.input) ? null : `${tool.title} needs ${tool.input}, which cannot be typed as text, so it cannot be the first step`;
+    if (tool.input === null) return i === 0 ? null : tm('tools.pipeline.noInput', '{{tool}} takes no input, so it can only be the first step', { tool: toolTitle(tool) });
+    if (i === 0)
+      return FROM_TEXT.includes(tool.input)
+        ? null
+        : tm('tools.pipeline.notFirst', '{{tool}} needs {{type}}, which cannot be typed as text, so it cannot be the first step', { tool: toolTitle(tool), type: typeName(tool.input) });
     if (expected === null) return null;
-    if (!canFeed(expected, tool.input)) return `${tool.title} needs ${tool.input} but the previous step gives ${expected}`;
+    if (!canFeed(expected, tool.input))
+      return tm('tools.pipeline.mismatch', '{{tool}} needs {{type}} but the previous step gives {{given}}', { tool: toolTitle(tool), type: typeName(tool.input), given: typeName(expected) });
     return null;
   });
 }
@@ -85,7 +91,7 @@ export async function runSteps(
       const params = sanitizeParams(tool.params, step.params);
       let value = current;
       if (tool.input !== null && tool.input !== currentType) {
-        if (!options.adapters) throw new ToolError(`${tool.title} needs ${tool.input}`);
+        if (!options.adapters) throw new ToolError(tm('tools.pipeline.needs', '{{tool}} needs {{type}}', { tool: toolTitle(tool), type: typeName(tool.input) }));
         value = i === 0 ? await options.adapters.fromText(tool.input, current as string) : options.adapters.jsonAsText(current as never);
       }
       current = await runner(tool, tool.input === null ? null : value, params, options.signal);
@@ -103,6 +109,6 @@ export async function runSteps(
 /** A message fit for the user. Unexpected errors keep their message but are marked as such. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ToolError) return error.message;
-  if (error instanceof Error) return `Unexpected error: ${error.message}`;
-  return 'Unexpected error';
+  if (error instanceof Error) return tm('tools.pipeline.unexpected', 'Unexpected error: {{message}}', { message: error.message });
+  return tm('tools.pipeline.unexpectedBare', 'Unexpected error');
 }

@@ -85,17 +85,20 @@ export class Catalogue<T extends CatalogueEntry = CatalogueEntry> {
   }
 
   /**
-   * Catalogue search over title, summary, slug and keywords. Every word must
+   * Catalogue search over title, summary, slug and keywords (and, given `translated`, the title
+   * and summary in the reader's language). Every word must
    * match somewhere; results are ordered by where they matched (title first,
    * then keywords, then the summary), keeping catalogue order for ties.
    */
-  search(query: string): T[] {
+  search(query: string, translated?: (t: T) => [title: string, summary: string]): T[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length === 0) return this.list();
     const scored = this.list().flatMap((t, index) => {
-      const title = t.title.toLowerCase();
+      // The English and, when the page is in another language, the reader's words: either finds it.
+      const [tTitle, tSummary] = translated?.(t) ?? [t.title, t.summary];
+      const title = (tTitle === t.title ? t.title : `${t.title}\n${tTitle}`).toLowerCase();
       const keywords = [t.slug, ...(t.keywords ?? [])].join(' ').toLowerCase();
-      const summary = t.summary.toLowerCase();
+      const summary = (tSummary === t.summary ? t.summary : `${t.summary}\n${tSummary}`).toLowerCase();
       let score = 0;
       for (const w of words) {
         if (new RegExp(`(^|\\W)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(title)) score += 8;

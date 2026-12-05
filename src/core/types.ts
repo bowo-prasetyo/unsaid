@@ -28,6 +28,8 @@ export interface SummaryItem {
   value: string;
   /** Optional note shown next to the value, e.g. "Pass" or "Fail". */
   note?: string;
+  /** Colours the note: a check that passed or failed. */
+  tone?: 'pass' | 'fail';
   /** Show the value in a monospace block, keeping line breaks (JSON, code). */
   code?: boolean;
   /** A CSS color to show as a swatch next to the value. */
@@ -199,6 +201,11 @@ export interface ToolDef<I extends ValueType | null, O extends ValueType> {
    * expression that backtracks catastrophically (docs/SPEC.md §5.4).
    */
   isolate?: { timeoutMs: number };
+  /**
+   * Words the tool's code shows that come from data, such as unit names, by key. Translators get
+   * them under tools.<id>.words.<key> (scripts/make-messages.mjs); the code looks them up with tm.
+   */
+  words?: Readonly<Record<string, string>>;
   /** A one-line hint computed from the parameters, e.g. a password's entropy. */
   hint?: (params: ParamValues) => string | null;
   run: (input: I extends ValueType ? ValueMap[I] : null, params: ParamValues, ctx: RunContext) => ValueMap[O] | Promise<ValueMap[O]>;

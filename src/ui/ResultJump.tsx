@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react';
+import { useT } from '../i18n/i18n';
 
 /**
  * A floating "See the result ↓" button, shown while there is a result (or
@@ -11,6 +12,7 @@ import { useEffect, useState, type RefObject } from 'react';
  * keyboard and screen reader users land there too.
  */
 export function ResultJump({ panel, heading, active, error }: { panel: RefObject<HTMLElement | null>; heading: RefObject<HTMLElement | null>; active: boolean; error: boolean }) {
+  const t = useT();
   const [below, setBelow] = useState(false);
   useEffect(() => {
     const el = panel.current;
@@ -28,7 +30,7 @@ export function ResultJump({ panel, heading, active, error }: { panel: RefObject
   };
   return (
     <button type="button" className="result-jump primary" onClick={go}>
-      {error ? 'See the error' : 'See the result'} <span aria-hidden="true">↓</span>
+      {error ? t('resultJump.error') : t('resultJump.result')} <span aria-hidden="true">↓</span>
     </button>
   );
 }

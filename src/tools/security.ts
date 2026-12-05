@@ -1,3 +1,4 @@
+import { tm } from '../i18n/messages';
 import { defineTool, type ParamValues } from '../core/types';
 import { charsets } from './lib/passwords';
 
@@ -96,8 +97,7 @@ export const passwordGenerator = defineTool({
     const pool = charsets(params).join('').length;
     if (pool === 0) return null;
     const bits = Math.floor(Number(params.length) * Math.log2(pool));
-    const strength = bits >= 100 ? 'very strong' : bits >= 75 ? 'strong' : bits >= 50 ? 'fair' : 'weak';
-    return `About ${bits} bits of entropy: ${strength}.`;
+    return entropyHint(bits);
   },
   run: async (_input, params) => (await impl()).generatePassword(params),
 });
@@ -135,11 +135,18 @@ export const passphraseGenerator = defineTool({
   ],
   hint: (params) => {
     const bits = Math.floor(Number(params.words) * Math.log2(7776) + (params.number ? Math.log2(10 * Number(params.words)) : 0));
-    const strength = bits >= 100 ? 'very strong' : bits >= 75 ? 'strong' : bits >= 50 ? 'fair' : 'weak';
-    return `About ${bits} bits of entropy: ${strength}.`;
+    return entropyHint(bits);
   },
   run: async (_input, params) => (await impl()).generatePassphrase(Number(params.words), String(params.separator), params.capitalize === true, params.number === true),
 });
+
+/** "About 77 bits of entropy: strong." */
+function entropyHint(bits: number): string {
+  if (bits >= 100) return tm('tools.code.security.veryStrong', 'About {{bits}} bits of entropy: very strong.', { bits });
+  if (bits >= 75) return tm('tools.code.security.strong', 'About {{bits}} bits of entropy: strong.', { bits });
+  if (bits >= 50) return tm('tools.code.security.fair', 'About {{bits}} bits of entropy: fair.', { bits });
+  return tm('tools.code.security.weak', 'About {{bits}} bits of entropy: weak.', { bits });
+}
 
 const argon = (v: ParamValues) => v.mode === 'hash' && v.algorithm === 'argon2id';
 

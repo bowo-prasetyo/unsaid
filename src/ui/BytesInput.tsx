@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { Bytes } from '../core/types';
 import { UNSENT_URL } from './sister';
 import { formatBytes } from './ValueView';
+import { useT } from '../i18n/i18n';
+import { T } from './T';
 
 /** Largest file a bytes tool accepts: these are single-file inspection tools; batches belong to Unsent. */
 export const MAX_BYTES = 50 * 1024 * 1024;
@@ -11,6 +13,7 @@ export const MAX_BYTES = 50 * 1024 * 1024;
  * the page. Pasting works anywhere on the page except in a text field.
  */
 export function BytesInput({ label, value, onChange }: { label: string; value: Bytes | null; onChange: (b: Bytes) => void }) {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +22,7 @@ export function BytesInput({ label, value, onChange }: { label: string; value: B
   const take = async (file: File | null | undefined) => {
     if (!file) return;
     if (file.size > MAX_BYTES) {
-      setError(`${file.name} is ${formatBytes(file.size)}; this tool takes files up to ${formatBytes(MAX_BYTES)}.`);
+      setError(t('bytesInput.tooBig', { name: file.name, size: formatBytes(file.size), max: formatBytes(MAX_BYTES) }));
       return;
     }
     setError(null);
@@ -56,18 +59,18 @@ export function BytesInput({ label, value, onChange }: { label: string; value: B
       }}
     >
       <button type="button" className="primary" onClick={() => input.current?.click()} aria-describedby={`${id}-help`}>
-        Choose {label.toLowerCase()}…
+        {t('bytesInput.choose', { what: label.toLowerCase() })}
       </button>
       <input ref={input} type="file" hidden onChange={(e) => void take(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
       <p id={`${id}-help`} className="help">
-        or drop it here, or paste it (Ctrl+V). It is read on this device, never uploaded.
+        {t('bytesInput.help')}
       </p>
       <p role="status" className="muted">
-        {value ? `${value.name ?? 'File'}: ${formatBytes(value.bytes.length)}` : ''}
+        {value ? `${value.name ?? t('toolPage.file')}: ${formatBytes(value.bytes.length)}` : ''}
       </p>
       {error && (
         <p className="error" role="alert">
-          {error} For large files, use <a href={UNSENT_URL}>Unsent</a>, the sister app for files.
+          {error} <T k="bytesInput.useUnsent" p={{ unsent: <a href={UNSENT_URL}>Unsent</a> }} />
         </p>
       )}
     </div>

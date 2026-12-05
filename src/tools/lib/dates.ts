@@ -3,6 +3,7 @@
  * as days since 1970-01-01 (proleptic Gregorian calendar); time zone rules
  * come from the browser's own database through Intl. docs/SPEC.md §7.5.
  */
+import { tm } from '../../i18n/messages';
 import { ToolError } from '../../core/types';
 
 export interface PlainDate {
@@ -40,11 +41,12 @@ export const weekday = (days: number) => (((days + 3) % 7) + 7) % 7;
 
 export const formatDate = (d: PlainDate) => `${String(d.year).padStart(4, '0')}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 
-export function parseDate(text: string, what = 'Date'): PlainDate {
+/** `what` names the field in the reader's language ("Start date"); "Date" when not given. */
+export function parseDate(text: string, what = tm('tools.code.dates.date', 'Date')): PlainDate {
   const m = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(text);
-  if (!m) throw new ToolError(`${what}: use the form YYYY-MM-DD, for example 2026-03-31.`);
+  if (!m) throw new ToolError(tm('tools.code.dates.formYyyyMm', '{{what}}: use the form YYYY-MM-DD, for example 2026-03-31.', { what }));
   const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) throw new ToolError(`${what}: ${text.trim()} is not a date in the calendar.`);
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) throw new ToolError(tm('tools.code.dates.dateCalendar', '{{what}}: {{value}} is not a date in the calendar.', { what, value: text.trim() }));
   return { year, month, day };
 }
 
@@ -104,7 +106,7 @@ export function resolveTimeZone(input: string): string {
   try {
     return new Intl.DateTimeFormat('en-US', { timeZone: q }).resolvedOptions().timeZone;
   } catch {
-    throw new ToolError(`Unknown time zone “${q}”. Use a name such as Europe/Paris, America/New_York or a city such as Tokyo.`);
+    throw new ToolError(tm('tools.code.dates.unknownTimeZone', 'Unknown time zone “{{q}}”. Use a name such as Europe/Paris, America/New_York or a city such as Tokyo.', { q }));
   }
 }
 
@@ -153,7 +155,7 @@ export function instantsForWallClock(zone: string, wall: number): number[] {
 
 export function parseTime(text: string): number {
   const m = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/.exec(text);
-  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59 || Number(m[3] ?? 0) > 59) throw new ToolError('Time: use the 24-hour form HH:MM, for example 09:30 or 18:45.');
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59 || Number(m[3] ?? 0) > 59) throw new ToolError(tm('tools.code.dates.timeHourForm', 'Time: use the 24-hour form HH:MM, for example 09:30 or 18:45.'));
   return Number(m[1]) * 3_600_000 + Number(m[2]) * 60_000 + Number(m[3] ?? 0) * 1000;
 }
 
@@ -167,4 +169,22 @@ export function formatWall(wall: number): string {
   return `${formatDate(fromDays(days))} ${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}${sec ? `:${String(sec).padStart(2, '0')}` : ''}`;
 }
 
-export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** A day of the week's name in the reader's language, 0 being Monday (as weekday() counts). */
+export function weekdayName(day: number): string {
+  switch (day) {
+    case 0:
+      return tm('tools.code.dates.monday', 'Monday');
+    case 1:
+      return tm('tools.code.dates.tuesday', 'Tuesday');
+    case 2:
+      return tm('tools.code.dates.wednesday', 'Wednesday');
+    case 3:
+      return tm('tools.code.dates.thursday', 'Thursday');
+    case 4:
+      return tm('tools.code.dates.friday', 'Friday');
+    case 5:
+      return tm('tools.code.dates.saturday', 'Saturday');
+    default:
+      return tm('tools.code.dates.sunday', 'Sunday');
+  }
+}

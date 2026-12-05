@@ -17,14 +17,18 @@ import { recordRecent, toggleFavourite, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
 import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './ValueView';
 import { receiveFile, takeReceiveToken } from '../family/handoff';
+import { useT } from '../i18n/i18n';
+import { toolAbout, toolInputLabel, toolSummary, toolTitle } from '../i18n/toolText';
+import { T } from './T';
 
 export function ToolPage({ tool }: { tool: AnyTool }) {
   // Keyed by tool id in App, so state resets when moving between tools.
+  const t = useT();
   const [input, setInput] = useState('');
   const [bytes, setBytes] = useState<Bytes | null>(null);
   const [params, setParams] = useState<ParamValues>(() => defaultParams(tool.params));
   const [nonce, setNonce] = useState(0);
-  const errors = paramErrors(tool.params, params);
+  const errors = paramErrors(tool.params, params, tool.id);
   const valid = Object.keys(errors).length === 0;
   const id = useId();
   const { library, loaded } = useLibrary();
@@ -70,7 +74,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   );
   const undoBytes = useUndo<Bytes | null>(bytes, setBytes, (v) => v === null);
   const textFile = useTextFile((text, name) => {
-    undoInput.replacing({ input: text, params }, `Opened ${name}.`);
+    undoInput.replacing({ input: text, params }, t('toolPage.opened', { name }));
     setInput(text);
   });
 
@@ -84,7 +88,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
     void receiveFile('unsaid', token).then((file) => {
       if (!live) return;
       if (file) void takeFile.current.take(file);
-      else takeFile.current.showError('The file couldn’t be brought over from Unsent (its tab may have been closed). Open it here instead.');
+      else takeFile.current.showError(t('toolPage.handoffFailed'));
     });
     return () => {
       live = false;
@@ -93,49 +97,53 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   const resultPanel = useRef<HTMLElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const shown = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
+  const title = toolTitle(tool);
+  const inputLabel = toolInputLabel(tool);
+  const about = toolAbout(tool);
+  const resultLabel = t('toolPage.resultLabel', { tool: title });
   const workflowLink = workflowPath(encodeFragment(toDocument([{ tool: tool.id, params: publicParams(tool.params, params) }], { get: (id) => (id === tool.id ? tool : undefined) })));
 
   return (
     <article className="tool">
-      <nav aria-label="Breadcrumb" className="breadcrumb">
-        <Link href={homePath()}>All tools</Link> <span aria-hidden="true">›</span> {categoryTitle(tool.category)}
+      <nav aria-label={t('toolPage.breadcrumb')} className="breadcrumb">
+        <Link href={homePath()}>{t('toolPage.allTools')}</Link> <span aria-hidden="true">›</span> {categoryTitle(tool.category)}
       </nav>
       <div className="title-row">
-        <h1>{tool.title}</h1>
+        <h1>{title}</h1>
         <button type="button" className="favourite" aria-pressed={favourite} disabled={!loaded} onClick={() => void toggleFavourite(tool.id)}>
-          <span aria-hidden="true">{favourite ? '★' : '☆'}</span> {favourite ? 'Favourite' : 'Add to favourites'}
+          <span aria-hidden="true">{favourite ? '★' : '☆'}</span> {favourite ? t('toolPage.favourite') : t('toolPage.addFavourite')}
         </button>
       </div>
-      <p className="lead">{tool.summary}</p>
+      <p className="lead">{toolSummary(tool)}</p>
 
       <div className="workspace">
         <section className="panel" aria-labelledby={`${id}-in`}>
-          <h2 id={`${id}-in`}>{tool.input === null ? 'Settings' : 'Input'}</h2>
+          <h2 id={`${id}-in`}>{tool.input === null ? t('toolPage.settings') : t('toolPage.input')}</h2>
           {tool.input === 'bytes' && (
             <>
-              <BytesInput label={tool.inputLabel ?? 'File'} value={bytes} onChange={setBytes} />
+              <BytesInput label={inputLabel ?? t('toolPage.file')} value={bytes} onChange={setBytes} />
               <div className="actions">
                 {tool.example && (
                   <button
                     type="button"
                     onClick={() => {
                       const next = fromDataUrl(tool.example!, 'example');
-                      undoBytes.replacing(next, 'Replaced with the example.');
+                      undoBytes.replacing(next, t('toolPage.replacedExample'));
                       setBytes(next);
                     }}
                   >
-                    Try an example
+                    {t('toolPage.tryExample')}
                   </button>
                 )}
                 {bytes && (
                   <button
                     type="button"
                     onClick={() => {
-                      undoBytes.replacing(null, 'File cleared.');
+                      undoBytes.replacing(null, t('toolPage.fileCleared'));
                       setBytes(null);
                     }}
                   >
-                    Clear
+                    {t('toolPage.clear')}
                   </button>
                 )}
               </div>
@@ -145,7 +153,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           {tool.input !== null && tool.input !== 'bytes' && (
             <>
               <label htmlFor={`${id}-input`} className={tool.input === 'text' ? 'visually-hidden' : undefined}>
-                {tool.inputLabel ?? (tool.input === 'table' ? 'Table as CSV or tab-separated text, with a header row' : tool.input === 'json' ? 'JSON' : 'Input')}
+                {inputLabel ?? (tool.input === 'table' ? t('toolPage.tableLabel') : tool.input === 'json' ? 'JSON' : t('toolPage.input'))}
               </label>
               <textarea
                 ref={inputBox}
@@ -154,7 +162,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 spellCheck={false}
-                placeholder={tool.inputLabel ? `Paste, type or drop ${tool.inputLabel.toLowerCase()} here` : tool.input === 'table' ? 'name,city\nAda,London' : 'Paste, type or drop a text file here'}
+                placeholder={inputLabel ? t('toolPage.placeholderFor', { what: inputLabel.toLowerCase() }) : tool.input === 'table' ? t('toolPage.tablePlaceholder') : t('toolPage.placeholder')}
                 rows={10}
                 {...textFile.dropProps}
               />
@@ -164,12 +172,12 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
                     type="button"
                     onClick={() => {
                       const next = { input: tool.example!, params: tool.exampleParams ? { ...params, ...tool.exampleParams } : params };
-                      undoInput.replacing(next, 'Replaced with the example.');
+                      undoInput.replacing(next, t('toolPage.replacedExample'));
                       setInput(next.input);
                       setParams(next.params);
                     }}
                   >
-                    Try an example
+                    {t('toolPage.tryExample')}
                   </button>
                 )}
                 {textFile.openButton}
@@ -177,13 +185,13 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
                   <button
                     type="button"
                     onClick={() => {
-                      undoInput.replacing({ input: '', params }, 'Input cleared.');
+                      undoInput.replacing({ input: '', params }, t('toolPage.inputCleared'));
                       setInput('');
                       // The button goes away with the text, so focus goes back to the box.
                       inputBox.current?.focus();
                     }}
                   >
-                    Clear
+                    {t('toolPage.clear')}
                   </button>
                 )}
               </div>
@@ -191,46 +199,46 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
               {textFile.errorView}
             </>
           )}
-          <ParamForm idPrefix={id} defs={tool.params} values={params} errors={errors} onChange={setParams} />
+          <ParamForm idPrefix={id} toolId={tool.id} defs={tool.params} values={params} errors={errors} onChange={setParams} />
           {hint && <p className="hint">{hint}</p>}
           {restored && <RestoredNote onDone={() => setRestored(false)} deps={[input, params]} />}
         </section>
 
         <section ref={resultPanel} className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
           <h2 ref={resultHeading} id={`${id}-out`} tabIndex={-1}>
-            Result
+            {t('toolPage.result')}
           </h2>
           {state.status === 'error' ? (
-            <Failure message={state.message} previous={state.previous} label={`${tool.title} result`} />
+            <Failure message={state.message} previous={state.previous} label={resultLabel} />
           ) : shown ? (
             <>
-              <ValueView value={shown} label={`${tool.title} result`} />
+              <ValueView value={shown} label={resultLabel} />
               <div className="actions">
                 {tool.random && (
                   <button type="button" className="primary" onClick={() => setNonce((n) => n + 1)}>
-                    Generate again
+                    {t('toolPage.generateAgain')}
                   </button>
                 )}
               </div>
               <ValueActions value={shown} fileName={tool.slug} unsent={sendsToUnsent(shown, tool.category)} />
             </>
           ) : (
-            <p className="muted">{valid ? 'The result appears here as you type.' : 'Fix the settings to see a result.'}</p>
+            <p className="muted">{valid ? t('toolPage.resultHere') : t('toolPage.fixSettings')}</p>
           )}
-          <Announce text={state.status === 'error' ? `Error: ${state.message}` : ''} />
+          <Announce text={state.status === 'error' ? t('toolPage.error', { message: state.message }) : ''} />
         </section>
         <ResultJump panel={resultPanel} heading={resultHeading} active={state.status === 'error' || shown !== undefined} error={state.status === 'error'} />
       </div>
 
-      {tool.about && (
+      {about && (
         <section className="about" aria-labelledby={`${id}-about`}>
-          <h2 id={`${id}-about`}>About this tool</h2>
-          <p>{tool.about}</p>
+          <h2 id={`${id}-about`}>{t('toolPage.about')}</h2>
+          <p>{about}</p>
         </section>
       )}
       <UnsentLinkNote slug={tool.slug} />
       <p>
-        <Link href={workflowLink}>Use this tool in a workflow</Link>
+        <Link href={workflowLink}>{t('toolPage.useInWorkflow')}</Link>
       </p>
     </article>
   );
@@ -251,7 +259,7 @@ export function RestoredNote({ onDone, deps }: { onDone: () => void; deps: reado
   }, deps);
   return (
     <p className="muted restored" role="status">
-      What you had here earlier in this tab is back. It is kept in this tab only, until you close it.
+      <T k="toolPage.restored" />
     </p>
   );
 }

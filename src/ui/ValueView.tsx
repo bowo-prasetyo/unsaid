@@ -3,15 +3,17 @@ import type { Bytes, SummaryItem, TypedValue } from '../core/types';
 import { formatNumber, valueToClipboard, valueToFile } from '../core/values';
 import { canHandOff, handOff } from '../family/handoff';
 import { stringifyJson } from '../tools/lib/json';
+import { t, useT } from '../i18n/i18n';
 
 const MAX_ROWS = 500;
 
 export function ValueView({ value, label }: { value: TypedValue; label: string }) {
+  useT(); // renders again when the language changes
   switch (value.type) {
     case 'text':
       return (
-        <pre className="output-text" tabIndex={0} aria-label={label}>
-          {value.value === '' ? <span className="muted">(empty)</span> : value.value}
+        <pre className="output-text" tabIndex={0} aria-label={label} translate="no">
+          {value.value === '' ? <span className="muted">{t('result.empty')}</span> : value.value}
         </pre>
       );
     case 'summary':
@@ -22,8 +24,8 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
       const changes = ops.filter((o, i) => o.op !== 'equal' && !(o.op === 'insert' && ops[i - 1]?.op === 'delete')).length;
       return (
         <div className={`diff diff-${granularity}`} tabIndex={0} role="region" aria-label={label}>
-          <p className="muted diff-summary">{changes === 0 ? 'No differences.' : `${changes} ${changes === 1 ? 'change' : 'changes'}. Removed text is struck through, added text is underlined.`}</p>
-          <pre>
+          <p className="muted diff-summary">{changes === 0 ? t('result.noDifferences') : t('result.changes', { count: changes })}</p>
+          <pre translate="no">
             {ops.map((o, i) =>
               o.op === 'equal' ? (
                 <span key={i}>{o.text}</span>
@@ -39,7 +41,7 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
     }
     case 'json':
       return (
-        <pre className="output-text" tabIndex={0} aria-label={label}>
+        <pre className="output-text" tabIndex={0} aria-label={label} translate="no">
           {stringifyJson(value.value, { indent: '  ' })}
         </pre>
       );
@@ -48,11 +50,11 @@ export function ValueView({ value, label }: { value: TypedValue; label: string }
     case 'table': {
       const { columns, rows } = value.value;
       return (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
+        // What a tool outputs is data, the same in every language: translate="no" keeps browser translators off it too.
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={label} translate="no">
           <table>
-            <caption className="muted">
-              {rows.length === 1 ? '1 row' : `${rows.length.toLocaleString('en-US')} rows`}
-              {rows.length > MAX_ROWS ? `, showing the first ${MAX_ROWS}. Copy and Download include every row.` : ''}
+            <caption className="muted" translate="yes">
+              {rows.length > MAX_ROWS ? t('result.rowsShowing', { count: rows.length, shown: MAX_ROWS }) : t('result.rows', { count: rows.length })}
             </caption>
             <thead>
               <tr>
@@ -102,6 +104,7 @@ export function sendsToPlumb(value: TypedValue): boolean {
 
 /** Copy and Download buttons for a result, and "Open in Unsent" or "Open in Plumb" where they can take it further. */
 export function ValueActions({ value, fileName, unsent = false }: { value: TypedValue; fileName: string; unsent?: boolean }) {
+  const t = useT();
   const plumb = sendsToPlumb(value);
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [sendProblem, setSendProblem] = useState<string | null>(null);
@@ -109,7 +112,7 @@ export function ValueActions({ value, fileName, unsent = false }: { value: Typed
     const file = valueToFile(value, fileName);
     const result = handOff(app, new File([file.content], file.name, { type: file.type }));
     const name = app === 'unsent' ? 'Unsent' : 'Plumb';
-    setSendProblem(result === 'blocked' ? `Your browser blocked the new tab. Allow pop-ups for this site, or download the file and open it in ${name}.` : result === 'unsupported' ? `This copy of Unsaid can’t hand files to ${name}: download the file and open it there.` : null);
+    setSendProblem(result === 'blocked' ? t('result.popupBlocked', { app: name }) : result === 'unsupported' ? t('result.cantHandOff', { app: name }) : null);
   };
   const text = valueToClipboard(value);
   const copy = async () => {
@@ -134,33 +137,35 @@ export function ValueActions({ value, fileName, unsent = false }: { value: Typed
     <div className="actions">
       {text !== null && (
         <button type="button" onClick={copy}>
-          {value.type === 'summary' ? 'Copy all' : 'Copy'}
+          {value.type === 'summary' ? t('result.copyAll') : t('result.copy')}
         </button>
       )}
       <button type="button" onClick={download}>
-        Download {value.type === 'table' ? 'CSV' : value.type === 'json' ? 'JSON' : value.type === 'bytes' ? 'file' : ''}
+        {value.type === 'table' ? t('result.downloadCsv') : value.type === 'json' ? t('result.downloadJson') : value.type === 'bytes' ? t('result.downloadFile') : t('result.download')}
       </button>
       {unsent && (
-        <button type="button" onClick={() => send('unsent')} title="Opens Unsent, the sister app for files, in a new tab with this result as a file. Nothing is uploaded.">
-          Open in Unsent
+        <button type="button" onClick={() => send('unsent')} title={t('result.openUnsentTitle')}>
+          {t('result.openUnsent')}
         </button>
       )}
       {plumb && (
-        <button type="button" onClick={() => send('plumb')} title="Opens Plumb, the family’s text editor, in a new tab with this result, to change it and save it to a file. Nothing is uploaded.">
-          Open in Plumb
+        <button type="button" onClick={() => send('plumb')} title={t('result.openPlumbTitle')}>
+          {t('result.openPlumb')}
         </button>
       )}
       <span role="status" className="muted">
-        {sendProblem ?? (copied === 'copied' ? 'Copied' : copied === 'failed' ? 'Could not copy: select the text and copy it yourself' : '')}
+        {sendProblem ?? (copied === 'copied' ? t('result.copied') : copied === 'failed' ? t('result.copyFailed') : '')}
       </span>
     </div>
   );
 }
 
-export const formatBytes = (n: number) => (n < 1024 ? `${formatNumber(n)} bytes` : n < 1024 ** 2 ? `${formatNumber(n / 1024, 3)} KiB` : `${formatNumber(n / 1024 ** 2, 3)} MiB`);
+export const formatBytes = (n: number) =>
+  n < 1024 ? t('result.bytes', { count: n, size: formatNumber(n) }) : n < 1024 ** 2 ? `${formatNumber(n / 1024, 3)} KiB` : `${formatNumber(n / 1024 ** 2, 3)} MiB`;
 
 /** Bytes: a preview when they are a raster image the browser can show, and always the size and type. */
 function BytesView({ value, label }: { value: Bytes; label: string }) {
+  const t = useT();
   const [url, setUrl] = useState<string | null>(null);
   // SVG is not previewed: an <img> would not run its scripts, but there is no need to take the chance.
   const previewable = /^image\/(png|jpeg|gif|webp|bmp|avif|x-icon|vnd\.microsoft\.icon)$/.test(value.type);
@@ -172,10 +177,10 @@ function BytesView({ value, label }: { value: Bytes; label: string }) {
   }, [value, previewable]);
   return (
     <figure className="bytes" aria-label={label}>
-      {url && <img src={url} alt={value.name ? `Preview of ${value.name}` : 'Preview of the image'} />}
+      {url && <img src={url} alt={value.name ? t('result.previewOf', { name: value.name }) : t('result.preview')} />}
       <figcaption className="muted">
         {value.name ? `${value.name} · ` : ''}
-        {value.type || 'unknown type'} · {formatBytes(value.bytes.length)}
+        {value.type || t('result.unknownType')} · {formatBytes(value.bytes.length)}
       </figcaption>
     </figure>
   );
@@ -187,6 +192,7 @@ function BytesView({ value, label }: { value: Bytes; label: string }) {
  * is copied as shown. One status line says what was copied.
  */
 function SummaryView({ items, label }: { items: readonly SummaryItem[]; label: string }) {
+  const t = useT();
   const [copied, setCopied] = useState<{ index: number; ok: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -213,11 +219,11 @@ function SummaryView({ items, label }: { items: readonly SummaryItem[]; label: s
               <dd>
                 <span className="summary-value">
                   {item.swatch && <span className="swatch" style={{ background: item.swatch }} aria-hidden="true" />}
-                  {item.code ? <pre tabIndex={0}>{item.value}</pre> : item.value}
-                  {item.note && <span className={`note ${item.note === 'Pass' ? 'pass' : item.note === 'Fail' ? 'fail' : ''}`}>{item.note}</span>}
+                  {item.code ? <pre tabIndex={0} translate="no">{item.value}</pre> : item.value}
+                  {item.note && <span className={`note ${item.tone ?? ''}`}>{item.note}</span>}
                 </span>
                 <button type="button" className="copy-row" data-copied={done || undefined} onClick={() => void copy(i)}>
-                  {done ? 'Copied' : 'Copy'}
+                  {done ? t('result.copied') : t('result.copy')}
                   <span className="visually-hidden"> {item.label}</span>
                 </button>
               </dd>
@@ -226,11 +232,11 @@ function SummaryView({ items, label }: { items: readonly SummaryItem[]; label: s
         })}
       </dl>
       <p role="status" className="visually-hidden">
-        {shown ? (copied.ok ? `Copied ${shown.label}: ${shown.value}` : `Could not copy ${shown.label}: select the text and copy it yourself`) : ''}
+        {shown ? (copied.ok ? t('result.copiedItem', { label: shown.label, value: shown.value }) : t('result.copyItemFailed', { label: shown.label })) : ''}
       </p>
       {copied && !copied.ok && (
         <p className="muted" aria-hidden="true">
-          Could not copy: select the text and copy it yourself.
+          {t('result.copyFailedSentence')}
         </p>
       )}
     </>
@@ -244,13 +250,14 @@ function SummaryView({ items, label }: { items: readonly SummaryItem[]; label: s
  * briefly invalid input does not wipe out what was there.
  */
 export function Failure({ message, previous, label }: { message: string; previous?: TypedValue; label: string }) {
+  const t = useT();
   return (
     <>
       <p className="error">{message}</p>
       {previous && (
-        <div className="stale" role="group" aria-label={`${label}, before this error`}>
-          <p className="stale-caption muted">The last result, from before this error:</p>
-          <ValueView value={previous} label={`${label}, before this error`} />
+        <div className="stale" role="group" aria-label={t('result.beforeError', { label })}>
+          <p className="stale-caption muted">{t('result.lastResult')}</p>
+          <ValueView value={previous} label={t('result.beforeError', { label })} />
         </div>
       )}
     </>

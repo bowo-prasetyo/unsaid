@@ -1,4 +1,5 @@
 /** Text tool implementations, loaded when a text tool first runs. */
+import { tm } from '../../i18n/messages';
 import { ToolError, type SummaryItem } from "../../core/types";
 import { formatNumber } from "../../core/values";
 import { randomIndex } from "../lib/random";
@@ -120,13 +121,13 @@ export function processLines(text: string, o: LineOptions): string {
 export const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function findReplace(text: string, find: string, replace: string, mode: string, ignoreCase: boolean): string {
-  if (find === '') throw new ToolError('Enter the text to find.');
+  if (find === '') throw new ToolError(tm('tools.code.text.enterTextFind', 'Enter the text to find.'));
   const flags = `g${ignoreCase ? 'i' : ''}u`;
   let re: RegExp;
   try {
     re = new RegExp(mode === 'regex' ? find : mode === 'word' ? `(?<![\\p{L}\\p{N}_])${escapeRegExp(find)}(?![\\p{L}\\p{N}_])` : escapeRegExp(find), flags);
   } catch (error) {
-    throw new ToolError(`Invalid pattern: ${error instanceof Error ? error.message.replace(/^Invalid regular expression: /, '') : String(error)}`);
+    throw new ToolError(tm('tools.code.text.invalidPattern', 'Invalid pattern: {{problem}}', { problem: error instanceof Error ? error.message.replace(/^Invalid regular expression: /, '') : String(error) }));
   }
   // Plain modes insert the replacement literally: "$1" means a dollar and a one.
   return mode === 'regex' ? text.replace(re, replace) : text.replace(re, () => replace);
@@ -194,12 +195,12 @@ export function wordCountSummary(text: string): SummaryItem[] {
   const c = countText(text);
   const minutes = c.words / WORDS_PER_MINUTE;
   return [
-    { label: 'Words', value: formatNumber(c.words) },
-    { label: 'Characters', value: formatNumber(c.characters) },
-    { label: 'Characters without spaces', value: formatNumber(c.charactersNoSpaces) },
-    { label: 'Sentences', value: formatNumber(c.sentences) },
-    { label: 'Lines', value: formatNumber(c.lines) },
-    { label: 'Paragraphs', value: formatNumber(c.paragraphs) },
-    { label: 'Reading time', value: c.words === 0 ? '0 min' : minutes < 1 ? 'under 1 min' : `${Math.round(minutes)} min`, note: `${WORDS_PER_MINUTE} words per minute` },
+    { label: tm('tools.code.text.words', 'Words'), value: formatNumber(c.words) },
+    { label: tm('tools.code.text.characters', 'Characters'), value: formatNumber(c.characters) },
+    { label: tm('tools.code.text.charactersWithoutSpaces', 'Characters without spaces'), value: formatNumber(c.charactersNoSpaces) },
+    { label: tm('tools.code.text.sentences', 'Sentences'), value: formatNumber(c.sentences) },
+    { label: tm('tools.code.text.lines', 'Lines'), value: formatNumber(c.lines) },
+    { label: tm('tools.code.text.paragraphs', 'Paragraphs'), value: formatNumber(c.paragraphs) },
+    { label: tm('tools.code.text.readingTime', 'Reading time'), value: c.words === 0 ? tm('tools.code.text.minutes', '{{n}} min', { n: 0 }) : minutes < 1 ? tm('tools.code.text.underMinute', 'under 1 min') : tm('tools.code.text.minutes', '{{n}} min', { n: Math.round(minutes) }), note: tm('tools.code.text.wordsPerMinute', '{{n}} words per minute', { n: WORDS_PER_MINUTE }) },
   ];
 }

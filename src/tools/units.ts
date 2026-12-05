@@ -5,9 +5,11 @@
  * agreement 1959, US customary and imperial volume definitions, SI and IEC
  * prefixes). Temperature is not linear (it has offsets) and is separate.
  */
+import { tm } from '../i18n/messages';
 import { defineTool, ToolError, type AnyTool, type SummaryItem } from '../core/types';
 import { formatNumber } from '../core/values';
 import { readQuantity, readTemperature, type QuantityOptions } from './lib/quantity';
+import { optionKey } from '../i18n/toolText';
 
 export interface Unit {
   value: string;
@@ -16,10 +18,15 @@ export interface Unit {
   factor: number;
 }
 
-export function convertLinear(units: readonly Unit[], value: number, from: string): SummaryItem[] {
+/** The units' names, as a tool's words (translated under tools.<id>.words.<unit>). */
+const unitWords = (units: readonly { value: string; label: string }[]) => Object.fromEntries(units.map((u) => [optionKey(u.value), u.label]));
+const unitName = (toolId: string | undefined, u: { value: string; label: string }) => (toolId ? tm(`tools.${toolId}.words.${optionKey(u.value)}`, u.label) : u.label);
+
+/** `toolId` names the units in the reader's language. */
+export function convertLinear(units: readonly Unit[], value: number, from: string, toolId?: string): SummaryItem[] {
   const source = units.find((u) => u.value === from);
-  if (!source) throw new ToolError(`Unknown unit "${from}".`);
-  return units.map((u) => ({ label: u.label, value: `${formatNumber((value * source.factor) / u.factor)} ${u.value}` }));
+  if (!source) throw new ToolError(tm('tools.code.units.unknownUnit', 'Unknown unit "{{unit}}".', { unit: from }));
+  return units.map((u) => ({ label: unitName(toolId, u), value: `${formatNumber((value * source.factor) / u.factor)} ${u.value}` }));
 }
 
 interface UnitToolSpec {
@@ -50,11 +57,12 @@ function unitTool(spec: UnitToolSpec): AnyTool {
     keywords: spec.keywords,
     input: null,
     output: 'summary',
+    words: unitWords(spec.units),
     params: [
       { key: 'value', type: 'number', label: 'Value', default: 1, help: valueHelp(spec.typed), read: (text, values) => readQuantity(text, spec.units, String(values.from), spec.reading) },
       { key: 'from', type: 'select', label: 'From', default: spec.defaultFrom, options: spec.units.map(({ value, label }) => ({ value, label: `${label} (${value})` })) },
     ],
-    run: (_input, params) => convertLinear(spec.units, Number(params.value), String(params.from)),
+    run: (_input, params) => convertLinear(spec.units, Number(params.value), String(params.from), `units.${spec.name}`),
   });
 }
 
@@ -229,9 +237,9 @@ const TEMPERATURE = {
 export function convertTemperature(value: number, from: keyof typeof TEMPERATURE): SummaryItem[] {
   const kelvin = TEMPERATURE[from].toK(value);
   // Allow for rounding in the conversion itself, e.g. -459.67 °F.
-  if (kelvin < -1e-9) throw new ToolError(`${formatNumber(value)} ${TEMPERATURE[from].symbol} is below absolute zero (0 K), so it cannot exist.`);
+  if (kelvin < -1e-9) throw new ToolError(tm('tools.code.units.belowAbsoluteZero', '{{value}} {{symbol}} is below absolute zero (0 K), so it cannot exist.', { value: formatNumber(value), symbol: TEMPERATURE[from].symbol }));
   const k = Math.max(kelvin, 0);
-  return Object.values(TEMPERATURE).map((s) => ({ label: s.label, value: `${formatNumber(s.fromK(k))} ${s.symbol}` }));
+  return Object.entries(TEMPERATURE).map(([value, s]) => ({ label: unitName('units.temperature', { value, label: s.label }), value: `${formatNumber(s.fromK(k))} ${s.symbol}` }));
 }
 
 export const temperatureConverter = defineTool({
@@ -244,6 +252,7 @@ export const temperatureConverter = defineTool({
   keywords: ['celsius to fahrenheit', 'fahrenheit to celsius', 'kelvin', 'c to f'],
   input: null,
   output: 'summary',
+  words: unitWords(Object.entries(TEMPERATURE).map(([value, s]) => ({ value, label: s.label }))),
   params: [
     { key: 'value', type: 'number', label: 'Value', default: 20, help: valueHelp('98.6 °F'), read: (text, values) => readTemperature(text, TEMPERATURE, String(values.from)) },
     { key: 'from', type: 'select', label: 'From', default: 'C', options: Object.entries(TEMPERATURE).map(([value, s]) => ({ value, label: `${s.label} (${s.symbol})` })) },

@@ -1,0 +1,1915 @@
+{
+  "categories": {
+    "text": {
+      "title": "Text",
+      "summary": "Count, convert and compare text."
+    },
+    "developer": {
+      "title": "Developer",
+      "summary": "Format, encode and test."
+    },
+    "data": {
+      "title": "Data",
+      "summary": "Convert between CSV, JSON and tables."
+    },
+    "math": {
+      "title": "Mathematics",
+      "summary": "Calculators and statistics."
+    },
+    "datetime": {
+      "title": "Date and time",
+      "summary": "Differences, time zones and timestamps."
+    },
+    "units": {
+      "title": "Units",
+      "summary": "Length, weight, temperature and more."
+    },
+    "color": {
+      "title": "Colour",
+      "summary": "Contrast, conversion and palettes."
+    },
+    "security": {
+      "title": "Security",
+      "summary": "Hashes and passwords."
+    },
+    "images": {
+      "title": "Images",
+      "summary": "Small image tasks on pasted images."
+    }
+  },
+  "tools": {
+    "text": {
+      "word-count": {
+        "title": "Word counter",
+        "summary": "Count words, characters, sentences, lines and paragraphs, and estimate reading time.",
+        "about": "Words and sentences are found with the browser’s own language rules (Intl.Segmenter), so text in languages written without spaces, such as Chinese or Japanese, is counted too. Characters are counted as people see them: an emoji or an accented letter counts once, even when it is made of several code points."
+      },
+      "case": {
+        "title": "Case converter",
+        "summary": "Change text to lower, UPPER, Title or Sentence case, or to camelCase, snake_case and kebab-case.",
+        "about": "Identifier styles (camelCase, snake_case and so on) convert each line separately, so a list of names stays a list. Words are split at spaces, punctuation and camelCase boundaries: “parseHTTPResponse” becomes parse, HTTP, Response.",
+        "params": {
+          "mode": {
+            "label": "Convert to",
+            "options": {
+              "lower": "lower case",
+              "upper": "UPPER CASE",
+              "title": "Title Case",
+              "sentence": "Sentence case",
+              "camel": "camelCase",
+              "pascal": "PascalCase",
+              "snake": "snake_case",
+              "constant": "CONSTANT_CASE",
+              "kebab": "kebab-case"
+            }
+          }
+        }
+      },
+      "diff": {
+        "title": "Text compare",
+        "summary": "Compare two texts and see what was added, removed or changed, line by line, word by word or letter by letter.",
+        "about": "Uses Myers’ difference algorithm, the one behind git diff, so the result is the smallest set of changes. Removed text is struck through and added text underlined, so the result does not rely on colour alone. Copying gives a unified diff (lines starting with + and -) or, for words and letters, [-removed-]{+added+} markers. Very different texts (more than 3,000 separate changes) are shown as one replacement.",
+        "inputLabel": "Original text",
+        "params": {
+          "changed": {
+            "label": "Changed text",
+            "placeholder": "Paste the changed version here"
+          },
+          "granularity": {
+            "label": "Compare by",
+            "options": {
+              "line": "Lines",
+              "word": "Words",
+              "char": "Characters"
+            }
+          },
+          "ignoreCase": {
+            "label": "Ignore case"
+          },
+          "ignoreWhitespace": {
+            "label": "Ignore differences in spacing"
+          }
+        }
+      },
+      "replace": {
+        "title": "Find and replace",
+        "summary": "Replace every occurrence of a word, phrase or regular expression in text.",
+        "about": "Plain text and whole-word modes replace exactly what you type. In regular expression mode the replacement can use $1, $2… for groups, $<name> for named groups and $& for the whole match. Matching runs in a separate worker and stops after 2 seconds, so a runaway pattern cannot freeze the page.",
+        "params": {
+          "find": {
+            "label": "Find"
+          },
+          "replace": {
+            "label": "Replace with"
+          },
+          "mode": {
+            "label": "Match",
+            "options": {
+              "plain": "Text anywhere",
+              "word": "Whole words only",
+              "regex": "Regular expression"
+            }
+          },
+          "ignoreCase": {
+            "label": "Ignore case"
+          }
+        }
+      },
+      "lines": {
+        "title": "Sort lines",
+        "summary": "Sort lines alphabetically or by length, reverse them, remove duplicates, trim spaces and drop empty lines.",
+        "about": "Sorting follows your language’s alphabetical rules (Intl.Collator), so “é” sorts with “e”, not after “z”. Natural order puts “item 2” before “item 10”. Sorting is stable: lines that compare as equal keep their original order. Removing duplicates keeps the first occurrence and follows the case setting.",
+        "params": {
+          "order": {
+            "label": "Order",
+            "options": {
+              "asc": "A → Z",
+              "desc": "Z → A",
+              "length": "Shortest first",
+              "reverse": "Reverse current order",
+              "keep": "Keep current order"
+            }
+          },
+          "natural": {
+            "label": "Natural number order (2 before 10)"
+          },
+          "caseSensitive": {
+            "label": "Case sensitive"
+          },
+          "unique": {
+            "label": "Remove duplicate lines"
+          },
+          "trim": {
+            "label": "Trim spaces at both ends"
+          },
+          "removeEmpty": {
+            "label": "Remove empty lines"
+          }
+        }
+      },
+      "slug": {
+        "title": "Slug generator",
+        "summary": "Turn titles into clean URL slugs such as “my-first-post”, one per line.",
+        "about": "Accents are removed (“Crème brûlée” becomes “creme-brulee”), common letters are spelled out (ß as ss, æ as ae, ø as o), apostrophes are dropped and everything else that is not a letter or digit becomes a separator. Each line becomes its own slug.",
+        "params": {
+          "separator": {
+            "label": "Separator",
+            "options": {
+              "-": "Hyphen ( - )",
+              "_": "Underscore ( _ )"
+            }
+          },
+          "lowercase": {
+            "label": "Lower case"
+          },
+          "asciiOnly": {
+            "label": "Only a–z and 0–9 (drop other scripts)"
+          },
+          "maxLength": {
+            "label": "Maximum length (0 for none)"
+          }
+        }
+      },
+      "lorem": {
+        "title": "Lorem ipsum generator",
+        "summary": "Generate placeholder text: paragraphs, sentences or words of lorem ipsum.",
+        "about": "Builds sentences from the words of the classic lorem ipsum passage, which comes from Cicero’s “De finibus bonorum et malorum” (45 BC). It can start with the familiar “Lorem ipsum dolor sit amet…”.",
+        "params": {
+          "unit": {
+            "label": "Generate",
+            "options": {
+              "paragraphs": "Paragraphs",
+              "sentences": "Sentences",
+              "words": "Words"
+            }
+          },
+          "count": {
+            "label": "How many"
+          },
+          "startWithLorem": {
+            "label": "Start with “Lorem ipsum dolor sit amet”"
+          }
+        }
+      },
+      "extract-email-addresses": {
+        "title": "Extract email addresses",
+        "summary": "Find every email address in a block of text and list each one once.",
+        "about": "Matches addresses with a deliberately simple pattern (something@domain.tld), keeps only the matched address, and removes duplicates ignoring case. It finds addresses in text; it does not check that they exist.",
+        "inputLabel": "Text"
+      },
+      "extract-urls": {
+        "title": "Extract URLs",
+        "summary": "Find every web address (http and https) in a block of text and list each one once.",
+        "about": "Matches http:// and https:// addresses and leaves out punctuation that usually ends a sentence rather than the address (a final full stop, comma or closing bracket). Duplicates are removed.",
+        "inputLabel": "Text"
+      }
+    },
+    "developer": {
+      "json-format": {
+        "title": "JSON formatter",
+        "summary": "Validate, pretty-print or minify JSON, with errors pointing to the line and column.",
+        "about": "Numbers are kept exactly as written: 12345678901234567890 and 1.50 stay as they are, where many formatters round them. Key order is preserved unless you choose to sort keys. Comments and trailing commas are not JSON and are reported as errors.",
+        "params": {
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces",
+              "tab": "Tabs",
+              "minify": "Minify (no whitespace)"
+            }
+          },
+          "sortKeys": {
+            "label": "Sort keys"
+          }
+        }
+      },
+      "base64": {
+        "title": "Base64 encoder and decoder",
+        "summary": "Encode text to Base64 or decode Base64 to text, including the URL-safe variant.",
+        "about": "Text is encoded as UTF-8 first, so any language and emoji round-trip correctly. Decoding accepts both the standard and URL-safe alphabets, wrapped lines and missing “=” padding.",
+        "params": {
+          "mode": {
+            "label": "Direction",
+            "options": {
+              "encode": "Encode text → Base64",
+              "decode": "Decode Base64 → text"
+            }
+          },
+          "urlSafe": {
+            "label": "URL-safe alphabet (- and _, no padding)",
+            "help": "Used when encoding."
+          }
+        }
+      },
+      "url-encode": {
+        "title": "URL encoder and decoder",
+        "summary": "Percent-encode text for a URL, or decode it back.",
+        "about": "“Component” encodes everything except letters, digits and - _ . ! ~ * ' ( ), which is right for a single query value or path segment. “Full URL” leaves characters such as / ? & = alone so a whole address stays usable. Form decoding also turns “+” into a space, as HTML forms send it.",
+        "params": {
+          "mode": {
+            "label": "Mode",
+            "options": {
+              "component": "Encode a component (query value, path segment)",
+              "uri": "Encode a full URL",
+              "decode": "Decode",
+              "decode-form": "Decode form data (+ is a space)"
+            }
+          }
+        }
+      },
+      "regex": {
+        "title": "Regex tester",
+        "summary": "Test a JavaScript regular expression and list every match with its position and groups.",
+        "about": "Runs the browser’s own regular expression engine, so results match what your JavaScript code will do. Matching runs in a separate worker and stops after 2 seconds, so a pattern that backtracks catastrophically, such as (a+)+$, cannot freeze the page. At most 10,000 matches are listed.",
+        "inputLabel": "Test text",
+        "params": {
+          "pattern": {
+            "label": "Pattern",
+            "placeholder": "[a-z]+"
+          },
+          "ignoreCase": {
+            "label": "Ignore case (i)"
+          },
+          "multiline": {
+            "label": "^ and $ match at line breaks (m)"
+          },
+          "dotAll": {
+            "label": ". matches line breaks (s)"
+          },
+          "unicode": {
+            "label": "Unicode (u)"
+          }
+        }
+      },
+      "jwt": {
+        "title": "JWT decoder",
+        "summary": "Decode a JSON Web Token to read its header, payload and expiry time.",
+        "about": "Shows the header and payload as formatted JSON and turns the iat, nbf and exp times into dates. The signature is not verified: decoding only reads what the token says, and anyone can write a token that says anything. Tokens are decoded on this page and never sent anywhere, but treat real tokens as passwords.",
+        "inputLabel": "Token"
+      },
+      "uuid": {
+        "title": "UUID generator",
+        "summary": "Generate random (version 4) or time-ordered (version 7) UUIDs, one or many at a time.",
+        "about": "Version 4 UUIDs are 122 random bits from the browser’s cryptographic random number generator. Version 7 UUIDs start with the current time in milliseconds, so they sort in creation order, which keeps database indexes compact; within one batch they are strictly increasing. Both follow RFC 9562.",
+        "params": {
+          "version": {
+            "label": "Version",
+            "options": {
+              "v4": "Version 4 (random)",
+              "v7": "Version 7 (time-ordered)"
+            }
+          },
+          "count": {
+            "label": "How many"
+          },
+          "uppercase": {
+            "label": "Upper case"
+          },
+          "hyphens": {
+            "label": "Hyphens"
+          }
+        }
+      },
+      "number-base": {
+        "title": "Number base converter",
+        "summary": "Convert whole numbers between decimal, hexadecimal, octal, binary and any base from 2 to 36.",
+        "about": "Works with integers of any size, exactly (BigInt), so 2^128 converts without rounding. With “Detect”, a 0x prefix means hexadecimal, 0b binary and 0o octal; anything else is decimal. Spaces, underscores and apostrophes between digits are ignored.",
+        "inputLabel": "Number",
+        "params": {
+          "from": {
+            "label": "Input base",
+            "options": {
+              "2": "Binary (2)",
+              "8": "Octal (8)",
+              "10": "Decimal (10)",
+              "16": "Hexadecimal (16)",
+              "36": "Base 36",
+              "auto": "Detect (0x, 0b, 0o prefixes)"
+            }
+          },
+          "custom": {
+            "label": "Also show base"
+          }
+        }
+      }
+    },
+    "data": {
+      "json-query": {
+        "title": "JSON query",
+        "summary": "Pick values out of JSON with a path such as items[*].name, and get JSON back.",
+        "about": "Paths use a small part of JSONPath: keys (items.name or [\"key with spaces\"]), indexes (items[0], items[-1] for the last), every element (items[*]), slices (items[1:3], end not included) and “..id” for every id at any depth. A leading $ is optional. A path with *, .. or a slice gives a list of all matches; a plain path gives the one value it names, or says where it stopped. Numbers are kept exactly as written. In a workflow, follow it with JSON to table to get a table.",
+        "params": {
+          "path": {
+            "label": "Path",
+            "placeholder": "e.g. items[*].name"
+          }
+        }
+      },
+      "json-to-table": {
+        "title": "JSON to table",
+        "summary": "Turn a JSON list of objects into a table, ready to copy into a spreadsheet or save as CSV.",
+        "about": "Every key becomes a column, in the order it first appears; missing keys leave empty cells. Nested objects and lists are kept as compact JSON in their cell. Numbers are kept exactly as written.",
+        "inputLabel": "JSON"
+      },
+      "csv-to-table": {
+        "title": "CSV viewer",
+        "summary": "Read CSV or tab-separated text into a table you can inspect, copy or convert.",
+        "about": "Handles quoted fields, quotes inside quotes and line breaks inside fields (RFC 4180). The delimiter is detected from the first lines unless you choose one. Every value stays text, so codes such as 00123 keep their leading zeros.",
+        "inputLabel": "CSV",
+        "params": {
+          "delimiter": {
+            "label": "Delimiter",
+            "options": {
+              "auto": "Detect",
+              "comma": "Comma ( , )",
+              "semicolon": "Semicolon ( ; )",
+              "tab": "Tab",
+              "pipe": "Pipe ( | )"
+            }
+          },
+          "header": {
+            "label": "First row is a header"
+          }
+        }
+      },
+      "table-query": {
+        "title": "Filter and sort a table",
+        "summary": "Keep the rows that match a condition, sort by a column, and choose which columns to keep.",
+        "about": "Columns can be named (in any case) or numbered from 1. Numbers are compared and sorted by value, so 9 comes before 10; text is compared without regard to case. Empty cells always sort last. Use it in a workflow after the CSV viewer or JSON to table, then save the result as CSV or JSON.",
+        "params": {
+          "filterColumn": {
+            "label": "Filter on column",
+            "placeholder": "Name or number (empty for no filter)"
+          },
+          "operator": {
+            "label": "Condition",
+            "options": {
+              "contains": "contains",
+              "not-contains": "does not contain",
+              "equals": "equals",
+              "not-equals": "does not equal",
+              "starts-with": "starts with",
+              "ends-with": "ends with",
+              "_3e": "is greater than",
+              "_3e_3d": "is at least",
+              "_3c": "is less than",
+              "_3c_3d": "is at most",
+              "empty": "is empty",
+              "not-empty": "is not empty"
+            }
+          },
+          "value": {
+            "label": "Value"
+          },
+          "sortColumn": {
+            "label": "Sort by column",
+            "placeholder": "Name or number (empty to keep the order)"
+          },
+          "sortOrder": {
+            "label": "Sort order",
+            "options": {
+              "asc": "Ascending (A → Z, 1 → 9)",
+              "desc": "Descending (Z → A, 9 → 1)"
+            }
+          },
+          "columns": {
+            "label": "Keep columns",
+            "placeholder": "e.g. name, city (empty for all)"
+          },
+          "limit": {
+            "label": "Keep the first rows (0 for all)"
+          }
+        }
+      },
+      "table-to-csv": {
+        "title": "Table to CSV",
+        "summary": "Write a table as CSV text with the delimiter you choose.",
+        "about": "Fields that contain the delimiter, quotes or line breaks are quoted, as RFC 4180 describes. Lines end with CRLF, which every spreadsheet reads.",
+        "params": {
+          "delimiter": {
+            "label": "Delimiter",
+            "options": {
+              "comma": "Comma ( , )",
+              "semicolon": "Semicolon ( ; )",
+              "tab": "Tab",
+              "pipe": "Pipe ( | )"
+            }
+          },
+          "header": {
+            "label": "Start with the header row"
+          }
+        }
+      },
+      "table-to-json": {
+        "title": "Table to JSON",
+        "summary": "Write a table as a JSON list of objects, one per row.",
+        "about": "With type detection on, cells that are valid JSON numbers, true or false are written without quotes and empty cells become null. Values with leading zeros such as 00123 are not valid JSON numbers, so they stay strings. Numbers are written exactly as they appear in the cell.",
+        "params": {
+          "detectTypes": {
+            "label": "Detect numbers, true/false and empty cells"
+          }
+        }
+      },
+      "table-to-xml": {
+        "title": "Table to XML",
+        "summary": "Write a table as XML: one element per row, one child element per column.",
+        "about": "Each row becomes an <item> element (or the name you choose) inside a root element, and each column a child element named after its header. Headers that cannot be XML names are adjusted: “first name” becomes first_name, “2024” becomes _2024, and an empty header becomes column_3 after its position. Every value is written as text, exactly as in the cell, so 00123 keeps its zeros; &, < and > are escaped.",
+        "params": {
+          "declaration": {
+            "label": "Start with an XML declaration"
+          },
+          "root": {
+            "label": "Root element"
+          },
+          "row": {
+            "label": "Element for each row"
+          }
+        }
+      },
+      "yaml-to-json": {
+        "title": "YAML to JSON",
+        "summary": "Convert YAML (Kubernetes manifests, CI configs, front matter) to JSON, with errors pointing to the line.",
+        "about": "Follows YAML 1.2, so “yes” and “no” stay text, as in modern parsers. Integers of any size stay exact. Several documents separated by --- become a JSON list. Anchors and aliases are expanded (at most 1,000, so a “billion laughs” file cannot exhaust memory).",
+        "inputLabel": "YAML",
+        "params": {
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces",
+              "minify": "Minify"
+            }
+          }
+        }
+      },
+      "json-to-yaml": {
+        "title": "JSON to YAML",
+        "summary": "Convert JSON to readable YAML.",
+        "about": "Strings that YAML would otherwise read as something else (“true”, “1.0”, “null”, “2026-01-01”) are quoted so the YAML means exactly what the JSON did. Whole numbers of any size stay exact; long lines are never folded.",
+        "inputLabel": "JSON",
+        "params": {
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces"
+            }
+          }
+        }
+      },
+      "xml-to-json": {
+        "title": "XML to JSON",
+        "summary": "Convert XML to JSON: attributes become “@name” keys, and repeated elements become lists.",
+        "about": "Attributes are written as keys starting with @ (id=\"1\" becomes \"@id\": \"1\"), and the text of an element that also has attributes or children as \"#text\". Every value stays text, as it is in XML, so 08.95 is not turned into 8.95. An element that appears more than once becomes a list; choose “Lists for records” so every element that contains other elements is a list, and the shape does not depend on how many there are. Text mixed with elements (<p>a <b>b</b> c</p>) loses its order. Entity definitions (<!ENTITY>) are refused rather than expanded.",
+        "inputLabel": "XML",
+        "params": {
+          "alwaysLists": {
+            "label": "Lists for records (elements that contain elements)"
+          }
+        }
+      },
+      "json-to-xml": {
+        "title": "JSON to XML",
+        "summary": "Convert JSON to indented XML, with “@name” keys as attributes.",
+        "about": "Follows the same conventions as XML to JSON, so the two round-trip: keys starting with @ become attributes, \"#text\" becomes element text, and a list becomes repeated elements. Numbers are written exactly as in the JSON. If the JSON is an object with a single key, that key is the root element; otherwise everything is wrapped in a root element you name. Keys that cannot be XML names (such as “2nd” or “a b”) are reported.",
+        "params": {
+          "declaration": {
+            "label": "Start with an XML declaration"
+          },
+          "root": {
+            "label": "Root element (when one is needed)"
+          }
+        }
+      },
+      "csv-to-json": {
+        "title": "CSV to JSON",
+        "summary": "Convert CSV (or tab-separated text) to a JSON list of objects, one per row.",
+        "about": "Reads the CSV with the CSV viewer (delimiter detected, quoted fields handled, first row as the header), then writes each row as a JSON object with Table to JSON. Numbers, true and false become JSON values; codes with leading zeros such as 00123 stay text.",
+        "inputLabel": "CSV"
+      },
+      "json-to-csv": {
+        "title": "JSON to CSV",
+        "summary": "Convert a JSON list of objects to CSV, ready for a spreadsheet.",
+        "about": "Every key becomes a column, in the order it first appears; nested values are kept as compact JSON in their cell; numbers are kept exactly as written. Fields that contain commas, quotes or line breaks are quoted as RFC 4180 describes.",
+        "inputLabel": "JSON"
+      },
+      "xml-to-csv": {
+        "title": "XML to CSV",
+        "summary": "Turn the repeated records in an XML document into CSV rows.",
+        "about": "Converts the XML to JSON, picks the repeated elements with a path, makes a table and writes CSV. Each element directly inside the root is one row, whether there is one or many; open the recipe in the workflow builder to pick a different level, for example catalog[*].book[*]. Attributes become columns named @name.",
+        "inputLabel": "XML"
+      },
+      "yaml-to-csv": {
+        "title": "YAML to CSV",
+        "summary": "Convert a YAML list of records to CSV.",
+        "about": "Reads the YAML (YAML 1.2, so yes and no stay text), turns the list of records into a table, then writes CSV. Integers of any size stay exact.",
+        "inputLabel": "YAML"
+      },
+      "xml-to-yaml": {
+        "title": "XML to YAML",
+        "summary": "Convert XML to readable YAML, with attributes as “@name” keys.",
+        "about": "Converts the XML to JSON (attributes as @name, repeated elements as lists, every value as text), then writes it as YAML, quoting values that YAML would otherwise read differently.",
+        "inputLabel": "XML"
+      },
+      "csv-to-xml": {
+        "title": "CSV to XML",
+        "summary": "Convert CSV (or tab-separated text) to XML, with one element per row.",
+        "about": "Reads the CSV with the CSV viewer (delimiter detected, quoted fields handled, first row as the header), then writes each row as an <item> element with Table to XML, one child element per column. Headers that cannot be XML names are adjusted (“first name” becomes first_name). Every value stays text, so codes with leading zeros such as 00123 keep them.",
+        "inputLabel": "CSV"
+      },
+      "csv-to-yaml": {
+        "title": "CSV to YAML",
+        "summary": "Convert CSV (or tab-separated text) to a YAML list, one mapping per row.",
+        "about": "Reads the CSV with the CSV viewer, writes each row as a JSON object with Table to JSON, then writes YAML. Numbers, true and false become YAML values; codes with leading zeros such as 00123 are quoted, so they stay text when the YAML is read back.",
+        "inputLabel": "CSV"
+      }
+    },
+    "math": {
+      "calculator": {
+        "title": "Calculator",
+        "summary": "A scientific calculator you type into: one calculation per line, with variables, functions and percentages.",
+        "about": "Each line is worked out and its result shown after “=”. Powers bind tighter than a minus sign, as in maths (−2^2 is −4), and group from the right (2^3^2 is 512). “50%” is 0.5, “5!” is a factorial, “7 mod 3” a remainder. Write “r = 2” to name a value and use it on later lines; “ans” is the previous result. Functions: sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, sqrt, cbrt, ln, log (base 10), log2, exp, abs, round, floor, ceil, sign, min, max. Constants: pi, e, tau, phi. Text after # is a comment. Results show up to 12 significant digits.",
+        "inputLabel": "Calculations",
+        "params": {
+          "angles": {
+            "label": "Angles",
+            "options": {
+              "deg": "Degrees",
+              "rad": "Radians"
+            }
+          }
+        }
+      },
+      "percentage": {
+        "title": "Percentage calculator",
+        "summary": "Work out X% of Y, what percentage X is of Y, the percentage change between two numbers, or add and subtract a percentage.",
+        "about": "Percentage change is measured against the starting value: from 50 to 75 is +50%, and from 75 back to 50 is −33.33%. A change from a negative starting value is measured against its size, so a rise is always shown as an increase. Results show up to 12 significant digits.",
+        "params": {
+          "mode": {
+            "label": "Calculation",
+            "options": {
+              "of": "What is X% of Y?",
+              "what": "X is what percentage of Y?",
+              "change": "Percentage change from X to Y",
+              "add": "Y plus X% (e.g. adding tax)",
+              "subtract": "Y minus X% (e.g. a discount)"
+            }
+          },
+          "x": {
+            "label": "X"
+          },
+          "y": {
+            "label": "Y"
+          }
+        }
+      },
+      "statistics": {
+        "title": "Statistics calculator",
+        "summary": "Paste numbers to get the mean, median, mode, standard deviation, variance, quartiles and range.",
+        "about": "Both standard deviations are shown and labelled: the sample one (dividing by n − 1) estimates a larger population from your data; the population one (dividing by n) describes exactly the values given. Quartiles use linear interpolation, the same as Excel’s QUARTILE.INC and R’s default. Numbers can be separated by spaces, line breaks, commas or semicolons; choose a decimal comma for numbers written like 3,5.",
+        "inputLabel": "Numbers",
+        "params": {
+          "decimal": {
+            "label": "Decimal separator",
+            "options": {
+              "point": "Point (3.5)",
+              "comma": "Comma (3,5)"
+            }
+          }
+        }
+      }
+    },
+    "datetime": {
+      "difference": {
+        "title": "Date difference",
+        "summary": "Count the years, months, weeks, days and weekdays between two dates.",
+        "about": "Years and months are calendar months, not 30-day blocks. A month after a day that a shorter month lacks is that month’s last day, so from 31 January to 28 February is 1 month, and from 31 January to 31 March is 2 months. By default the end date is not counted (from Monday to Friday is 4 days); tick “Include the end date” to count it. Leave a date empty for today.",
+        "params": {
+          "start": {
+            "label": "Start date",
+            "placeholder": "YYYY-MM-DD (empty for today)"
+          },
+          "end": {
+            "label": "End date",
+            "placeholder": "YYYY-MM-DD (empty for today)"
+          },
+          "includeEnd": {
+            "label": "Include the end date"
+          }
+        }
+      },
+      "timezone": {
+        "title": "Time zone converter",
+        "summary": "Convert a date and time from one time zone to another, with daylight saving time handled.",
+        "about": "Uses your browser’s time zone database, so daylight saving rules are correct for the date you choose, past or future. When clocks go forward, times in the skipped hour do not exist and are read as the time after the change; when clocks go back, the repeated hour happens twice and both are shown. Type a zone name (Europe/Paris) or a city (Tokyo); leave it empty for your own time zone, and leave the date or time empty for now.",
+        "params": {
+          "date": {
+            "label": "Date",
+            "placeholder": "YYYY-MM-DD (empty for today)"
+          },
+          "time": {
+            "label": "Time",
+            "placeholder": "HH:MM (empty for now)"
+          },
+          "from": {
+            "label": "From time zone",
+            "placeholder": "Your time zone"
+          },
+          "to": {
+            "label": "To time zone",
+            "placeholder": "e.g. America/New_York or Tokyo"
+          }
+        }
+      },
+      "timestamp": {
+        "title": "Unix timestamp converter",
+        "summary": "Turn a Unix timestamp into a readable date, or a date into a timestamp, in any time zone.",
+        "about": "Timestamps are told apart by size and the result says which it used: up to 11 digits are seconds, up to 14 milliseconds, up to 17 microseconds, longer ones nanoseconds. Dates can be typed as 2026-01-01, 2026-01-01 09:30 (read in the chosen time zone) or with an offset such as 2026-01-01T09:30:00+01:00. Type “now” for the current time.",
+        "inputLabel": "Timestamp or date",
+        "params": {
+          "zone": {
+            "label": "Time zone",
+            "placeholder": "Your time zone"
+          }
+        }
+      }
+    },
+    "units": {
+      "length": {
+        "title": "Length converter",
+        "summary": "Convert between metres, kilometres, inches, feet, yards, miles and nautical miles.",
+        "about": "Conversion factors are exact: an inch is 25.4 mm and a mile is 1,609.344 m by definition. Results show up to 12 significant digits.",
+        "words": {
+          "mm": "Millimetres",
+          "cm": "Centimetres",
+          "m": "Metres",
+          "km": "Kilometres",
+          "in": "Inches",
+          "ft": "Feet",
+          "yd": "Yards",
+          "mi": "Miles",
+          "nmi": "Nautical miles"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 5 ft 3 in."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "mm": "Millimetres (mm)",
+              "cm": "Centimetres (cm)",
+              "m": "Metres (m)",
+              "km": "Kilometres (km)",
+              "in": "Inches (in)",
+              "ft": "Feet (ft)",
+              "yd": "Yards (yd)",
+              "mi": "Miles (mi)",
+              "nmi": "Nautical miles (nmi)"
+            }
+          }
+        }
+      },
+      "weight": {
+        "title": "Weight converter",
+        "summary": "Convert between grams, kilograms, tonnes, ounces, pounds, stones and tons.",
+        "about": "A pound is exactly 0.45359237 kg by definition, and an ounce is a sixteenth of a pound. “Ton” is ambiguous, so US (short, 2,000 lb) and imperial (long, 2,240 lb) tons are listed separately from the metric tonne. Results show up to 12 significant digits.",
+        "words": {
+          "mg": "Milligrams",
+          "g": "Grams",
+          "kg": "Kilograms",
+          "t": "Tonnes",
+          "oz": "Ounces",
+          "lb": "Pounds",
+          "st": "Stones",
+          "sh_20tn": "US tons",
+          "long_20tn": "Imperial tons"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 1 lb 4 oz."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "mg": "Milligrams (mg)",
+              "g": "Grams (g)",
+              "kg": "Kilograms (kg)",
+              "t": "Tonnes (t)",
+              "oz": "Ounces (oz)",
+              "lb": "Pounds (lb)",
+              "st": "Stones (st)",
+              "sh_20tn": "US tons (sh tn)",
+              "long_20tn": "Imperial tons (long tn)"
+            }
+          }
+        }
+      },
+      "volume": {
+        "title": "Volume converter",
+        "summary": "Convert between millilitres, litres, cups, fluid ounces, pints, gallons and cubic units.",
+        "about": "US and imperial units differ, so both are listed: a US gallon is exactly 3.785411784 litres and an imperial gallon exactly 4.54609 litres. US cups are customary cups (236.59 ml), not the 240 ml “legal” cup used on nutrition labels. Results show up to 12 significant digits.",
+        "words": {
+          "ml": "Millilitres",
+          "l": "Litres",
+          "m_b3": "Cubic metres",
+          "tsp": "US teaspoons",
+          "tbsp": "US tablespoons",
+          "US_20fl_20oz": "US fluid ounces",
+          "cup": "US cups",
+          "US_20pt": "US pints",
+          "US_20qt": "US quarts",
+          "US_20gal": "US gallons",
+          "imp_20fl_20oz": "Imperial fluid ounces",
+          "imp_20pt": "Imperial pints",
+          "imp_20gal": "Imperial gallons",
+          "in_b3": "Cubic inches",
+          "ft_b3": "Cubic feet"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 2 cups."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "ml": "Millilitres (ml)",
+              "l": "Litres (l)",
+              "m_b3": "Cubic metres (m³)",
+              "tsp": "US teaspoons (tsp)",
+              "tbsp": "US tablespoons (tbsp)",
+              "US_20fl_20oz": "US fluid ounces (US fl oz)",
+              "cup": "US cups (cup)",
+              "US_20pt": "US pints (US pt)",
+              "US_20qt": "US quarts (US qt)",
+              "US_20gal": "US gallons (US gal)",
+              "imp_20fl_20oz": "Imperial fluid ounces (imp fl oz)",
+              "imp_20pt": "Imperial pints (imp pt)",
+              "imp_20gal": "Imperial gallons (imp gal)",
+              "in_b3": "Cubic inches (in³)",
+              "ft_b3": "Cubic feet (ft³)"
+            }
+          }
+        }
+      },
+      "area": {
+        "title": "Area converter",
+        "summary": "Convert between square metres, hectares, square feet, acres and square miles.",
+        "about": "Factors follow from the exact length definitions: a square foot is exactly 0.09290304 m² and an acre exactly 4,046.8564224 m². Results show up to 12 significant digits.",
+        "words": {
+          "mm_b2": "Square millimetres",
+          "cm_b2": "Square centimetres",
+          "m_b2": "Square metres",
+          "ha": "Hectares",
+          "km_b2": "Square kilometres",
+          "in_b2": "Square inches",
+          "ft_b2": "Square feet",
+          "yd_b2": "Square yards",
+          "ac": "Acres",
+          "mi_b2": "Square miles"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 1,200 sq ft."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "mm_b2": "Square millimetres (mm²)",
+              "cm_b2": "Square centimetres (cm²)",
+              "m_b2": "Square metres (m²)",
+              "ha": "Hectares (ha)",
+              "km_b2": "Square kilometres (km²)",
+              "in_b2": "Square inches (in²)",
+              "ft_b2": "Square feet (ft²)",
+              "yd_b2": "Square yards (yd²)",
+              "ac": "Acres (ac)",
+              "mi_b2": "Square miles (mi²)"
+            }
+          }
+        }
+      },
+      "temperature": {
+        "title": "Temperature converter",
+        "summary": "Convert between Celsius, Fahrenheit, Kelvin and Rankine.",
+        "about": "Temperature scales have different zero points, so conversion is not a simple factor: °F = °C × 9/5 + 32, and K = °C + 273.15. Values below absolute zero (0 K, −273.15 °C, −459.67 °F) are rejected. Results show up to 12 significant digits.",
+        "words": {
+          "C": "Celsius",
+          "F": "Fahrenheit",
+          "K": "Kelvin",
+          "R": "Rankine"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 98.6 °F."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "C": "Celsius (°C)",
+              "F": "Fahrenheit (°F)",
+              "K": "Kelvin (K)",
+              "R": "Rankine (°R)"
+            }
+          }
+        }
+      },
+      "speed": {
+        "title": "Speed converter",
+        "summary": "Convert between km/h, mph, metres per second, knots and feet per second.",
+        "about": "A knot is one nautical mile (exactly 1,852 m) per hour; a mile per hour is exactly 0.44704 m/s. Results show up to 12 significant digits.",
+        "words": {
+          "m_2fs": "Metres per second",
+          "km_2fh": "Kilometres per hour",
+          "mph": "Miles per hour",
+          "kn": "Knots",
+          "ft_2fs": "Feet per second"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 60 mph."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "m_2fs": "Metres per second (m/s)",
+              "km_2fh": "Kilometres per hour (km/h)",
+              "mph": "Miles per hour (mph)",
+              "kn": "Knots (kn)",
+              "ft_2fs": "Feet per second (ft/s)"
+            }
+          }
+        }
+      },
+      "pressure": {
+        "title": "Pressure converter",
+        "summary": "Convert between pascals, bar, atmospheres, psi, mmHg and inHg.",
+        "about": "A standard atmosphere is exactly 101,325 Pa and a bar exactly 100,000 Pa; psi follows from the exact pound and inch and standard gravity (9.80665 m/s²). Tyre pressures in psi are gauge pressures, above the surrounding air. Results show up to 12 significant digits.",
+        "words": {
+          "Pa": "Pascals",
+          "hPa": "Hectopascals",
+          "kPa": "Kilopascals",
+          "MPa": "Megapascals",
+          "bar": "Bars",
+          "mbar": "Millibars",
+          "atm": "Standard atmospheres",
+          "psi": "Pounds per square inch",
+          "mmHg": "Millimetres of mercury",
+          "inHg": "Inches of mercury",
+          "Torr": "Torr"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 30 psi."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "Pa": "Pascals (Pa)",
+              "hPa": "Hectopascals (hPa)",
+              "kPa": "Kilopascals (kPa)",
+              "MPa": "Megapascals (MPa)",
+              "bar": "Bars (bar)",
+              "mbar": "Millibars (mbar)",
+              "atm": "Standard atmospheres (atm)",
+              "psi": "Pounds per square inch (psi)",
+              "mmHg": "Millimetres of mercury (mmHg)",
+              "inHg": "Inches of mercury (inHg)",
+              "Torr": "Torr (Torr)"
+            }
+          }
+        }
+      },
+      "energy": {
+        "title": "Energy converter",
+        "summary": "Convert between joules, calories, kilocalories, kilowatt-hours, BTU and electronvolts.",
+        "about": "Calories are thermochemical calories (exactly 4.184 J); the “Calories” on food labels are kilocalories. The BTU is the international table BTU. An electronvolt is exactly 1.602176634 × 10⁻¹⁹ J since the 2019 SI redefinition. Results show up to 12 significant digits.",
+        "words": {
+          "J": "Joules",
+          "kJ": "Kilojoules",
+          "MJ": "Megajoules",
+          "cal": "Calories",
+          "kcal": "Kilocalories (food Calories)",
+          "Wh": "Watt-hours",
+          "kWh": "Kilowatt-hours",
+          "BTU": "British thermal units",
+          "ft_b7lbf": "Foot-pounds",
+          "eV": "Electronvolts"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 250 kcal."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "J": "Joules (J)",
+              "kJ": "Kilojoules (kJ)",
+              "MJ": "Megajoules (MJ)",
+              "cal": "Calories (cal)",
+              "kcal": "Kilocalories (food Calories) (kcal)",
+              "Wh": "Watt-hours (Wh)",
+              "kWh": "Kilowatt-hours (kWh)",
+              "BTU": "British thermal units (BTU)",
+              "ft_b7lbf": "Foot-pounds (ft·lbf)",
+              "eV": "Electronvolts (eV)"
+            }
+          }
+        }
+      },
+      "duration": {
+        "title": "Time duration converter",
+        "summary": "Convert between milliseconds, seconds, minutes, hours, days, weeks, months and years.",
+        "about": "Months and years have different lengths, so averages over the 400-year Gregorian cycle are used: a year is 365.2425 days and a month a twelfth of that (30.436875 days). For the exact span between two dates, use the date difference tool. Results show up to 12 significant digits.",
+        "words": {
+          "ms": "Milliseconds",
+          "s": "Seconds",
+          "min": "Minutes",
+          "h": "Hours",
+          "d": "Days",
+          "wk": "Weeks",
+          "mo": "Months (average)",
+          "yr": "Years (average)"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 1 h 30 min."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "ms": "Milliseconds (ms)",
+              "s": "Seconds (s)",
+              "min": "Minutes (min)",
+              "h": "Hours (h)",
+              "d": "Days (d)",
+              "wk": "Weeks (wk)",
+              "mo": "Months (average) (mo)",
+              "yr": "Years (average) (yr)"
+            }
+          }
+        }
+      },
+      "data-size": {
+        "title": "Data size converter",
+        "summary": "Convert between bits, bytes, kilobytes, megabytes, gigabytes and their binary counterparts (KiB, MiB, GiB).",
+        "about": "Two systems are in use, and both are listed. SI prefixes are powers of 1,000 (1 MB = 1,000,000 bytes), as disk makers and network speeds use. IEC binary prefixes are powers of 1,024 (1 MiB = 1,048,576 bytes), which many operating systems show but label “MB”. That is why a “500 GB” disk shows as about 465 GB. Results show up to 12 significant digits.",
+        "words": {
+          "bit": "Bits",
+          "B": "Bytes",
+          "kB": "Kilobytes",
+          "MB": "Megabytes",
+          "GB": "Gigabytes",
+          "TB": "Terabytes",
+          "KiB": "Kibibytes",
+          "MiB": "Mebibytes",
+          "GiB": "Gibibytes",
+          "TiB": "Tebibytes"
+        },
+        "params": {
+          "value": {
+            "label": "Value",
+            "help": "A number in the unit below, or a value with its own unit, such as 1.5 GB."
+          },
+          "from": {
+            "label": "From",
+            "options": {
+              "bit": "Bits (bit)",
+              "B": "Bytes (B)",
+              "kB": "Kilobytes (kB)",
+              "MB": "Megabytes (MB)",
+              "GB": "Gigabytes (GB)",
+              "TB": "Terabytes (TB)",
+              "KiB": "Kibibytes (KiB)",
+              "MiB": "Mebibytes (MiB)",
+              "GiB": "Gibibytes (GiB)",
+              "TiB": "Tebibytes (TiB)"
+            }
+          }
+        }
+      }
+    },
+    "color": {
+      "convert": {
+        "title": "Colour converter",
+        "summary": "Convert colours between HEX, RGB, HSL and OKLCH, and see their contrast with white and black.",
+        "about": "Accepts the CSS forms: #rgb, #rrggbb (with optional alpha), rgb(), hsl() and oklch(), in both the modern space-separated and the older comma syntax. OKLCH is a perceptual colour space: equal steps in lightness look equal, which makes it good for palettes. Colours outside the sRGB range are clipped and marked. Contrast ratios follow WCAG 2.x and ignore transparency.",
+        "params": {
+          "color": {
+            "label": "Colour",
+            "placeholder": "#1a73e8, rgb(…), hsl(…) or oklch(…)"
+          }
+        }
+      },
+      "palette": {
+        "title": "Colour palette generator",
+        "summary": "Build a 50–950 shade scale or a colour harmony (complementary, triadic and more) from one colour, with the text colour each shade needs.",
+        "about": "Works in OKLCH, a perceptual colour space, so steps of the scale look evenly spaced and harmonies keep the same lightness. Where a colour is too vivid for screens (outside sRGB) its chroma is reduced until it fits, keeping its lightness and hue. Each swatch says whether white or black text reads better on it, with the WCAG 2.x contrast ratio, so the scale can go straight into a design system.",
+        "params": {
+          "color": {
+            "label": "Base colour",
+            "placeholder": "#1a73e8, rgb(…), hsl(…) or oklch(…)"
+          },
+          "scheme": {
+            "label": "Palette",
+            "options": {
+              "scale": "Shade scale (50–950)",
+              "complementary": "Complementary",
+              "analogous": "Analogous",
+              "triadic": "Triadic",
+              "split": "Split complementary",
+              "tetradic": "Tetradic"
+            }
+          }
+        }
+      },
+      "contrast": {
+        "title": "Contrast checker",
+        "summary": "Check the contrast ratio of two colours against the WCAG 2.2 AA and AAA requirements.",
+        "about": "Uses the WCAG 2.x contrast ratio. The ratio is truncated, never rounded up, so 4.499 shows as 4.49 and fails the 4.5 : 1 requirement as it should. Large text means at least 24 px, or 18.66 px bold.",
+        "params": {
+          "foreground": {
+            "label": "Text colour"
+          },
+          "background": {
+            "label": "Background colour"
+          }
+        }
+      }
+    },
+    "security": {
+      "hash": {
+        "title": "Hash generator",
+        "summary": "Compute the SHA-256, SHA-384, SHA-512, SHA-1 or MD5 hash of text.",
+        "about": "The text is hashed as UTF-8, exactly as entered; line breaks are LF. SHA-1 and MD5 are broken for security purposes and are offered only to check old checksums.",
+        "params": {
+          "algorithm": {
+            "label": "Algorithm",
+            "options": {
+              "SHA-256": "SHA-256",
+              "SHA-384": "SHA-384",
+              "SHA-512": "SHA-512",
+              "SHA-1": "SHA-1 (not secure, for old checksums only)",
+              "MD5": "MD5 (not secure, for old checksums only)"
+            }
+          },
+          "format": {
+            "label": "Output",
+            "options": {
+              "hex": "Hexadecimal",
+              "base64": "Base64"
+            }
+          }
+        }
+      },
+      "hmac": {
+        "title": "HMAC generator",
+        "summary": "Compute an HMAC signature of text with a secret key, using SHA-256, SHA-384, SHA-512 or SHA-1.",
+        "about": "HMAC (RFC 2104) proves that a message came from someone who knows the key, as webhook signatures and API request signing use it. The key is never stored, never put in a share link and never leaves this page. The text is signed as UTF-8, exactly as entered.",
+        "params": {
+          "key": {
+            "label": "Secret key",
+            "placeholder": "Your secret key"
+          },
+          "keyEncoding": {
+            "label": "Key format",
+            "options": {
+              "utf8": "Text",
+              "hex": "Hexadecimal",
+              "base64": "Base64"
+            }
+          },
+          "algorithm": {
+            "label": "Hash",
+            "options": {
+              "SHA-256": "SHA-256",
+              "SHA-384": "SHA-384",
+              "SHA-512": "SHA-512",
+              "SHA-1": "SHA-1 (legacy)"
+            }
+          },
+          "format": {
+            "label": "Output",
+            "options": {
+              "hex": "Hexadecimal",
+              "base64": "Base64"
+            }
+          }
+        }
+      },
+      "password": {
+        "title": "Password generator",
+        "summary": "Generate a strong random password with the characters you choose.",
+        "about": "Uses the browser’s cryptographic random number generator (crypto.getRandomValues), without modulo bias. Passwords are generated on your device, never stored and never put in a link. The entropy shown is the number of guesses an attacker who knows these settings would need, as a power of two.",
+        "params": {
+          "length": {
+            "label": "Length"
+          },
+          "lower": {
+            "label": "Lower case (a–z)"
+          },
+          "upper": {
+            "label": "Upper case (A–Z)"
+          },
+          "digits": {
+            "label": "Digits (0–9)"
+          },
+          "symbols": {
+            "label": "Symbols (!#$%…)"
+          },
+          "avoidAmbiguous": {
+            "label": "Avoid look-alikes (I l 1 O 0 o |)"
+          }
+        }
+      },
+      "passphrase": {
+        "title": "Passphrase generator",
+        "summary": "Generate a strong, memorable passphrase of random words, such as “ladle-tumble-reverse-oasis-spotty-fernlike”.",
+        "about": "Words are drawn from the EFF Large Wordlist (7,776 words, CC BY 3.0 US, by the Electronic Frontier Foundation) with the browser’s cryptographic random number generator, without modulo bias. Each word adds about 12.9 bits of entropy, so six words give about 77 bits: strong enough for a password manager’s master password. Capitals and a number add little strength, but satisfy sites that demand them. Passphrases are never stored or put in a link.",
+        "params": {
+          "words": {
+            "label": "Words"
+          },
+          "separator": {
+            "label": "Between words",
+            "options": {
+              "-": "Hyphen ( - )",
+              "_20": "Space",
+              "_2e": "Dot ( . )",
+              "_": "Underscore ( _ )",
+              "_empty": "Nothing"
+            }
+          },
+          "capitalize": {
+            "label": "Capitalise each word"
+          },
+          "number": {
+            "label": "Add a digit to one word"
+          }
+        }
+      },
+      "password-hash": {
+        "title": "Password hash generator",
+        "summary": "Hash a password with Argon2id or bcrypt, or check a password against an existing hash.",
+        "about": "Argon2id (RFC 9106) is the recommended choice for new systems; bcrypt is common in existing ones. The defaults are OWASP’s minimums: Argon2id with 19 MiB of memory, 2 passes and 1 lane, and bcrypt cost 10. Each hash gets a new random 16-byte salt, so hashing the same password twice gives different results; to test a hash, use “Check a password”. bcrypt only reads the first 72 bytes of a password, so longer ones are refused rather than silently cut. Runs as WebAssembly (hash-wasm) in a separate worker; the password never leaves this page.",
+        "inputLabel": "Password",
+        "params": {
+          "mode": {
+            "label": "Action",
+            "options": {
+              "hash": "Make a hash",
+              "verify": "Check a password against a hash"
+            }
+          },
+          "algorithm": {
+            "label": "Algorithm",
+            "options": {
+              "argon2id": "Argon2id (recommended)",
+              "bcrypt": "bcrypt"
+            }
+          },
+          "memory": {
+            "label": "Argon2 memory (MiB)"
+          },
+          "iterations": {
+            "label": "Argon2 passes"
+          },
+          "parallelism": {
+            "label": "Argon2 lanes"
+          },
+          "cost": {
+            "label": "bcrypt cost"
+          },
+          "hash": {
+            "label": "Hash to check against",
+            "placeholder": "$argon2id$… or $2b$…"
+          }
+        }
+      }
+    },
+    "images": {
+      "info": {
+        "title": "Image info",
+        "summary": "See an image’s real format, dimensions, aspect ratio and details such as bit depth, animation and EXIF orientation.",
+        "about": "Reads the file header only, so it is instant even for large images and nothing is decoded. The format comes from the content, not the file name, and a mismatch with what the file claims is shown. Supports PNG (including animated APNG), JPEG (baseline or progressive, EXIF orientation), GIF (frame count), WebP, BMP, ICO, AVIF, HEIC, TIFF (format only) and SVG (size from width, height or viewBox; scripts flagged). Files up to 50 MB.",
+        "inputLabel": "An image"
+      },
+      "to-base64": {
+        "title": "Image to Base64",
+        "summary": "Turn an image into a Base64 data URL, ready for CSS, HTML or JSON.",
+        "about": "The media type in the data URL comes from the image’s content, not its file name. Base64 makes files about a third larger, so data URLs suit small images such as icons; larger images are better served as files.",
+        "inputLabel": "An image",
+        "params": {
+          "format": {
+            "label": "Output",
+            "options": {
+              "url": "Data URL (data:image/…;base64,…)",
+              "base64": "Base64 only",
+              "css": "CSS background-image",
+              "html": "HTML <img> tag"
+            }
+          }
+        }
+      },
+      "from-base64": {
+        "title": "Base64 to image",
+        "summary": "Turn a Base64 string or data URL back into an image you can see and download.",
+        "about": "Accepts a data: URL or plain Base64 (standard or URL-safe, with or without line breaks). The image type is detected from the decoded content. Raster images are previewed; SVG is offered for download only, so no script in it can run here.",
+        "inputLabel": "Base64 or data URL"
+      }
+    },
+    "isolate": {
+      "timeout": "Stopped after {{seconds}} s: this would take too long. A pattern with nested repetition, such as (a+)+, can take forever on some inputs."
+    },
+    "library": {
+      "notObject": "Not a library file: expected a JSON object.",
+      "imported": "Imported workflow",
+      "notLibrary": "Not a library or workflow file.",
+      "version": "Unsupported library version {{version}}.",
+      "tooMany": "A library file can hold at most {{max}} workflows.",
+      "untitled": "Untitled workflow"
+    },
+    "code": {
+      "number": {
+        "readAs": "Read as {{shown}}.",
+        "forDecimal": "For a decimal, type {{decimal}}."
+      },
+      "adapters": {
+        "pasteTableCsv": "Paste a table as CSV or tab-separated text, with a header row.",
+        "typedText": "A {{type}} cannot be typed as text.",
+        "dataUrl": "Not a data: URL."
+      },
+      "color": {
+        "enterHex": "Enter a hex colour such as #1a73e8 or #fff",
+        "hexColour": "\"{{value}}\" is not a hex colour.",
+        "needed": "{{min}} : 1 needed",
+        "pass": "Pass",
+        "fail": "Fail",
+        "contrastRatio": "Contrast ratio",
+        "aaNormal": "AA, normal text",
+        "aaLarge": "AA, large text",
+        "aaGraphics": "AA, interface components and graphics",
+        "aaaNormal": "AAA, normal text",
+        "aaaLarge": "AAA, large text",
+        "number": "“{{text}}” is not a number in {{what}}.",
+        "hue": "“{{text}}” is not a hue.",
+        "enterColourSuch": "Enter a colour such as #1a73e8, rgb(26 115 232), hsl(217 82% 51%) or oklch(0.58 0.19 258).",
+        "needsThreeValues": "{{fn}}() needs three values.",
+        "outsideGamut": "outside the sRGB range: clipped to the nearest displayable colour",
+        "passText": "Pass for text (AA)",
+        "largeOnly": "Large text only (AA)",
+        "failText": "Fail for text",
+        "hex": "HEX",
+        "rgb": "RGB",
+        "hsl": "HSL",
+        "oklch": "OKLCH",
+        "contrastWhite": "Contrast with white",
+        "contrastBlack": "Contrast with black",
+        "whiteText": "white text {{ratio}}",
+        "whiteLarge": "white text {{ratio}}, large text only",
+        "whiteLow": "white text {{ratio}}, too low for text",
+        "blackText": "black text {{ratio}}",
+        "blackLarge": "black text {{ratio}}, large text only",
+        "blackLow": "black text {{ratio}}, too low for text",
+        "base": "Base",
+        "complement": "Complement",
+        "unknownScheme": "Unknown scheme “{{scheme}}”."
+      },
+      "dates": {
+        "date": "Date",
+        "formYyyyMm": "{{what}}: use the form YYYY-MM-DD, for example 2026-03-31.",
+        "dateCalendar": "{{what}}: {{value}} is not a date in the calendar.",
+        "unknownTimeZone": "Unknown time zone “{{q}}”. Use a name such as Europe/Paris, America/New_York or a city such as Tokyo.",
+        "timeHourForm": "Time: use the 24-hour form HH:MM, for example 09:30 or 18:45.",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      },
+      "developer": {
+        "badPercent": "Cannot decode: \"%\" at position {{position}} is not followed by two hex digits.",
+        "notUtf8": "Cannot decode: the percent-encoded bytes are not valid UTF-8.",
+        "notBase64Character": "Not Base64: \"{{character}}\" is not a Base64 character.",
+        "basePaddingOnly": "Not Base64: \"=\" padding can only appear at the end.",
+        "baseLengthWrong": "Not Base64: the length is wrong, so some characters are missing.",
+        "decodedDataBytes": "The decoded data ({{length}} bytes) is not UTF-8 text, so it may be a file or an image rather than text.",
+        "enterPattern": "Enter a pattern.",
+        "invalidPattern": "Invalid pattern: {{problem}}",
+        "validBaseUrl": "The {{what}} is not valid Base64URL.",
+        "encryptedTokenJwe": "This is an encrypted token (JWE): its contents cannot be read without the key.",
+        "jwtHasThree": "A JWT has three parts separated by dots; this has {{length}}.",
+        "jwtHeader": "header",
+        "jwtPayload": "payload",
+        "notStated": "not stated",
+        "algorithm": "Algorithm",
+        "unsignedAnyoneCould": "Unsigned: anyone could have written this token",
+        "header": "Header",
+        "payload": "Payload",
+        "issued": "Issued",
+        "validFrom": "Valid from",
+        "expires": "Expires",
+        "expired": "Expired",
+        "notExpired": "Not expired",
+        "notYetValid": "Not yet valid",
+        "signature": "Signature",
+        "present": "Present, not verified",
+        "missing": "Missing",
+        "decodingDoesCheck": "Decoding does not check the signature: do not trust the contents until your server verifies it",
+        "enterNumber": "Enter a number.",
+        "enterSomeDigits": "Enter some digits after the prefix.",
+        "notDigit": "\"{{digit}}\" at position {{position}} is not a digit in base {{base}}.",
+        "decimalBase": "Decimal (base 10)",
+        "hexadecimalBase": "Hexadecimal (base 16)",
+        "octalBase": "Octal (base 8)",
+        "binaryBase": "Binary (base 2)",
+        "base": "Base {{base}}",
+        "readAs": "Read as",
+        "baseValue": "base {{base}}",
+        "bitsNegative": "{{bits}} bits, negative",
+        "bits": "{{bits}} bits"
+      },
+      "calc": {
+        "factorialWhole": "factorial needs a whole number of at least 0",
+        "factorialLarge": "factorial of more than 170 is too large to represent",
+        "tanUndefined": "tan({{x}}) is undefined",
+        "divisionByZero": "division by zero",
+        "remainderByZero": "remainder of division by zero",
+        "powerNoResult": "this power has no real result",
+        "endsEarly": "expression ends too early",
+        "oneValue": "{{name}} takes one value",
+        "noResult": "{{call}} has no real result",
+        "needsBrackets": "{{name}} needs brackets, as in {{name}}(2)",
+        "unknownName": "unknown name \"{{name}}\"",
+        "functionName": "\"{{name}}\" is a function name",
+        "empty": "expression is empty",
+        "tooLarge": "the result is too large",
+        "atColumn": "{{problem}} at column {{column}}"
+      },
+      "data": {
+        "makeTableJson": "To make a table, the JSON must be an object, a list of objects or a list of lists.",
+        "noColumn": "{{what}}: there is no column “{{column}}”. Columns: {{columns}}.",
+        "filter": "Filter",
+        "notNumber": "“{{text}}” is not a number, so it cannot be compared with {{operator}}.",
+        "unknownCondition": "Unknown condition “{{operator}}”.",
+        "sort": "Sort",
+        "columns": "Columns"
+      },
+      "datetime": {
+        "years_one": "{{n}} year",
+        "years_other": "{{n}} years",
+        "months_one": "{{n}} month",
+        "months_other": "{{n}} months",
+        "weeks_one": "{{n}} week",
+        "weeks_other": "{{n}} weeks",
+        "days_one": "{{n}} day",
+        "days_other": "{{n}} days",
+        "dayDate": "{{day}}, {{date}}",
+        "listSeparator": ", ",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "difference": "Difference",
+        "endDateBefore": "the end date is before the start date",
+        "totalDays": "Total days",
+        "weeksDays": "Weeks and days",
+        "totalMonths": "Total months",
+        "wholeMonths": "whole months",
+        "weekdaysMondayFriday": "Weekdays (Monday–Friday)",
+        "publicHolidaysExcluded": "public holidays not excluded",
+        "from": "From",
+        "to": "To",
+        "included": "included",
+        "notIncluded": "not included",
+        "note": "Note",
+        "doesNotExist": "{{time}} does not exist in {{zone}}: clocks go forward then.",
+        "readAsTime": "read as {{time}}",
+        "twice": "{{time}} happens twice in {{zone}}: clocks go back then.",
+        "bothShown": "both shown",
+        "firstTime": "{{zone}} (first time)",
+        "secondTime": "{{zone}} (second time)",
+        "timeDifference": "Time difference",
+        "none": "none",
+        "ahead_one": "{{to}} is {{hours}} hour ahead of {{from}}",
+        "ahead_other": "{{to}} is {{hours}} hours ahead of {{from}}",
+        "behind_one": "{{to}} is {{hours}} hour behind {{from}}",
+        "behind_other": "{{to}} is {{hours}} hours behind {{from}}",
+        "utcIso": "UTC (ISO 8601)",
+        "now": "now",
+        "seconds": "seconds since 1970-01-01 UTC",
+        "milliseconds": "milliseconds since 1970-01-01 UTC",
+        "microseconds": "microseconds since 1970-01-01 UTC",
+        "nanoseconds": "nanoseconds since 1970-01-01 UTC",
+        "enterUnixTimestamp": "Enter a Unix timestamp (such as 1767225600) or a date in the form 2026-01-01 or 2026-01-01T12:00:00Z.",
+        "withOffset": "a date and time with its UTC offset",
+        "inZone": "a date and time in {{zone}}",
+        "timestampOutsideRange": "This timestamp is outside the range of dates that can be shown.",
+        "readAs": "Read as",
+        "unixTimeSeconds": "Unix time (seconds)",
+        "unixTimeMilliseconds": "Unix time (milliseconds)",
+        "isoUtc": "ISO 8601 (UTC)",
+        "relative": "Relative"
+      },
+      "images": {
+        "yes": "yes",
+        "no": "no",
+        "greyscale": "greyscale",
+        "frames": "yes, {{n}} frames",
+        "indexed": "indexed (palette)",
+        "greyscaleAlpha": "greyscale with alpha",
+        "rgbAlpha": "RGB with alpha",
+        "type": "type {{type}}",
+        "bitDepth": "Bit depth",
+        "bitsPerChannel": "{{bits}} bits per channel",
+        "colour": "Colour",
+        "interlaced": "Interlaced",
+        "adam7": "yes (Adam7)",
+        "animated": "Animated",
+        "apng": "yes, {{n}} frames (APNG)",
+        "jpegFileDamaged": "This JPEG file is damaged: a segment marker is missing.",
+        "encoding": "Encoding",
+        "progressive": "progressive",
+        "baseline": "baseline",
+        "ycbcr": "YCbCr (colour)",
+        "components": "{{n}} components",
+        "exifOrientation": "EXIF orientation",
+        "rotated": "shown rotated, as {{size}}",
+        "flipped": "shown flipped or rotated 180°",
+        "jpegFileHas": "This JPEG file has no frame header, so its size cannot be read.",
+        "transparency": "Transparency",
+        "webpFileHas": "This WebP file has an unknown structure.",
+        "brand": "Brand",
+        "kind": "Kind",
+        "vector": "vector: scales to any size",
+        "viewbox": "viewBox",
+        "scripts": "Scripts",
+        "svgContainsScripts": "this SVG contains scripts or event handlers",
+        "bitsPerPixel": "{{bits}} bits per pixel",
+        "imagesFile": "Images in the file",
+        "sizeShownFirst": "the size shown is the first",
+        "notImageSays": "This does not look like an image (the file says {{type}}): no PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, HEIC, TIFF or SVG header was found.",
+        "notImage": "This does not look like an image: no PNG, JPEG, GIF, WebP, BMP, ICO, AVIF, HEIC, TIFF or SVG header was found.",
+        "format": "Format",
+        "fileSays": "the file says {{type}}",
+        "dimensions": "Dimensions",
+        "aspectRatio": "Aspect ratio",
+        "megapixels": "Megapixels",
+        "fileSize": "File size",
+        "bytes": "{{n}} bytes",
+        "mediaType": "Media type",
+        "pasteBaseData": "Paste Base64 or a data: URL.",
+        "dataUrlBase": "This data: URL is not Base64-encoded; only Base64 data URLs are supported.",
+        "validBase": "This is not valid Base64."
+      },
+      "jsonquery": {
+        "pathCharacter": "Path: {{problem}} at character {{position}}.",
+        "keyAfterDots": "expected a key after \"..\"",
+        "keyAfterDot": "expected a key after \".\"",
+        "notClosed": "\"[\" is never closed",
+        "badBracket": "\"[{{inner}}]\" is not an index, a slice, * or a quoted key",
+        "unexpected": "unexpected character",
+        "unexpectedChar": "unexpected \"{{character}}\"",
+        "nothingKeyIndex": "Nothing at {{path}}: that key or index does not exist."
+      },
+      "math": {
+        "of": "{{x}}% of {{y}}",
+        "sayWhatPercentage": "Cannot say what percentage of 0 a number is: dividing by zero has no answer.",
+        "percentage": "{{x}} is this percentage of {{y}}",
+        "changeHasPercentage": "A change from 0 has no percentage: every change from zero would be infinitely large.",
+        "change": "Change from {{x}} to {{y}}",
+        "increase": "increase",
+        "decrease": "decrease",
+        "noChange": "no change",
+        "difference": "Difference",
+        "plus": "{{y}} plus {{x}}%",
+        "minus": "{{y}} minus {{x}}%",
+        "unknownCalculation": "Unknown calculation \"{{mode}}\".",
+        "valueNumber": "“{{text}}” (value {{n}}) is not a number.",
+        "enterSomeNumbers": "Enter some numbers.",
+        "needsTwo": "Needs at least 2 values",
+        "count": "Count",
+        "sum": "Sum",
+        "mean": "Mean",
+        "median": "Median",
+        "mode": "Mode",
+        "none": "none",
+        "appearsOnce": "every value appears once",
+        "appears": "appears {{n}} times",
+        "minimum": "Minimum",
+        "maximum": "Maximum",
+        "range": "Range",
+        "standardDeviationSample": "Standard deviation (sample)",
+        "dividesN": "divides by n − 1",
+        "standardDeviationPopulation": "Standard deviation (population)",
+        "dividesN2": "divides by n",
+        "varianceSample": "Variance (sample)",
+        "variancePopulation": "Variance (population)",
+        "firstQuartileQ": "First quartile (Q1)",
+        "thirdQuartileQ": "Third quartile (Q3)",
+        "interquartileRange": "Interquartile range"
+      },
+      "security": {
+        "keyHexadecimalPairs": "The key is not hexadecimal: use pairs of 0–9 and a–f.",
+        "keyValidBase": "The key is not valid Base64.",
+        "enterKey": "Enter a key.",
+        "chooseLeastOne": "Choose at least one kind of character.",
+        "passwordKindsCharacter": "A password with {{kinds}} kinds of character needs at least {{kinds}} characters.",
+        "couldGeneratePassword": "Could not generate a password with these settings.",
+        "enterPassword": "Enter a password.",
+        "pasteHashCheck": "Paste the hash to check the password against.",
+        "argonArgonBcrypt": "This is not an Argon2 ($argon2…) or bcrypt ($2b$…) hash.",
+        "hashCouldRead": "The hash could not be read: {{problem}}",
+        "match": "Match: the password is correct for this hash.",
+        "noMatch": "No match: the password does not fit this hash.",
+        "bcryptOnlyUses": "bcrypt only uses the first 72 bytes of a password. Use a shorter password or Argon2id.",
+        "veryStrong": "About {{bits}} bits of entropy: very strong.",
+        "strong": "About {{bits}} bits of entropy: strong.",
+        "fair": "About {{bits}} bits of entropy: fair.",
+        "weak": "About {{bits}} bits of entropy: weak."
+      },
+      "text": {
+        "enterTextFind": "Enter the text to find.",
+        "invalidPattern": "Invalid pattern: {{problem}}",
+        "words": "Words",
+        "characters": "Characters",
+        "charactersWithoutSpaces": "Characters without spaces",
+        "sentences": "Sentences",
+        "lines": "Lines",
+        "paragraphs": "Paragraphs",
+        "readingTime": "Reading time",
+        "minutes": "{{n}} min",
+        "underMinute": "under 1 min",
+        "wordsPerMinute": "{{n}} words per minute"
+      },
+      "xml": {
+        "enterSomeXml": "Enter some XML.",
+        "xmlDefinesOwn": "This XML defines its own entities (<!ENTITY …>), which this tool does not expand.",
+        "invalidXmlLine": "Invalid XML: {{problem}} (line {{line}}, column {{column}}).",
+        "badAttributeIn": "“{{name}}” (in {{path}}) cannot be an XML attribute name.",
+        "badAttribute": "“{{name}}” cannot be an XML attribute name.",
+        "badElementIn": "“{{name}}” (in {{path}}) cannot be an XML element name.",
+        "badElement": "“{{name}}” cannot be an XML element name.",
+        "attributeMustSingle": "Attribute “{{name}}” must be a single value, not a list or an object.",
+        "badRoot": "Root element: “{{name}}” cannot be an XML element name.",
+        "badRow": "Row element: “{{name}}” cannot be an XML element name."
+      },
+      "yaml": {
+        "suchInfNan": "{{value}} (such as .inf or .nan in YAML) has no JSON equivalent.",
+        "enterSomeYaml": "Enter some YAML.",
+        "couldReadYaml": "Could not read this YAML.",
+        "invalidYamlLine": "Invalid YAML: {{problem}} (line {{line}}, column {{column}})."
+      },
+      "csv": {
+        "invalidCsvQuoted": "Invalid CSV: a quoted field that starts on line {{line}} is never closed."
+      },
+      "json": {
+        "invalidJsonLine": "Invalid JSON: {{message}} at line {{line}}, column {{column}}.",
+        "endOfInput": "end of input",
+        "unterminated": "unterminated string",
+        "controlCharacter": "line break or control character inside a string (use \\n)",
+        "invalidUnicode": "invalid \\u escape",
+        "invalidEscape": "invalid escape \"\\{{escape}}\"",
+        "tooDeep": "nested more than {{max}} levels deep",
+        "expectedName": "expected a property name in double quotes but found {{found}}",
+        "expectedColon": "expected \":\" but found {{found}}",
+        "trailingObject": "trailing comma before \"}\"",
+        "expectedObject": "expected \",\" or \"}\" but found {{found}}",
+        "trailingArray": "trailing comma before \"]\"",
+        "expectedArray": "expected \",\" or \"]\" but found {{found}}",
+        "doubleQuotes": "strings must use double quotes",
+        "unexpected": "unexpected {{found}}",
+        "enterSomeJson": "Enter some JSON.",
+        "afterEnd": "unexpected {{found}} after the end of the JSON value"
+      },
+      "quantity": {
+        "number": "“{{text}}” is not a number.",
+        "writeUnitAfter": "Write a unit after each number, as in 5 ft 3 in. Units here: {{known}}.",
+        "unknownUnitUnits": "Unknown unit “{{written}}”. Units here: {{known}}.",
+        "readAs": "Read as {{written}}.",
+        "readAsTotal": "Read as {{written}} = {{total}}.",
+        "writeOneTemperature": "Write one temperature, such as 98.6 °F. Units here: {{known}}."
+      },
+      "units": {
+        "unknownUnit": "Unknown unit \"{{unit}}\".",
+        "belowAbsoluteZero": "{{value}} {{symbol}} is below absolute zero (0 K), so it cannot exist."
+      }
+    },
+    "params": {
+      "number": "{{label}} must be a number",
+      "whole": "{{label}} must be a whole number",
+      "min": "{{label}} must be at least {{min}}",
+      "max": "{{label}} must be at most {{max}}",
+      "oneOf": "{{label}} must be one of {{values}}",
+      "onOff": "{{label}} must be on or off",
+      "text": "{{label}} must be text"
+    },
+    "pipeline": {
+      "unknownTool": "Unknown tool \"{{tool}}\"",
+      "noInput": "{{tool}} takes no input, so it can only be the first step",
+      "notFirst": "{{tool}} needs {{type}}, which cannot be typed as text, so it cannot be the first step",
+      "mismatch": "{{tool}} needs {{type}} but the previous step gives {{given}}",
+      "needs": "{{tool}} needs {{type}}",
+      "unexpected": "Unexpected error: {{message}}",
+      "unexpectedBare": "Unexpected error"
+    },
+    "share": {
+      "notObject": "Not a workflow: expected a JSON object.",
+      "notWorkflow": "Not a workflow file.",
+      "version": "Unsupported workflow version {{version}}.",
+      "steps": "A workflow needs a list of at most 100 steps.",
+      "stepTool": "Every step needs a tool.",
+      "damaged": "This link is damaged: the workflow in it could not be read."
+    },
+    "types": {
+      "text": "text",
+      "table": "a table",
+      "summary": "a list of results",
+      "diff": "a comparison",
+      "json": "JSON",
+      "bytes": "a file"
+    }
+  },
+  "sisterLinks": {
+    "json-formatter": {
+      "title": "JSON formatter and validator"
+    },
+    "yaml-to-json": {
+      "title": "YAML to JSON converter"
+    },
+    "json-to-yaml": {
+      "title": "JSON to YAML converter"
+    },
+    "xml-to-json": {
+      "title": "XML to JSON converter"
+    },
+    "json-to-xml": {
+      "title": "JSON to XML converter"
+    },
+    "csv-to-json": {
+      "title": "CSV to JSON converter"
+    },
+    "json-to-csv": {
+      "title": "JSON to CSV converter"
+    },
+    "xml-to-csv": {
+      "title": "XML to CSV converter"
+    },
+    "yaml-to-csv": {
+      "title": "YAML to CSV converter"
+    },
+    "csv-to-xml": {
+      "title": "CSV to XML converter"
+    },
+    "csv-to-yaml": {
+      "title": "CSV to YAML converter"
+    },
+    "xml-to-yaml": {
+      "title": "XML to YAML converter"
+    },
+    "table-to-xml": {
+      "title": "CSV to XML converter",
+      "does": "converts whole CSV files to XML, many at once"
+    },
+    "table-to-json": {
+      "title": "CSV to JSON converter",
+      "does": "converts whole CSV files to JSON, many at once"
+    },
+    "csv-viewer": {
+      "title": "CSV to Excel converter",
+      "does": "turns whole CSV files into Excel workbooks, leading zeros and all"
+    },
+    "json-to-table": {
+      "title": "JSON to Excel converter",
+      "does": "turns whole JSON files into Excel workbooks"
+    },
+    "table-to-csv": {
+      "title": "Excel to CSV converter",
+      "does": "turns Excel workbooks into CSV files, many at once"
+    },
+    "hash-generator": {
+      "title": "file checksum calculator",
+      "does": "hashes files of any size, streaming them, many at once"
+    },
+    "image-info": {
+      "title": "file type checker",
+      "does": "identifies many files at once by their content, and shows the camera details and GPS location in photos"
+    }
+  },
+  "licenceList": {
+    "React": {
+      "usedFor": "User interface"
+    },
+    "React_20DOM": {
+      "usedFor": "User interface"
+    },
+    "Scheduler": {
+      "usedFor": "User interface"
+    },
+    "YAML": {
+      "usedFor": "YAML to JSON and JSON to YAML"
+    },
+    "fast-xml-parser": {
+      "usedFor": "XML to JSON and JSON to XML"
+    },
+    "fast-xml-builder": {
+      "usedFor": "JSON to XML"
+    },
+    "strnum": {
+      "usedFor": "XML"
+    },
+    "anynum": {
+      "usedFor": "XML"
+    },
+    "is-unsafe": {
+      "usedFor": "XML"
+    },
+    "path-expression-matcher": {
+      "usedFor": "XML"
+    },
+    "xml-naming": {
+      "usedFor": "XML"
+    },
+    "_40nodable_2fentities": {
+      "usedFor": "XML"
+    },
+    "hash-wasm": {
+      "usedFor": "Argon2id and bcrypt password hashing (WebAssembly)"
+    },
+    "EFF_20Large_20Wordlist": {
+      "usedFor": "Passphrase generator"
+    }
+  },
+  "library": {
+    "imported": "Imported {{name}}: {{added}}",
+    "added_one": "{{count}} workflow added",
+    "added_other": "{{count}} workflows added",
+    "skipped_one": "{{count}} already here",
+    "skipped_other": "{{count}} already here",
+    "newFavourites_one": "{{count}} new favourite",
+    "newFavourites_other": "{{count}} new favourites",
+    "listSeparator": ", ",
+    "end": ".",
+    "notLibrary": "Could not read {{name}}: it is not a library or workflow file.",
+    "crumb": "Library",
+    "title": "Your library",
+    "lead": "Favourite tools and saved workflows. They are stored in this browser only, never uploaded. Export them to keep a copy or move them to another browser.",
+    "notPersistent": "This browser does not let the site store data (private browsing can do this), so your library will be lost when you close the page. Export it to keep it.",
+    "workflows": "Saved workflows",
+    "noWorkflows": "None yet. Build one in the {{builder}} and choose “Save”.",
+    "builder": "workflow builder",
+    "saved": "saved {{date}}",
+    "deleted": "Deleted “{{name}}”.",
+    "deleteLabel": "Delete {{name}}",
+    "delete": "Delete",
+    "favourites": "Favourite tools",
+    "noFavourites": "None yet. Use “Add to favourites” on any tool page; favourites appear first on the home page.",
+    "removed": "Removed {{tool}} from favourites.",
+    "removeLabel": "Remove {{tool}} from favourites",
+    "remove": "Remove",
+    "data": "Your data",
+    "sharedSite": "On bowo-prasetyo.github.io, Unsaid shares its web address with Unsent, Intact and Plumb, so clearing that site’s data in your browser removes what all four keep there, this library included. Export keeps a copy.",
+    "export": "Export library",
+    "import": "Import a file…",
+    "cleared": "Everything this site stored in this browser has been removed, including what was kept on its pages in this tab.",
+    "confirmClear": "Yes, remove everything",
+    "cancel": "Cancel",
+    "clear": "Clear all data…",
+    "importHelp": "Importing adds to your library: nothing is overwritten. Recently used tools are not exported."
+  },
+  "licences": {
+    "title": "Licences",
+    "lead": "{{app}} is free software under the {{mpl}}. You can read, change and share its {{source}}. It is built on the open-source software below.",
+    "sourceCode": "source code",
+    "included": "Software included in {{app}}",
+    "texts": "The full licence texts are in {{notices}} (also {{md}} in the source code).",
+    "software": "Software",
+    "version": "Version",
+    "licence": "Licence",
+    "usedFor": "Used for",
+    "partOf": "in {{name}}",
+    "data": "Every tool runs in your browser. Nothing you type is sent to any server, and the site sets a Content-Security-Policy that stops the page from contacting other sites. There are no cookies, analytics or advertising."
+  },
+  "workflowExamples": {
+    "jsonCsv": "JSON → CSV",
+    "csvJson": "CSV → JSON",
+    "emails": "Emails in text → CSV"
+  },
+  "workflow": {
+    "addedBetween": "Added step {{n}}: {{tool}}. The steps after it moved down one.",
+    "added": "Added step {{n}}: {{tool}}.",
+    "linkCopied": "Link copied. Everything is inside the link itself; nothing was uploaded.",
+    "linkInAddress": "The link is now in the address bar: copy it from there.",
+    "imported": "Imported {{name}}.",
+    "notWorkflow": "Could not read {{name}}: it is not a workflow file.",
+    "untitled": "Untitled workflow",
+    "saved": "Saved “{{name}}” in your library, in this browser.",
+    "title": "Workflow builder",
+    "lead": "Chain tools together. Each step works on the previous step’s result, and every result updates as you type.",
+    "new": "New workflow",
+    "orExample": "or start from an example:",
+    "examplesLabel": "Examples:",
+    "replacedNamed": "Your unsaved changes to “{{name}}” were replaced.",
+    "replaced": "Your unsaved workflow was replaced.",
+    "inputLabel": "Workflow input",
+    "step": "Step {{n}}",
+    "toolFor": "Tool for step {{n}}",
+    "doesNotFit": "{{tool}} (does not fit here)",
+    "moveUp": "Move step {{n}} up",
+    "moveDown": "Move step {{n}} down",
+    "removeStep": "Remove step {{n}}",
+    "openTool": "Open tool",
+    "waiting": "Waiting for the steps above.",
+    "errorIn": "Error in step {{n}}: {{message}}",
+    "addFirst": "Add the first step",
+    "addStepHeading": "Add a step",
+    "where": "Where",
+    "atEnd": "At the end",
+    "atStart": "At the start, before step 1",
+    "between": "Between step {{a}} and step {{b}}",
+    "endOfChain": "No tool takes {{type}} as input yet, so this is the end of the chain.",
+    "noneFirst": "No tool fits before step 1.",
+    "noneBetween": "No tool fits between step {{a}} and step {{b}}: it would have to take {{type}} and give what step {{b}} takes.",
+    "accepting": "Tools that accept {{type}}",
+    "chooseTool": "Choose a tool…",
+    "addStep": "Add step",
+    "saveShare": "Save and share",
+    "name": "Name",
+    "saveInput": "Save the input with it",
+    "saveChanges": "Save changes",
+    "saveLibrary": "Save to library",
+    "saveNew": "Save as new",
+    "yourSaved": "Your saved workflows",
+    "stayHere": "Saved workflows stay in this browser.",
+    "share": "Share",
+    "shareInput": "Include the input in the link and the file",
+    "shareHelp": "Share links keep the workflow after “#”, which browsers never send to any server. Secret settings are always left out of links, files and saved workflows.",
+    "copyLink": "Copy share link",
+    "export": "Export as file"
+  },
+  "meta": {
+    "description": "Free text, developer, data, unit, colour and security tools that work offline and never send what you type anywhere. Chain them into workflows.",
+    "notFound": "Page not found · {{app}}",
+    "tagline": "Everyday tools for what you type",
+    "workflowTitle": "Workflow builder · {{app}}",
+    "workflowDescription": "Chain tools into a workflow: paste JSON, convert it to a table, save it as CSV. Every step shows its result as you type.",
+    "libraryTitle": "Your library · {{app}}",
+    "libraryDescription": "Your favourite tools and saved workflows, stored in this browser only.",
+    "licencesTitle": "Licences · {{app}}",
+    "licencesDescription": "{{app}} is free software under the Mozilla Public License 2.0. The open-source software it includes, with versions and licences.",
+    "toolTitle": "{{tool}}: free and private · {{app}}"
+  },
+  "storage": {
+    "untitled": "Untitled workflow"
+  }
+}

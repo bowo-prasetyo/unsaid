@@ -1,3 +1,4 @@
+import { tm } from '../i18n/messages';
 import { defineTool, ToolError } from '../core/types';
 
 /** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
@@ -102,7 +103,11 @@ export const urlEncoder = defineTool({
           return decodeURIComponent(params.mode === 'decode-form' ? text.replace(/\+/g, ' ') : text);
         } catch {
           const bad = /%(?![0-9a-fA-F]{2})/.exec(text);
-          throw new ToolError(bad ? `Cannot decode: "%" at position ${bad.index + 1} is not followed by two hex digits.` : 'Cannot decode: the percent-encoded bytes are not valid UTF-8.');
+          throw new ToolError(
+            bad
+              ? tm('tools.code.developer.badPercent', 'Cannot decode: "%" at position {{position}} is not followed by two hex digits.', { position: bad.index + 1 })
+              : tm('tools.code.developer.notUtf8', 'Cannot decode: the percent-encoded bytes are not valid UTF-8.'),
+          );
         }
       default:
         return encodeURIComponent(text);

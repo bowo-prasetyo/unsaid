@@ -12,19 +12,20 @@ import { CommandPalette, openCommandPalette } from './CommandPalette';
 import { homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
 import { ToolPage } from './ToolPage';
 import { LibraryPage, LicencesPage, WorkflowPage } from './pages';
-import { startLanguage, useT } from '../i18n/i18n';
+import { startLanguage, useLanguage, useT } from '../i18n/i18n';
 import { LanguageMenu } from './LanguageMenu';
 import { T } from './T';
 
 export function App({ path }: { path?: string }) {
   const t = useT();
+  const lang = useLanguage();
   const pathname = usePathname(path);
   const route = parseRoute(pathname);
   const entry = route.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
 
   useEffect(() => {
     document.title = pageMeta(route).title;
-  }, [pathname]);
+  }, [pathname, lang]);
 
   // A file dropped outside a drop target would make the browser open it, leaving the page and
   // losing what was there. Text boxes and image drop zones take files themselves (they call
