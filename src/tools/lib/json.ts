@@ -6,6 +6,7 @@
  * keeps each number's source text, reports errors with line and column in
  * the same words in every browser, and preserves key order and duplicates.
  */
+import { tm } from '../../i18n/messages';
 import { ToolError } from '../../core/types';
 
 export type JsonNode =
@@ -36,9 +37,9 @@ export function parseJson(text: string): JsonNode {
 
   const fail = (message: string, at = pos): never => {
     const { line, column } = lineColumn(text, at);
-    throw new ToolError(`Invalid JSON: ${message} at line ${line}, column ${column}.`);
+    throw new ToolError(tm('tools.code.json.invalidJsonLine', 'Invalid JSON: {{message}} at line {{line}}, column {{column}}.', { message, line, column }));
   };
-  const describe = (at: number) => (at >= text.length ? 'end of input' : `"${text[at]}"`);
+  const describe = (at: number) => (at >= text.length ? tm('tools.code.json.endOfInput', 'end of input') : `"${text[at]}"`);
 
   const skip = () => {
     while (pos < text.length) {
@@ -54,10 +55,10 @@ export function parseJson(text: string): JsonNode {
     let out = '';
     let chunk = pos;
     while (true) {
-      if (pos >= text.length) fail('unterminated string', start);
+      if (pos >= text.length) fail(tm('tools.code.json.unterminated', 'unterminated string'), start);
       const c = text.charCodeAt(pos);
       if (c === 34) break;
-      if (c < 32) fail('line break or control character inside a string (use \\n)');
+      if (c < 32) fail(tm('tools.code.json.controlCharacter', 'line break or control character inside a string (use \\n)'));
       if (c === 92) {
         out += text.slice(chunk, pos);
         const e = text[pos + 1];
@@ -67,11 +68,11 @@ export function parseJson(text: string): JsonNode {
           pos += 2;
         } else if (e === 'u') {
           const hex = text.slice(pos + 2, pos + 6);
-          if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail('invalid \\u escape');
+          if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail(tm('tools.code.json.invalidUnicode', 'invalid \\u escape'));
           out += String.fromCharCode(parseInt(hex, 16));
           pos += 6;
         } else {
-          fail(`invalid escape "\\${e ?? ''}"`);
+          fail(tm('tools.code.json.invalidEscape', 'invalid escape "\\{{escape}}"', { escape: e ?? '' }));
         }
         chunk = pos;
       } else {
@@ -84,7 +85,7 @@ export function parseJson(text: string): JsonNode {
   };
 
   const value = (depth: number): JsonNode => {
-    if (depth > MAX_DEPTH) fail(`nested more than ${MAX_DEPTH} levels deep`);
+    if (depth > MAX_DEPTH) fail(tm('tools.code.json.tooDeep', 'nested more than {{max}} levels deep', { max: MAX_DEPTH }));
     skip();
     const c = text[pos];
     if (c === '{') {
@@ -97,24 +98,24 @@ export function parseJson(text: string): JsonNode {
       }
       while (true) {
         skip();
-        if (text[pos] !== '"') fail(`expected a property name in double quotes but found ${describe(pos)}`);
+        if (text[pos] !== '"') fail(tm('tools.code.json.expectedName', 'expected a property name in double quotes but found {{found}}', { found: describe(pos) }));
         const key = string();
         skip();
-        if (text[pos] !== ':') fail(`expected ":" but found ${describe(pos)}`);
+        if (text[pos] !== ':') fail(tm('tools.code.json.expectedColon', 'expected ":" but found {{found}}', { found: describe(pos) }));
         pos++;
         entries.push([key, value(depth + 1)]);
         skip();
         if (text[pos] === ',') {
           pos++;
           skip();
-          if (text[pos] === '}') fail('trailing comma before "}"');
+          if (text[pos] === '}') fail(tm('tools.code.json.trailingObject', 'trailing comma before "}"'));
           continue;
         }
         if (text[pos] === '}') {
           pos++;
           return { t: 'object', entries };
         }
-        fail(`expected "," or "}" but found ${describe(pos)}`);
+        fail(tm('tools.code.json.expectedObject', 'expected "," or "}" but found {{found}}', { found: describe(pos) }));
       }
     }
     if (c === '[') {
@@ -131,14 +132,14 @@ export function parseJson(text: string): JsonNode {
         if (text[pos] === ',') {
           pos++;
           skip();
-          if (text[pos] === ']') fail('trailing comma before "]"');
+          if (text[pos] === ']') fail(tm('tools.code.json.trailingArray', 'trailing comma before "]"'));
           continue;
         }
         if (text[pos] === ']') {
           pos++;
           return { t: 'array', items };
         }
-        fail(`expected "," or "]" but found ${describe(pos)}`);
+        fail(tm('tools.code.json.expectedArray', 'expected "," or "]" but found {{found}}', { found: describe(pos) }));
       }
     }
     if (c === '"') return { t: 'string', v: string() };
@@ -160,16 +161,16 @@ export function parseJson(text: string): JsonNode {
       pos += m[0].length;
       return { t: 'number', raw: m[0] };
     }
-    if (c === "'") return fail('strings must use double quotes');
-    return fail(`unexpected ${describe(pos)}`);
+    if (c === "'") return fail(tm('tools.code.json.doubleQuotes', 'strings must use double quotes'));
+    return fail(tm('tools.code.json.unexpected', 'unexpected {{found}}', { found: describe(pos) }));
   };
 
-  if (text.trim() === '') throw new ToolError('Enter some JSON.');
+  if (text.trim() === '') throw new ToolError(tm('tools.code.json.enterSomeJson', 'Enter some JSON.'));
   // A byte order mark is not JSON, but files often start with one.
   if (text.charCodeAt(0) === 0xfeff) pos = 1;
   const root = value(0);
   skip();
-  if (pos < text.length) fail(`unexpected ${describe(pos)} after the end of the JSON value`);
+  if (pos < text.length) fail(tm('tools.code.json.afterEnd', 'unexpected {{found}} after the end of the JSON value', { found: describe(pos) }));
   return root;
 }
 

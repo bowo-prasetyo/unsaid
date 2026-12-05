@@ -1,7 +1,11 @@
+import { tm } from '../i18n/messages';
 import thirdParty from '../legal/thirdParty.json';
 import { Link } from './Link';
 import { APP_NAME } from './meta';
 import { homePath, withBase } from './router';
+import { useT } from '../i18n/i18n';
+import { optionKey } from '../i18n/toolText';
+import { T } from './T';
 
 /** This project's source code. */
 export const SOURCE_URL = 'https://github.com/bowo-prasetyo/unsaid';
@@ -23,43 +27,69 @@ const COMPONENTS = thirdParty as Component[];
  * The full licence texts are in third-party-notices.txt, served with the site.
  */
 export function LicencesPage() {
+  const t = useT();
   return (
     <article>
-      <nav aria-label="Breadcrumb" className="breadcrumb">
-        <Link href={homePath()}>All tools</Link> <span aria-hidden="true">›</span> Licences
+      <nav aria-label={t('toolPage.breadcrumb')} className="breadcrumb">
+        <Link href={homePath()}>{t('toolPage.allTools')}</Link> <span aria-hidden="true">›</span> {tm('licences.title', 'Licences')}
       </nav>
-      <h1>Licences</h1>
+      <h1>{tm('licences.title', 'Licences')}</h1>
       <p className="lead">
-        {APP_NAME} is free software under the <a href="https://www.mozilla.org/MPL/2.0/">Mozilla Public License 2.0</a>. You can read, change and share
-        its <a href={SOURCE_URL}>source code</a>. It is built on the open-source software below.
+        <T
+          text={tm('licences.lead', '{{app}} is free software under the {{mpl}}. You can read, change and share its {{source}}. It is built on the open-source software below.')}
+          p={{
+            app: APP_NAME,
+            mpl: (
+              <a href="https://www.mozilla.org/MPL/2.0/" translate="no">
+                Mozilla Public License 2.0
+              </a>
+            ),
+            source: <a href={SOURCE_URL}>{tm('licences.sourceCode', 'source code')}</a>,
+          }}
+        />
       </p>
 
       <section className="panel" aria-labelledby="components-heading">
-        <h2 id="components-heading">Software included in {APP_NAME}</h2>
+        <h2 id="components-heading">{tm('licences.included', 'Software included in {{app}}', { app: APP_NAME })}</h2>
         <p className="muted">
-          The full licence texts are in <a href={withBase('/third-party-notices.txt')}>third-party-notices.txt</a> (also{' '}
-          <a href={`${SOURCE_URL}/blob/main/THIRD_PARTY_NOTICES.md`}>THIRD_PARTY_NOTICES.md</a> in the source code).
+          <T
+            text={tm('licences.texts', 'The full licence texts are in {{notices}} (also {{md}} in the source code).')}
+            p={{
+              notices: (
+                <a href={withBase('/third-party-notices.txt')} translate="no">
+                  third-party-notices.txt
+                </a>
+              ),
+              md: (
+                <a href={`${SOURCE_URL}/blob/main/THIRD_PARTY_NOTICES.md`} translate="no">
+                  THIRD_PARTY_NOTICES.md
+                </a>
+              ),
+            }}
+          />
         </p>
         <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="components-heading">
           <table>
             <thead>
               <tr>
-                <th scope="col">Software</th>
-                <th scope="col">Version</th>
-                <th scope="col">Licence</th>
-                <th scope="col">Used for</th>
+                <th scope="col">{tm('licences.software', 'Software')}</th>
+                <th scope="col">{tm('licences.version', 'Version')}</th>
+                <th scope="col">{tm('licences.licence', 'Licence')}</th>
+                <th scope="col">{tm('licences.usedFor', 'Used for')}</th>
               </tr>
             </thead>
             <tbody>
               {COMPONENTS.map((c) => (
                 <tr key={c.name}>
                   <th scope="row">
-                    <a href={c.source}>{c.name}</a>
-                    {c.partOf && <span className="muted"> in {c.partOf}</span>}
+                    <a href={c.source} translate="no">
+                      {c.name}
+                    </a>
+                    {c.partOf && <span className="muted"> {tm('licences.partOf', 'in {{name}}', { name: c.partOf })}</span>}
                   </th>
-                  <td>{c.version}</td>
-                  <td>{c.license}</td>
-                  <td>{c.usedFor}</td>
+                  <td translate="no">{c.version}</td>
+                  <td translate="no">{c.license}</td>
+                  <td>{tm(`licenceList.${optionKey(c.name)}.usedFor`, c.usedFor)}</td>
                 </tr>
               ))}
             </tbody>
@@ -68,11 +98,8 @@ export function LicencesPage() {
       </section>
 
       <section className="about" aria-labelledby="own-heading">
-        <h2 id="own-heading">Your data</h2>
-        <p>
-          Every tool runs in your browser. Nothing you type is sent to any server, and the site sets a Content-Security-Policy that stops the page from
-          contacting other sites. There are no cookies, analytics or advertising.
-        </p>
+        <h2 id="own-heading">{tm('library.data', 'Your data')}</h2>
+        <p>{tm('licences.data', 'Every tool runs in your browser. Nothing you type is sent to any server, and the site sets a Content-Security-Policy that stops the page from contacting other sites. There are no cookies, analytics or advertising.')}</p>
       </section>
     </article>
   );

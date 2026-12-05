@@ -17,10 +17,21 @@ import { RestoredNote } from './ToolPage';
 import { useLiveResult } from './useLiveResult';
 import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './ValueView';
 import { receiveFile, takeReceiveToken } from '../family/handoff';
+import { useT } from '../i18n/i18n';
+import { recipeAbout, recipeInputLabel, toolSummary, toolTitle } from '../i18n/toolText';
+
+const stepTitle = (toolId: string) => {
+  const tool = catalogue.get(toolId);
+  return tool ? toolTitle(tool) : toolId;
+};
 
 /** A recipe: a ready-made workflow with its own page. Its tools' definitions are loaded before it renders (App.tsx). */
 export function RecipePage({ entry }: { entry: CatalogueEntry }) {
+  const t = useT();
   const recipe = entry.recipe!;
+  const title = toolTitle(entry);
+  const inputLabel = recipeInputLabel(entry);
+  const resultLabel = t('toolPage.resultLabel', { tool: title });
   const [input, setInput] = useState('');
   const [showSteps, setShowSteps] = useState(false);
   const { library, loaded } = useLibrary();
@@ -31,7 +42,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const inputBox = useRef<HTMLTextAreaElement>(null);
   const undo = useUndo(input, setInput, (v) => v === '');
   const textFile = useTextFile((text, name) => {
-    undo.replacing(text, `Opened ${name}.`);
+    undo.replacing(text, t('toolPage.opened', { name }));
     setInput(text);
   });
 
@@ -45,7 +56,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
     void receiveFile('unsaid', token).then((file) => {
       if (!live) return;
       if (file) void takeFile.current.take(file);
-      else takeFile.current.showError('The file couldn’t be brought over from Unsent (its tab may have been closed). Open it here instead.');
+      else takeFile.current.showError(t('toolPage.handoffFailed'));
     });
     return () => {
       live = false;
@@ -80,30 +91,30 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
     state.status === 'error'
       ? state.message
       : failedAt >= 0
-        ? `Step ${failedAt + 1} (${catalogue.get(recipe.steps[failedAt]!.tool)?.title}): ${(results![failedAt] as { message: string }).message}`
+        ? t('recipe.stepFailed', { n: failedAt + 1, tool: stepTitle(recipe.steps[failedAt]!.tool), message: (results![failedAt] as { message: string }).message })
         : null;
-  const workflowLink = workflowPath(encodeFragment(toDocument(recipe.steps, lookup, { name: entry.title })));
+  const workflowLink = workflowPath(encodeFragment(toDocument(recipe.steps, lookup, { name: title })));
 
   return (
     <article className="tool">
-      <nav aria-label="Breadcrumb" className="breadcrumb">
-        <Link href={homePath()}>All tools</Link> <span aria-hidden="true">›</span> {categoryTitle(entry.category)}
+      <nav aria-label={t('toolPage.breadcrumb')} className="breadcrumb">
+        <Link href={homePath()}>{t('toolPage.allTools')}</Link> <span aria-hidden="true">›</span> {categoryTitle(entry.category)}
       </nav>
       <div className="title-row">
         <h1>
-          {entry.title} <span className="badge">Workflow</span>
+          {title} <span className="badge">{t('recipe.badge')}</span>
         </h1>
         <button type="button" className="favourite" aria-pressed={favourite} disabled={!loaded} onClick={() => void toggleFavourite(entry.id)}>
-          <span aria-hidden="true">{favourite ? '★' : '☆'}</span> {favourite ? 'Favourite' : 'Add to favourites'}
+          <span aria-hidden="true">{favourite ? '★' : '☆'}</span> {favourite ? t('toolPage.favourite') : t('toolPage.addFavourite')}
         </button>
       </div>
-      <p className="lead">{entry.summary}</p>
+      <p className="lead">{toolSummary(entry)}</p>
 
       <div className="workspace">
         <section className="panel" aria-labelledby={`${id}-in`}>
-          <h2 id={`${id}-in`}>Input</h2>
+          <h2 id={`${id}-in`}>{t('toolPage.input')}</h2>
           <label htmlFor={`${id}-input`} className="visually-hidden">
-            {recipe.inputLabel}
+            {inputLabel}
           </label>
           <textarea
             ref={inputBox}
@@ -113,30 +124,30 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
             spellCheck={false}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={`Paste, type or drop ${recipe.inputLabel.toLowerCase()} here`}
+            placeholder={t('toolPage.placeholderFor', { what: inputLabel.toLowerCase() })}
             {...textFile.dropProps}
           />
           <div className="actions">
             <button
               type="button"
               onClick={() => {
-                undo.replacing(recipe.example, 'Replaced with the example.');
+                undo.replacing(recipe.example, t('toolPage.replacedExample'));
                 setInput(recipe.example);
               }}
             >
-              Try an example
+              {t('toolPage.tryExample')}
             </button>
             {textFile.openButton}
             {input !== '' && (
               <button
                 type="button"
                 onClick={() => {
-                  undo.replacing('', 'Input cleared.');
+                  undo.replacing('', t('toolPage.inputCleared'));
                   setInput('');
                   inputBox.current?.focus();
                 }}
               >
-                Clear
+                {t('toolPage.clear')}
               </button>
             )}
           </div>
@@ -147,36 +158,36 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
 
         <section ref={resultPanel} className="panel" aria-labelledby={`${id}-out`} aria-busy={state.status === 'running'}>
           <h2 ref={resultHeading} id={`${id}-out`} tabIndex={-1}>
-            Result
+            {t('toolPage.result')}
           </h2>
           {failure !== null ? (
-            <Failure message={failure} previous={previous} label={`${entry.title} result`} />
+            <Failure message={failure} previous={previous} label={resultLabel} />
           ) : last?.status === 'ok' ? (
             <>
-              <ValueView value={last.result} label={`${entry.title} result`} />
+              <ValueView value={last.result} label={resultLabel} />
               <ValueActions value={last.result} fileName={entry.slug} unsent={sendsToUnsent(last.result, entry.category)} />
             </>
           ) : (
-            <p className="muted">The result appears here as you type.</p>
+            <p className="muted">{t('toolPage.resultHere')}</p>
           )}
-          <Announce text={failure !== null ? `Error: ${failure}` : ''} />
+          <Announce text={failure !== null ? t('toolPage.error', { message: failure }) : ''} />
         </section>
         <ResultJump panel={resultPanel} heading={resultHeading} active={failure !== null || last?.status === 'ok'} error={failure !== null} />
       </div>
 
       <section className="about" aria-labelledby={`${id}-how`}>
-        <h2 id={`${id}-how`}>How it works</h2>
+        <h2 id={`${id}-how`}>{t('recipe.how')}</h2>
         <ol className="recipe-steps">
           {recipe.steps.map((s, i) => {
             const tool = catalogue.get(s.tool);
             const r = results?.[i];
             return (
               <li key={i}>
-                {tool ? <Link href={toolPath(tool.slug)}>{tool.title}</Link> : s.tool}
-                {tool && <span className="muted"> · {tool.summary}</span>}
+                {tool ? <Link href={toolPath(tool.slug)}>{toolTitle(tool)}</Link> : s.tool}
+                {tool && <span className="muted"> · {toolSummary(tool)}</span>}
                 {showSteps && r?.status === 'ok' && (
                   <div className="step-result">
-                    <ValueView value={r.result} label={`Result of step ${i + 1}`} />
+                    <ValueView value={r.result} label={t('recipe.stepResult', { n: i + 1 })} />
                   </div>
                 )}
               </li>
@@ -186,13 +197,13 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
         <div className="actions">
           {results && (
             <button type="button" aria-pressed={showSteps} onClick={() => setShowSteps((v) => !v)}>
-              {showSteps ? 'Hide' : 'Show'} each step’s result
+              {showSteps ? t('recipe.hideSteps') : t('recipe.showSteps')}
             </button>
           )}
-          <Link href={workflowLink}>Open in the workflow builder to change it</Link>
+          <Link href={workflowLink}>{t('recipe.openBuilder')}</Link>
         </div>
-        <h2>About this workflow</h2>
-        <p>{recipe.about}</p>
+        <h2>{t('recipe.about')}</h2>
+        <p>{recipeAbout(entry)}</p>
       </section>
       <UnsentLinkNote slug={entry.slug} />
     </article>

@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { readNumber } from '../core/number';
 import type { TextParam } from '../core/types';
 import type { NumberParam, ParamDef, ParamValues } from '../core/types';
+import { useT } from '../i18n/i18n';
+import { optionLabel, paramHelp, paramLabel, paramPlaceholder } from '../i18n/toolText';
 
 interface Props {
   idPrefix: string;
+  /** The tool's id, which names its settings' words for translation. */
+  toolId: string;
   defs: readonly ParamDef[];
   values: ParamValues;
   errors: Record<string, string>;
@@ -12,7 +16,8 @@ interface Props {
 }
 
 /** A form generated from a tool's parameter schema. */
-export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
+export function ParamForm({ idPrefix, toolId, defs, values, errors, onChange }: Props) {
+  useT(); // renders again when the language changes
   if (defs.length === 0) return null;
   const set = (key: string, value: ParamValues[string]) => onChange({ ...values, [key]: value });
   return (
@@ -23,11 +28,13 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
         const error = errors[def.key];
         const describedBy = [def.help ? `${id}-help` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
         const common = { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy };
+        const label = paramLabel(toolId, def);
+        const placeholder = paramPlaceholder(toolId, def);
         const extras = (
           <>
             {def.help && (
               <small id={`${id}-help`} className="help">
-                {def.help}
+                {paramHelp(toolId, def)}
               </small>
             )}
             {error && def.type !== 'number' && (
@@ -41,19 +48,19 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
           return (
             <div key={def.key} className="field field-check">
               <input type="checkbox" {...common} checked={values[def.key] === true} onChange={(e) => set(def.key, e.target.checked)} />
-              <label htmlFor={id}>{def.label}</label>
+              <label htmlFor={id}>{label}</label>
               {extras}
             </div>
           );
         }
         return (
           <div key={def.key} className={def.type === 'text' && def.multiline ? 'field field-wide' : 'field'}>
-            <label htmlFor={id}>{def.label}</label>
+            <label htmlFor={id}>{label}</label>
             {def.type === 'select' ? (
               <select {...common} value={String(values[def.key])} onChange={(e) => set(def.key, e.target.value)}>
                 {def.options.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {optionLabel(toolId, def, o)}
                   </option>
                 ))}
               </select>
@@ -65,7 +72,7 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
                 className="input"
                 rows={8}
                 spellCheck={false}
-                placeholder={def.placeholder}
+                placeholder={placeholder}
                 value={String(values[def.key] ?? '')}
                 onChange={(e) => set(def.key, e.target.value)}
               />
@@ -77,7 +84,7 @@ export function ParamForm({ idPrefix, defs, values, errors, onChange }: Props) {
                 className={def.code ? 'code' : undefined}
                 spellCheck={def.code ? false : undefined}
                 autoComplete="off"
-                placeholder={def.placeholder}
+                placeholder={placeholder}
                 value={String(values[def.key] ?? '')}
                 onChange={(e) => set(def.key, e.target.value)}
               />

@@ -1,4 +1,5 @@
 import { defineTool, type TextParam } from '../core/types';
+import { tm } from '../i18n/messages';
 import { allTimeZones, parseDate, parseTime, resolveTimeZone } from './lib/dates';
 
 /** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
@@ -46,7 +47,8 @@ function validateDate(v: string): string | null {
     parseDate(v);
     return null;
   } catch (error) {
-    return error instanceof Error ? error.message.replace(/^Date: /, '') : String(error);
+    // The field's own label is above it: the message says what is wrong without naming it.
+    return error instanceof Error ? error.message.replace(`${tm('tools.code.dates.date', 'Date')}: `, '') : String(error);
   }
 }
 

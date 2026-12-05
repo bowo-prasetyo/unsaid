@@ -8,6 +8,9 @@
  * in Unsent, and that every page Unsent links to exists here.
  */
 import SISTER from './sister-links.json';
+import { useT } from '../i18n/i18n';
+import { tm } from '../i18n/messages';
+import { T } from './T';
 
 export const UNSENT_URL = SISTER.site;
 
@@ -27,12 +30,16 @@ export const UNSENT_PAGES: Readonly<Record<string, UnsentLink>> = SISTER.links;
 
 /** "Working with files?" and a link to the matching page in Unsent, when there is one. */
 export function UnsentLinkNote({ slug }: { slug: string }) {
+  const t = useT();
   const page = UNSENT_PAGES[slug];
   if (!page) return null;
+  // Each page's title and what it does are translated under sisterLinks.<slug> (scripts/make-messages.mjs).
+  const title = tm(`sisterLinks.${slug}.title`, page.title);
+  const does = page.does ? tm(`sisterLinks.${slug}.does`, page.does) : t('sister.does');
   return (
-    <aside className="sister" aria-label="For files">
+    <aside className="sister" aria-label={t('sister.label')}>
       <p>
-        <strong>Working with files?</strong> <a href={unsentPage(page.slug)}>Unsent’s {page.title}</a> {page.does ?? 'does this for whole files, many at once'}, and never uploads them either. Unsent is the sister app for files.
+        <T k="sister.note" p={{ link: <a href={unsentPage(page.slug)}>{t('sister.link', { title })}</a>, does }} />
       </p>
     </aside>
   );

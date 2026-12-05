@@ -1,4 +1,5 @@
 /** Color converter implementation, loaded when it first runs. */
+import { tm } from '../../i18n/messages';
 import { ToolError, type SummaryItem } from "../../core/types";
 import { contrastRatio } from "../color";
 
@@ -65,13 +66,13 @@ export function hslToRgb(h: number, s: number, l: number): [number, number, numb
 
 export const num = (s: string, what: string) => {
   const n = Number(s);
-  if (s.trim() === '' || !Number.isFinite(n)) throw new ToolError(`“${s}” is not a number in ${what}.`);
+  if (s.trim() === '' || !Number.isFinite(n)) throw new ToolError(tm('tools.code.color.number', '“{{text}}” is not a number in {{what}}.', { text: s, what }));
   return n;
 };
 export const alpha = (s: string | undefined) => (s === undefined ? 1 : clamp(s.endsWith('%') ? num(s.slice(0, -1), 'alpha') / 100 : num(s, 'alpha'), 0, 1));
 export const hue = (s: string) => {
   const m = /^(-?[\d.]+)(deg|turn|rad|grad)?$/.exec(s);
-  if (!m) throw new ToolError(`“${s}” is not a hue.`);
+  if (!m) throw new ToolError(tm('tools.code.color.hue', '“{{text}}” is not a hue.', { text: s }));
   const v = num(m[1]!, 'hue');
   return ((({ turn: v * 360, rad: (v * 180) / Math.PI, grad: v * 0.9 })[m[2] as 'turn'] ?? v) % 360 + 360) % 360;
 };
@@ -86,11 +87,11 @@ export function parseColor(input: string): { color: Rgba; gamutNote?: string } {
     return { color: { r: v[0]!, g: v[1]!, b: v[2]!, a: v[3]! / 255 } };
   }
   const fn = /^(rgba?|hsla?|oklch)\(\s*(.*?)\s*\)$/.exec(s);
-  if (!fn) throw new ToolError('Enter a colour such as #1a73e8, rgb(26 115 232), hsl(217 82% 51%) or oklch(0.58 0.19 258).');
+  if (!fn) throw new ToolError(tm('tools.code.color.enterColourSuch', 'Enter a colour such as #1a73e8, rgb(26 115 232), hsl(217 82% 51%) or oklch(0.58 0.19 258).'));
   const [body, alphaPart] = fn[2]!.includes('/') ? fn[2]!.split('/').map((x) => x.trim()) : [fn[2]!, undefined];
   const parts = body!.split(/[\s,]+/).filter(Boolean);
   const commaAlpha = !alphaPart && parts.length === 4 ? parts.pop() : undefined;
-  if (parts.length !== 3) throw new ToolError(`${fn[1]}() needs three values.`);
+  if (parts.length !== 3) throw new ToolError(tm('tools.code.color.needsThreeValues', '{{fn}}() needs three values.', { fn: fn[1] }));
   const a = alpha(alphaPart ?? commaAlpha);
   if (fn[1]!.startsWith('rgb')) {
     const [r, g, b] = parts.map((p) => clamp(p.endsWith('%') ? (num(p.slice(0, -1), 'rgb()') / 100) * 255 : num(p, 'rgb()'), 0, 255));
@@ -103,7 +104,7 @@ export function parseColor(input: string): { color: Rgba; gamutNote?: string } {
   const l = parts[0]!.endsWith('%') ? num(parts[0]!.slice(0, -1), 'oklch()') / 100 : num(parts[0]!, 'oklch()');
   const c = parts[1]!.endsWith('%') ? (num(parts[1]!.slice(0, -1), 'oklch()') / 100) * 0.4 : num(parts[1]!, 'oklch()');
   const { rgb, inGamut } = oklchToRgb(clamp(l, 0, 1), Math.max(0, c), hue(parts[2]!));
-  return { color: { r: rgb[0], g: rgb[1], b: rgb[2], a }, ...(inGamut ? {} : { gamutNote: 'outside the sRGB range: clipped to the nearest displayable colour' }) };
+  return { color: { r: rgb[0], g: rgb[1], b: rgb[2], a }, ...(inGamut ? {} : { gamutNote: tm('tools.code.color.outsideGamut', 'outside the sRGB range: clipped to the nearest displayable colour') }) };
 }
 
 export const round = (x: number, digits = 0) => Number(x.toFixed(digits));
@@ -121,13 +122,14 @@ export function describeColor(input: string): SummaryItem[] {
   const vsWhite = contrastRatio(rgb, [255, 255, 255]);
   const vsBlack = contrastRatio(rgb, [0, 0, 0]);
   const ratio = (x: number) => `${(Math.floor(x * 100) / 100).toFixed(2)} : 1`;
+  const aa = (x: number) => (x >= 4.5 ? tm('tools.code.color.passText', 'Pass for text (AA)') : x >= 3 ? tm('tools.code.color.largeOnly', 'Large text only (AA)') : tm('tools.code.color.failText', 'Fail for text'));
   return [
-    { label: 'HEX', value: hex, swatch, ...(gamutNote ? { note: gamutNote } : {}) },
-    { label: 'RGB', value: `rgb(${rgb.join(' ')}${slashA})` },
-    { label: 'HSL', value: `hsl(${round(hsl.h, 1)} ${round(hsl.s, 1)}% ${round(hsl.l, 1)}%${slashA})` },
-    { label: 'OKLCH', value: `oklch(${round(ok.l, 4)} ${round(ok.c, 4)} ${round(ok.h, 2)}${slashA})` },
-    { label: 'Contrast with white', value: ratio(vsWhite), note: vsWhite >= 4.5 ? 'Pass for text (AA)' : vsWhite >= 3 ? 'Large text only (AA)' : 'Fail for text' },
-    { label: 'Contrast with black', value: ratio(vsBlack), note: vsBlack >= 4.5 ? 'Pass for text (AA)' : vsBlack >= 3 ? 'Large text only (AA)' : 'Fail for text' },
+    { label: tm('tools.code.color.hex', 'HEX'), value: hex, swatch, ...(gamutNote ? { note: gamutNote } : {}) },
+    { label: tm('tools.code.color.rgb', 'RGB'), value: `rgb(${rgb.join(' ')}${slashA})` },
+    { label: tm('tools.code.color.hsl', 'HSL'), value: `hsl(${round(hsl.h, 1)} ${round(hsl.s, 1)}% ${round(hsl.l, 1)}%${slashA})` },
+    { label: tm('tools.code.color.oklch', 'OKLCH'), value: `oklch(${round(ok.l, 4)} ${round(ok.c, 4)} ${round(ok.h, 2)}${slashA})` },
+    { label: tm('tools.code.color.contrastWhite', 'Contrast with white'), value: ratio(vsWhite), note: aa(vsWhite), tone: vsWhite >= 4.5 ? 'pass' : vsWhite >= 3 ? undefined : 'fail' },
+    { label: tm('tools.code.color.contrastBlack', 'Contrast with black'), value: ratio(vsBlack), note: aa(vsBlack), tone: vsBlack >= 4.5 ? 'pass' : vsBlack >= 3 ? undefined : 'fail' },
   ];
 }
 
@@ -170,26 +172,41 @@ export function palette(input: string, scheme: string): SummaryItem[] {
     const ok = rgbToOklch({ r: rgb[0], g: rgb[1], b: rgb[2], a: 1 });
     const white = contrastRatio(rgb.map(Math.round) as [number, number, number], [255, 255, 255]);
     const black = contrastRatio(rgb.map(Math.round) as [number, number, number], [0, 0, 0]);
-    const [text, ratio] = white >= black ? ['white', white] : ['black', black];
+    const ratio = Math.max(white, black);
+    const shown = `${(Math.floor(ratio * 100) / 100).toFixed(2)}\u00a0:\u00a01`;
+    const params = { ratio: shown };
+    const contrast =
+      white >= black
+        ? ratio >= 4.5
+          ? tm('tools.code.color.whiteText', 'white\u00a0text {{ratio}}', params)
+          : ratio >= 3
+            ? tm('tools.code.color.whiteLarge', 'white\u00a0text {{ratio}}, large text only', params)
+            : tm('tools.code.color.whiteLow', 'white\u00a0text {{ratio}}, too low for text', params)
+        : ratio >= 4.5
+          ? tm('tools.code.color.blackText', 'black\u00a0text {{ratio}}', params)
+          : ratio >= 3
+            ? tm('tools.code.color.blackLarge', 'black\u00a0text {{ratio}}, large text only', params)
+            : tm('tools.code.color.blackLow', 'black\u00a0text {{ratio}}, too low for text', params);
     return {
       label,
       value: hex,
       swatch: hex,
-      note: `oklch(${round(ok.l, 3)} ${round(ok.c, 3)} ${round(ok.h, 1)}) · ${text}\u00a0text ${(Math.floor(ratio * 100) / 100).toFixed(2)}\u00a0:\u00a01${ratio >= 4.5 ? '' : ratio >= 3 ? ', large text only' : ', too low for text'}`,
+      note: `oklch(${round(ok.l, 3)} ${round(ok.c, 3)} ${round(ok.h, 1)}) · ${contrast}`,
     };
   };
   if (scheme === 'scale') {
     // Chroma tapers towards white and black, where strong colors cannot exist.
     return SCALE.map(([step, l]) => swatch(String(step), l, base.c * (1 - Math.abs(l - 0.6) * 0.9), base.h));
   }
+  const b = tm('tools.code.color.base', 'Base');
   const turns: Record<string, [string, number][]> = {
-    complementary: [['Base', 0], ['Complement', 180]],
-    analogous: [['−30°', -30], ['Base', 0], ['+30°', 30]],
-    triadic: [['Base', 0], ['+120°', 120], ['+240°', 240]],
-    tetradic: [['Base', 0], ['+90°', 90], ['+180°', 180], ['+270°', 270]],
-    split: [['Base', 0], ['+150°', 150], ['+210°', 210]],
+    complementary: [[b, 0], [tm('tools.code.color.complement', 'Complement'), 180]],
+    analogous: [['−30°', -30], [b, 0], ['+30°', 30]],
+    triadic: [[b, 0], ['+120°', 120], ['+240°', 240]],
+    tetradic: [[b, 0], ['+90°', 90], ['+180°', 180], ['+270°', 270]],
+    split: [[b, 0], ['+150°', 150], ['+210°', 210]],
   };
   const t = turns[scheme];
-  if (!t) throw new ToolError(`Unknown scheme “${scheme}”.`);
+  if (!t) throw new ToolError(tm('tools.code.color.unknownScheme', 'Unknown scheme “{{scheme}}”.', { scheme }));
   return t.map(([label, turn]) => swatch(label, base.l, base.c, (base.h + turn + 360) % 360));
 }

@@ -4,18 +4,19 @@
  */
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { formatBytes } from './ValueView';
+import { t, useT } from '../i18n/i18n';
 
 /** Text tools work on what fits comfortably in a text box; whole files of any size are Unsent's job. */
 export const MAX_TEXT_FILE = 10 * 1024 * 1024;
 
 /** A file's text, read on the device as UTF-8 (a byte-order mark is dropped). Throws with a message people can act on. */
 export async function readTextFile(file: File): Promise<string> {
-  if (file.size > MAX_TEXT_FILE) throw new Error(`${file.name} is ${formatBytes(file.size)}; text boxes here take files up to ${formatBytes(MAX_TEXT_FILE)}. For larger files, use Unsent, the sister app for files.`);
+  if (file.size > MAX_TEXT_FILE) throw new Error(t('textInput.tooBig', { name: file.name, size: formatBytes(file.size), max: formatBytes(MAX_TEXT_FILE) }));
   const bytes = new Uint8Array(await file.arrayBuffer());
   try {
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes);
   } catch {
-    throw new Error(`${file.name} is not UTF-8 text, so it cannot go in a text box. For images, PDFs and other files, use Unsent, the sister app for files.`);
+    throw new Error(t('textInput.notText', { name: file.name }));
   }
 }
 
@@ -59,7 +60,7 @@ export function useTextFile(onText: (text: string, name: string) => void) {
   const openButton = (
     <>
       <button type="button" onClick={() => picker.current?.click()}>
-        Open file…
+        {t('textInput.open')}
       </button>
       <input
         ref={picker}
@@ -110,6 +111,7 @@ export function useUndo<T>(current: T, restore: (value: T) => void, isEmpty: (va
  * button that was pressed (deleting a list item), so focus is not lost.
  */
 export function UndoOffer({ message, onUndo, focus = false }: { message: string; onUndo: () => void; focus?: boolean }) {
+  const t = useT();
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (focus) button.current?.focus();
@@ -118,7 +120,7 @@ export function UndoOffer({ message, onUndo, focus = false }: { message: string;
     <p className="undo-offer" role="status">
       {message}{' '}
       <button ref={button} type="button" onClick={onUndo}>
-        Undo
+        {t('textInput.undo')}
       </button>
     </p>
   );

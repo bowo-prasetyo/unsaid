@@ -1,4 +1,5 @@
 /** RFC 4180 CSV parsing, with the common deviations real files have (LF line ends, a byte order mark, ragged rows). */
+import { tm } from '../../i18n/messages';
 import { ToolError } from '../../core/types';
 
 export function parseCsv(text: string, delimiter: string): string[][] {
@@ -47,7 +48,7 @@ export function parseCsv(text: string, delimiter: string): string[][] {
   }
   if (quoted) {
     const line = text.slice(0, quoteStart).split('\n').length;
-    throw new ToolError(`Invalid CSV: a quoted field that starts on line ${line} is never closed.`);
+    throw new ToolError(tm('tools.code.csv.invalidCsvQuoted', 'Invalid CSV: a quoted field that starts on line {{line}} is never closed.', { line }));
   }
   if (field !== '' || row.length > 0) {
     row.push(field);

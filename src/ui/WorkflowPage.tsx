@@ -1,3 +1,4 @@
+import { tm } from '../i18n/messages';
 import { useEffect, useId, useRef, useState } from 'react';
 import { defaultParams, paramErrors } from '../core/params';
 import { runIsolated } from '../core/isolate';
@@ -19,6 +20,8 @@ import { libraryPath, toolPath, workflowPath } from './router';
 import { saveWorkflow, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
 import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './ValueView';
+import { useT } from '../i18n/i18n';
+import { toolSummary, toolTitle, typeName } from '../i18n/toolText';
 
 interface EditorStep extends Step {
   /** Stable React key: steps can be reordered. */
@@ -37,19 +40,20 @@ const editorStep = (tool: string, params?: Step['params']): EditorStep => {
   return { key: nextKey++, tool, params: params ?? (def ? defaultParams(def.params) : {}) };
 };
 
-const EXAMPLES: { name: string; input: string; steps: [string, Step['params']?][] }[] = [
+// The examples' names are messages (tm), as a loaded example's name becomes the workflow's.
+const EXAMPLES: { name: () => string; input: string; steps: [string, Step['params']?][] }[] = [
   {
-    name: 'JSON → CSV',
+    name: () => tm('workflowExamples.jsonCsv', 'JSON → CSV'),
     input: '[\n  {"id": "00123", "name": "Ada", "score": 98.50},\n  {"id": "00124", "name": "Grace; Hopper", "score": 12345678901234567890}\n]',
     steps: [['data.json-to-table'], ['data.table-to-csv']],
   },
   {
-    name: 'CSV → JSON',
+    name: () => tm('workflowExamples.csvJson', 'CSV → JSON'),
     input: 'id;name;active\n00123;Ada;true\n00124;Grace;false',
     steps: [['data.csv-to-table'], ['data.table-to-json']],
   },
   {
-    name: 'Emails in text → CSV',
+    name: () => tm('workflowExamples.emails', 'Emails in text → CSV'),
     input: 'Contact ada@example.com or grace@example.org before 2026-12-31.',
     steps: [['developer.regex'], ['data.table-to-csv']],
   },
@@ -121,7 +125,13 @@ function readWorkflowDraft(): Snapshot | undefined {
   }
 }
 
+const titleOf = (id: string) => {
+  const tool = reg().get(id);
+  return tool ? toolTitle(tool) : id;
+};
+
 export function WorkflowPage() {
+  const t = useT();
   const [input, setInput] = useState('');
   const [steps, setSteps] = useState<EditorStep[]>([]);
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
@@ -219,7 +229,7 @@ export function WorkflowPage() {
   const checks = checkSteps(steps, reg());
   const paramProblems = steps.map((s) => {
     const tool = reg().get(s.tool);
-    return tool ? paramErrors(tool.params, s.params) : {};
+    return tool ? paramErrors(tool.params, s.params, tool.id) : {};
   });
   const runnable = steps.length > 0 && checks.every((c) => c === null) && paramProblems.every((p) => Object.keys(p).length === 0);
   const needsInput = reg().get(steps[0]?.tool ?? '')?.input !== null;
@@ -262,7 +272,7 @@ export function WorkflowPage() {
     if (!tool) return;
     const index = where === 'end' || where > steps.length ? steps.length : where;
     edit((s) => [...s.slice(0, index), editorStep(tool.id), ...s.slice(index)]);
-    setAdded(index < steps.length ? `Added step ${index + 1}: ${tool.title}. The steps after it moved down one.` : `Added step ${index + 1}: ${tool.title}.`);
+    setAdded(index < steps.length ? tm('workflow.addedBetween', 'Added step {{n}}: {{tool}}. The steps after it moved down one.', { n: index + 1, tool: toolTitle(tool) }) : tm('workflow.added', 'Added step {{n}}: {{tool}}.', { n: index + 1, tool: toolTitle(tool) }));
     setToAdd('');
     setWhere('end');
   };
@@ -278,7 +288,7 @@ export function WorkflowPage() {
     setDirty(true);
   }, (v) => v === '');
   const textFile = useTextFile((text, name) => {
-    undoInput.replacing(text, `Opened ${name}.`);
+    undoInput.replacing(text, t('toolPage.opened', { name }));
     setInput(text);
     setDirty(true);
   });
@@ -287,7 +297,7 @@ export function WorkflowPage() {
     replaceWith({
       steps: ex.steps.map(([tool, params]) => ({ tool, params: { ...defaultParams(reg().get(tool)!.params), ...params } })),
       input: ex.input,
-      name: ex.name,
+      name: ex.name(),
       saveInput: false,
       shareInput: false,
       dirty: false,
@@ -300,10 +310,10 @@ export function WorkflowPage() {
     const url = new URL(workflowPath(fragment), window.location.href).href;
     try {
       await navigator.clipboard.writeText(url);
-      setMessage({ kind: 'info', text: 'Link copied. Everything is inside the link itself; nothing was uploaded.' });
+      setMessage({ kind: 'info', text: tm('workflow.linkCopied', 'Link copied. Everything is inside the link itself; nothing was uploaded.') });
     } catch {
       window.history.replaceState(window.history.state, '', url);
-      setMessage({ kind: 'info', text: 'The link is now in the address bar: copy it from there.' });
+      setMessage({ kind: 'info', text: tm('workflow.linkInAddress', 'The link is now in the address bar: copy it from there.') });
     }
   };
 
@@ -311,20 +321,20 @@ export function WorkflowPage() {
     try {
       const doc = fromDocument(JSON.parse(await file.text()), reg());
       replaceWith(fromDoc(doc));
-      setMessage({ kind: 'info', text: `Imported ${doc.name ?? file.name}.` });
+      setMessage({ kind: 'info', text: tm('workflow.imported', 'Imported {{name}}.', { name: doc.name ?? file.name }) });
     } catch (error) {
-      setMessage({ kind: 'error', text: error instanceof WorkflowFormatError ? error.message : `Could not read ${file.name}: it is not a workflow file.` });
+      setMessage({ kind: 'error', text: error instanceof WorkflowFormatError ? error.message : tm('workflow.notWorkflow', 'Could not read {{name}}: it is not a workflow file.', { name: file.name }) });
     }
   };
 
   const save = async (asNew: boolean) => {
-    const finalName = name.trim() || 'Untitled workflow';
+    const finalName = name.trim() || tm('workflow.untitled', 'Untitled workflow');
     const id = await saveWorkflow(finalName, toDocument(steps, reg(), { name: finalName, ...(saveInput ? { input } : {}) }), asNew ? undefined : savedId);
     setSavedId(id);
     setName(finalName);
     setDirty(false);
     setReplaced(null);
-    setMessage({ kind: 'info', text: `Saved “${finalName}” in your library, in this browser.` });
+    setMessage({ kind: 'info', text: tm('workflow.saved', 'Saved “{{name}}” in your library, in this browser.', { name: finalName }) });
   };
 
   // Where a new step goes: at the end by default, or between two steps, or first.
@@ -336,8 +346,8 @@ export function WorkflowPage() {
 
   return (
     <article className="workflow">
-      <h1>Workflow builder</h1>
-      <p className="lead">Chain tools together. Each step works on the previous step’s result, and every result updates as you type.</p>
+      <h1>{tm('workflow.title', 'Workflow builder')}</h1>
+      <p className="lead">{tm('workflow.lead', 'Chain tools together. Each step works on the previous step’s result, and every result updates as you type.')}</p>
 
       <div className="actions">
         {steps.length > 0 || input !== '' || name !== '' ? (
@@ -349,16 +359,16 @@ export function WorkflowPage() {
                 setMessage(null);
               }}
             >
-              New workflow
+              {tm('workflow.new', 'New workflow')}
             </button>
-            <span className="muted">or start from an example:</span>
+            <span className="muted">{tm('workflow.orExample', 'or start from an example:')}</span>
           </>
         ) : (
-          <span className="muted">Examples:</span>
+          <span className="muted">{tm('workflow.examplesLabel', 'Examples:')}</span>
         )}
-        {EXAMPLES.map((ex) => (
-          <button key={ex.name} type="button" onClick={() => loadExample(ex)}>
-            {ex.name}
+        {EXAMPLES.map((ex, i) => (
+          <button key={i} type="button" onClick={() => loadExample(ex)}>
+            {ex.name()}
           </button>
         ))}
       </div>
@@ -366,9 +376,9 @@ export function WorkflowPage() {
       {restored && <RestoredNote onDone={() => setRestored(false)} deps={[steps, input, name, saveInput, shareInput]} />}
       {replaced && (
         <p className="info" role="status">
-          {replaced.name ? `Your unsaved changes to “${replaced.name}” were replaced.` : 'Your unsaved workflow was replaced.'}{' '}
+          {replaced.name ? tm('workflow.replacedNamed', 'Your unsaved changes to “{{name}}” were replaced.', { name: replaced.name }) : tm('workflow.replaced', 'Your unsaved workflow was replaced.')}{' '}
           <button type="button" onClick={() => replaceWith(replaced)}>
-            Undo
+            {t('textInput.undo')}
           </button>
         </p>
       )}
@@ -381,9 +391,9 @@ export function WorkflowPage() {
 
       {(steps.length === 0 || needsInput) && (
         <section className="panel" aria-labelledby={`${id}-input-h`}>
-          <h2 id={`${id}-input-h`}>Input</h2>
+          <h2 id={`${id}-input-h`}>{t('toolPage.input')}</h2>
           <label htmlFor={`${id}-input`} className="visually-hidden">
-            Workflow input
+            {tm('workflow.inputLabel', 'Workflow input')}
           </label>
           <textarea
             id={`${id}-input`}
@@ -395,7 +405,7 @@ export function WorkflowPage() {
               setInput(e.target.value);
               setDirty(true);
             }}
-            placeholder="Paste, type or drop a text file here"
+            placeholder={t('toolPage.placeholder')}
             {...textFile.dropProps}
           />
           <div className="actions">{textFile.openButton}</div>
@@ -413,37 +423,37 @@ export function WorkflowPage() {
           return (
             <li key={step.key} className="panel step" aria-labelledby={`${prefix}-h`}>
               <div className="step-head">
-                <h2 id={`${prefix}-h`}>Step {i + 1}</h2>
+                <h2 id={`${prefix}-h`}>{tm('workflow.step', 'Step {{n}}', { n: i + 1 })}</h2>
                 <label htmlFor={`${prefix}-tool`} className="visually-hidden">
-                  Tool for step {i + 1}
+                  {tm('workflow.toolFor', 'Tool for step {{n}}', { n: i + 1 })}
                 </label>
                 <select
                   id={`${prefix}-tool`}
                   value={step.tool}
                   onChange={(e) => changeTool(i, e.target.value)}
                 >
-                  {!choices.some((t) => t.id === step.tool) && <option value={step.tool}>{tool?.title ?? step.tool} (does not fit here)</option>}
-                  {choices.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.title}
+                  {!choices.some((c) => c.id === step.tool) && <option value={step.tool}>{tm('workflow.doesNotFit', '{{tool}} (does not fit here)', { tool: titleOf(step.tool) })}</option>}
+                  {choices.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {toolTitle(c)}
                     </option>
                   ))}
                 </select>
                 <div className="step-buttons">
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move step ${i + 1} up`}>
+                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={tm('workflow.moveUp', 'Move step {{n}} up', { n: i + 1 })}>
                     ↑
                   </button>
-                  <button type="button" onClick={() => move(i, 1)} disabled={i === steps.length - 1} aria-label={`Move step ${i + 1} down`}>
+                  <button type="button" onClick={() => move(i, 1)} disabled={i === steps.length - 1} aria-label={tm('workflow.moveDown', 'Move step {{n}} down', { n: i + 1 })}>
                     ↓
                   </button>
-                  <button type="button" onClick={() => remove(i)} aria-label={`Remove step ${i + 1}`}>
-                    Remove
+                  <button type="button" onClick={() => remove(i)} aria-label={tm('workflow.removeStep', 'Remove step {{n}}', { n: i + 1 })}>
+                    {tm('library.remove', 'Remove')}
                   </button>
                 </div>
               </div>
               {tool && (
                 <p className="muted">
-                  {tool.summary} <Link href={toolPath(tool.slug)}>Open tool</Link>
+                  {toolSummary(tool)} <Link href={toolPath(tool.slug)}>{tm('workflow.openTool', 'Open tool')}</Link>
                 </p>
               )}
               {checks[i] && (
@@ -451,28 +461,28 @@ export function WorkflowPage() {
                   {checks[i]}
                 </p>
               )}
-              {tool && <ParamForm idPrefix={prefix} defs={tool.params} values={step.params} errors={paramProblems[i]!} onChange={(params) => update(i, { params })} />}
+              {tool && <ParamForm idPrefix={prefix} toolId={tool.id} defs={tool.params} values={step.params} errors={paramProblems[i]!} onChange={(params) => update(i, { params })} />}
               {result?.status === 'ok' && (
                 <div className="step-result">
-                  <h3 className="visually-hidden">Result of step {i + 1}</h3>
-                  <ValueView value={result.result} label={`Result of step ${i + 1}`} />
+                  <h3 className="visually-hidden">{t('recipe.stepResult', { n: i + 1 })}</h3>
+                  <ValueView value={result.result} label={t('recipe.stepResult', { n: i + 1 })} />
                   <ValueActions value={result.result} fileName={`step-${i + 1}-${tool?.slug ?? 'result'}`} unsent={sendsToUnsent(result.result, tool?.category)} />
                 </div>
               )}
-              {result?.status === 'error' && <Failure message={result.message} previous={lastGood.current.get(`${step.key}:${step.tool}`)} label={`Result of step ${i + 1}`} />}
-              {result?.status === 'skipped' && <p className="muted">Waiting for the steps above.</p>}
+              {result?.status === 'error' && <Failure message={result.message} previous={lastGood.current.get(`${step.key}:${step.tool}`)} label={t('recipe.stepResult', { n: i + 1 })} />}
+              {result?.status === 'skipped' && <p className="muted">{tm('workflow.waiting', 'Waiting for the steps above.')}</p>}
             </li>
           );
         })}
       </ol>
-      <Announce text={firstFailure >= 0 ? `Error in step ${firstFailure + 1}: ${(results![firstFailure] as { message: string }).message}` : ''} />
+      <Announce text={firstFailure >= 0 ? tm('workflow.errorIn', 'Error in step {{n}}: {{message}}', { n: firstFailure + 1, message: (results![firstFailure] as { message: string }).message }) : ''} />
 
       <section className="panel" aria-labelledby={`${id}-add-h`}>
-        <h2 id={`${id}-add-h`}>{steps.length === 0 ? 'Add the first step' : 'Add a step'}</h2>
+        <h2 id={`${id}-add-h`}>{steps.length === 0 ? tm('workflow.addFirst', 'Add the first step') : tm('workflow.addStepHeading', 'Add a step')}</h2>
         {steps.length > 0 && (
           <div className="params add-where">
             <div className="field">
-              <label htmlFor={`${id}-where`}>Where</label>
+              <label htmlFor={`${id}-where`}>{tm('workflow.where', 'Where')}</label>
               <select
                 id={`${id}-where`}
                 value={String(where === 'end' || where >= steps.length ? 'end' : where)}
@@ -481,11 +491,11 @@ export function WorkflowPage() {
                   setAdded('');
                 }}
               >
-                <option value="end">At the end</option>
-                <option value="0">At the start, before step 1</option>
+                <option value="end">{tm('workflow.atEnd', 'At the end')}</option>
+                <option value="0">{tm('workflow.atStart', 'At the start, before step 1')}</option>
                 {steps.slice(1).map((_, i) => (
                   <option key={i + 1} value={i + 1}>
-                    Between step {i + 1} and step {i + 2}
+                    {tm('workflow.between', 'Between step {{a}} and step {{b}}', { a: i + 1, b: i + 2 })}
                   </option>
                 ))}
               </select>
@@ -495,32 +505,32 @@ export function WorkflowPage() {
         {addable.length === 0 ? (
           <p className="muted">
             {at === steps.length
-              ? `No tool takes a ${lastType} as input yet, so this is the end of the chain.`
+              ? tm('workflow.endOfChain', 'No tool takes {{type}} as input yet, so this is the end of the chain.', { type: typeName(lastType) })
               : at === 0
-                ? 'No tool fits before step 1.'
-                : `No tool fits between step ${at} and step ${at + 1}: it would have to take a ${lastType} and give what step ${at + 1} takes.`}
+                ? tm('workflow.noneFirst', 'No tool fits before step 1.')
+                : tm('workflow.noneBetween', 'No tool fits between step {{a}} and step {{b}}: it would have to take {{type}} and give what step {{b}} takes.', { a: at, b: at + 1, type: typeName(lastType) })}
           </p>
         ) : (
           <>
-            <label htmlFor={`${id}-add`}>Tools that accept {lastType === 'text' ? 'text' : `a ${lastType}`}</label>
+            <label htmlFor={`${id}-add`}>{tm('workflow.accepting', 'Tools that accept {{type}}', { type: typeName(lastType) })}</label>
             <div className="add-step">
               <select
                 id={`${id}-add`}
-                value={addable.some((t) => t.id === toAdd) ? toAdd : ''}
+                value={addable.some((c) => c.id === toAdd) ? toAdd : ''}
                 onChange={(e) => {
                   setToAdd(e.target.value);
                   setAdded('');
                 }}
               >
-                <option value="">Choose a tool…</option>
-                {addable.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
+                <option value="">{tm('workflow.chooseTool', 'Choose a tool…')}</option>
+                {addable.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {toolTitle(c)}
                   </option>
                 ))}
               </select>
-              <button type="button" className="primary" disabled={!addable.some((t) => t.id === toAdd)} onClick={addStep}>
-                Add step
+              <button type="button" className="primary" disabled={!addable.some((c) => c.id === toAdd)} onClick={addStep}>
+                {tm('workflow.addStep', 'Add step')}
               </button>
             </div>
           </>
@@ -531,16 +541,16 @@ export function WorkflowPage() {
       </section>
 
       <section className="panel" aria-labelledby={`${id}-share-h`}>
-          <h2 id={`${id}-share-h`}>Save and share</h2>
+          <h2 id={`${id}-share-h`}>{tm('workflow.saveShare', 'Save and share')}</h2>
           {steps.length > 0 && (
             <>
           <div className="params">
             <div className="field">
-              <label htmlFor={`${id}-name`}>Name</label>
+              <label htmlFor={`${id}-name`}>{tm('workflow.name', 'Name')}</label>
               <input id={`${id}-name`} type="text" value={name} onChange={(e) => {
                 setName(e.target.value);
                 setDirty(true);
-              }} placeholder="Untitled workflow" autoComplete="off" />
+              }} placeholder={tm('workflow.untitled', 'Untitled workflow')} autoComplete="off" />
             </div>
           </div>
           <div className="field field-check">
@@ -553,39 +563,39 @@ export function WorkflowPage() {
                 setDirty(true);
               }}
             />
-            <label htmlFor={`${id}-save-input`}>Save the input with it</label>
+            <label htmlFor={`${id}-save-input`}>{tm('workflow.saveInput', 'Save the input with it')}</label>
           </div>
           <div className="actions">
             <button type="button" className="primary" disabled={!loaded} onClick={() => void save(false)}>
-              {saved ? 'Save changes' : 'Save to library'}
+              {saved ? tm('workflow.saveChanges', 'Save changes') : tm('workflow.saveLibrary', 'Save to library')}
             </button>
             {saved && (
               <button type="button" onClick={() => void save(true)}>
-                Save as new
+                {tm('workflow.saveNew', 'Save as new')}
               </button>
             )}
-            <Link href={libraryPath()}>Your saved workflows</Link>
+            <Link href={libraryPath()}>{tm('workflow.yourSaved', 'Your saved workflows')}</Link>
           </div>
-          <p className="help">Saved workflows stay in this browser.</p>
-          <h3 className="share-heading">Share</h3>
+          <p className="help">{tm('workflow.stayHere', 'Saved workflows stay in this browser.')}</p>
+          <h3 className="share-heading">{tm('workflow.share', 'Share')}</h3>
           <div className="field field-check">
             <input id={`${id}-share-input`} type="checkbox" checked={shareInput} onChange={(e) => setShareInput(e.target.checked)} />
-            <label htmlFor={`${id}-share-input`}>Include the input in the link and the file</label>
+            <label htmlFor={`${id}-share-input`}>{tm('workflow.shareInput', 'Include the input in the link and the file')}</label>
           </div>
-          <p className="help">Share links keep the workflow after “#”, which browsers never send to any server. Secret settings are always left out of links, files and saved workflows.</p>
+          <p className="help">{tm('workflow.shareHelp', 'Share links keep the workflow after “#”, which browsers never send to any server. Secret settings are always left out of links, files and saved workflows.')}</p>
           <div className="actions">
             <button type="button" onClick={share}>
-              Copy share link
+              {tm('workflow.copyLink', 'Copy share link')}
             </button>
             <button type="button" onClick={() => download('workflow.json', JSON.stringify(toDocument(steps, reg(), { ...(name.trim() ? { name: name.trim() } : {}), ...(shareInput ? { input } : {}) }), null, 2), 'application/json')}>
-              Export as file
+              {tm('workflow.export', 'Export as file')}
             </button>
           </div>
             </>
           )}
           <div className="actions">
             <button type="button" onClick={() => fileInput.current?.click()}>
-              Import a file…
+              {tm('library.import', 'Import a file…')}
             </button>
             <input
               ref={fileInput}

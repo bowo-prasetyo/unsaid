@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../i18n/i18n';
 
 /**
  * - running: working; `previous` is the last good result, still shown meanwhile.
@@ -28,10 +29,12 @@ export interface LiveOptions<T> {
 /**
  * Runs `compute` whenever `deps` change, debounced, cancelling the previous
  * run. Results update as the user types without running on every keystroke.
- * `compute` returns undefined when there is nothing to run.
+ * `compute` returns undefined when there is nothing to run. It runs again when the language
+ * changes, as results and errors have words in them.
  */
 export function useLiveResult<T>(compute: (signal: AbortSignal) => Promise<T> | undefined, deps: readonly unknown[], options: LiveOptions<T> = {}): LiveState<T> {
   const { delayMs = 120, errorDelayMs = 600, failed } = options;
+  const lang = useLanguage();
   const [state, setState] = useState<LiveState<T>>({ status: 'idle' });
   /** The last good result: kept through failures, forgotten when there is nothing to run. */
   const last = useRef<T | undefined>(undefined);
@@ -68,6 +71,6 @@ export function useLiveResult<T>(compute: (signal: AbortSignal) => Promise<T> | 
       clearTimeout(errorTimer);
       controller.abort();
     };
-  }, deps);
+  }, [...deps, lang]);
   return state;
 }

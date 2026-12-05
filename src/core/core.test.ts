@@ -54,7 +54,7 @@ describe('workflows', () => {
     // A table or JSON tool can start a workflow: its text input is read as CSV or JSON.
     expect(checkSteps([{ tool: 'data.table-to-csv', params: {} }], registry)).toEqual([null]);
     expect(checkSteps([{ tool: 'images.info', params: {} }], registry)[0]).toMatch('cannot be typed as text');
-    expect(checkSteps([{ tool: 'data.json-to-table', params: {} }, { tool: 'data.json-query', params: {} }], registry)[1]).toMatch('needs json but the previous step gives table');
+    expect(checkSteps([{ tool: 'data.json-to-table', params: {} }, { tool: 'data.json-query', params: {} }], registry)[1]).toMatch('needs JSON but the previous step gives a table');
     // JSON feeds text tools as formatted JSON.
     expect(checkSteps([{ tool: 'data.xml-to-json', params: {} }, { tool: 'text.case', params: {} }], registry)).toEqual([null, null]);
     expect(checkSteps([{ tool: 'text.case', params: {} }, { tool: 'security.password', params: {} }], registry)[1]).toMatch('only be the first step');

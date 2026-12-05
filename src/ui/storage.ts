@@ -5,6 +5,7 @@
  * blocked storage permission), the library lives in memory for the visit
  * and `persistent` is false, so the page can say so.
  */
+import { tm } from '../i18n/messages';
 import { useSyncExternalStore } from 'react';
 import { EMPTY_LIBRARY, mergeImport, parseExport, pushRecent, type Library, type SavedWorkflow } from '../core/library';
 import type { WorkflowDocument } from '../core/share';
@@ -117,7 +118,7 @@ export async function recordRecent(toolId: string): Promise<void> {
 export async function saveWorkflow(name: string, document: WorkflowDocument, id?: string): Promise<string> {
   await loadLibrary();
   const existing = id ? state.library.workflows.find((w) => w.id === id) : undefined;
-  const saved: SavedWorkflow = { id: existing?.id ?? newId(), name: name.trim().slice(0, 200) || 'Untitled workflow', document, updated: Date.now() };
+  const saved: SavedWorkflow = { id: existing?.id ?? newId(), name: name.trim().slice(0, 200) || tm('storage.untitled', 'Untitled workflow'), document, updated: Date.now() };
   const workflows = existing ? state.library.workflows.map((w) => (w.id === saved.id ? saved : w)) : [...state.library.workflows, saved];
   await commit({ ...state.library, workflows }, { workflows: { put: [saved] } });
   return saved.id;

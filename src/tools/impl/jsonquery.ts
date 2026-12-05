@@ -8,6 +8,7 @@
  * A leading $ is optional. A path with *, .. or a slice returns a list of
  * every match; a plain path returns the one value it names.
  */
+import { tm } from '../../i18n/messages';
 import { ToolError } from '../../core/types';
 import type { JsonNode } from '../lib/json';
 
@@ -18,7 +19,7 @@ export function parsePath(path: string): Segment[] {
   const segments: Segment[] = [];
   let i = 0;
   const fail = (msg: string): never => {
-    throw new ToolError(`Path: ${msg} at character ${i + 1 + (path.length - path.trimStart().length) + (path.trim().startsWith('$') ? 1 : 0)}.`);
+    throw new ToolError(tm('tools.code.jsonquery.pathCharacter', 'Path: {{problem}} at character {{position}}.', { problem: msg, position: i + 1 + (path.length - path.trimStart().length) + (path.trim().startsWith('$') ? 1 : 0) }));
   };
   const ident = /[^.[\]\s]+/y;
   while (i < p.length) {
@@ -31,7 +32,7 @@ export function parsePath(path: string): Segment[] {
       }
       ident.lastIndex = i;
       const m = ident.exec(p);
-      if (!m) fail('expected a key after ".."');
+      if (!m) fail(tm('tools.code.jsonquery.keyAfterDots', 'expected a key after ".."'));
       segments.push({ kind: 'deep', key: m![0] });
       i += m![0].length;
     } else if (p[i] === '.') {
@@ -43,12 +44,12 @@ export function parsePath(path: string): Segment[] {
       }
       ident.lastIndex = i;
       const m = ident.exec(p);
-      if (!m) fail('expected a key after "."');
+      if (!m) fail(tm('tools.code.jsonquery.keyAfterDot', 'expected a key after "."'));
       segments.push({ kind: 'key', key: m![0] });
       i += m![0].length;
     } else if (p[i] === '[') {
       const close = p.indexOf(']', i);
-      if (close < 0) fail('"[" is never closed');
+      if (close < 0) fail(tm('tools.code.jsonquery.notClosed', '"[" is never closed'));
       const inner = p.slice(i + 1, close).trim();
       if (inner === '*') segments.push({ kind: 'all' });
       else if (/^-?\d+$/.test(inner)) segments.push({ kind: 'index', index: Number(inner) });
@@ -56,7 +57,7 @@ export function parsePath(path: string): Segment[] {
         const [a, b] = inner.split(':');
         segments.push({ kind: 'slice', ...(a ? { start: Number(a) } : {}), ...(b ? { end: Number(b) } : {}) });
       } else if (/^(["']).*\1$/s.test(inner)) segments.push({ kind: 'key', key: inner.slice(1, -1).replace(/\\(.)/g, '$1') });
-      else fail(`"[${inner}]" is not an index, a slice, * or a quoted key`);
+      else fail(tm('tools.code.jsonquery.badBracket', '"[{{inner}}]" is not an index, a slice, * or a quoted key', { inner }));
       i = close + 1;
     } else if (i === 0 && p[0] === '*') {
       i++;
@@ -64,10 +65,10 @@ export function parsePath(path: string): Segment[] {
     } else if (i === 0) {
       ident.lastIndex = 0;
       const m = ident.exec(p);
-      if (!m) fail('unexpected character');
+      if (!m) fail(tm('tools.code.jsonquery.unexpected', 'unexpected character'));
       segments.push({ kind: 'key', key: m![0] });
       i += m![0].length;
-    } else fail(`unexpected "${p[i]}"`);
+    } else fail(tm('tools.code.jsonquery.unexpectedChar', 'unexpected "{{character}}"', { character: p[i] }));
   }
   return segments;
 }
@@ -119,7 +120,7 @@ export function queryJson(root: JsonNode, path: string): JsonNode {
     nodes = step(nodes, s);
     if (!many && nodes.length === 0) {
       const where = segments.slice(0, i + 1).map((x) => (x.kind === 'key' ? `.${x.key}` : x.kind === 'index' ? `[${x.index}]` : '')).join('');
-      throw new ToolError(`Nothing at ${where.replace(/^\./, '')}: that key or index does not exist.`);
+      throw new ToolError(tm('tools.code.jsonquery.nothingKeyIndex', 'Nothing at {{path}}: that key or index does not exist.', { path: where.replace(/^\./, '') }));
     }
   }
   return many ? { t: 'array', items: nodes } : nodes[0]!;

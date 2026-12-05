@@ -1,4 +1,5 @@
 /** YAML ⇄ JSON with the `yaml` package, loaded only when these tools run. */
+import { tm } from '../../i18n/messages';
 import { parseAllDocuments, stringify } from 'yaml';
 import { ToolError } from '../../core/types';
 import { lineColumn, parseJson, type JsonNode } from '../lib/json';
@@ -11,7 +12,7 @@ function toJsonText(value: unknown, indent: string, level = 0): string {
   if (value === null || value === undefined) return 'null';
   if (typeof value === 'bigint') return value.toString();
   if (typeof value === 'number') {
-    if (!Number.isFinite(value)) throw new ToolError(`${value} (such as .inf or .nan in YAML) has no JSON equivalent.`);
+    if (!Number.isFinite(value)) throw new ToolError(tm('tools.code.yaml.suchInfNan', '{{value}} (such as .inf or .nan in YAML) has no JSON equivalent.', { value }));
     return JSON.stringify(value);
   }
   if (typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
@@ -29,14 +30,14 @@ function toJsonText(value: unknown, indent: string, level = 0): string {
 }
 
 export function yamlToJson(text: string, indent: string): string {
-  if (text.trim() === '') throw new ToolError('Enter some YAML.');
+  if (text.trim() === '') throw new ToolError(tm('tools.code.yaml.enterSomeYaml', 'Enter some YAML.'));
   const docs = parseAllDocuments(text, { intAsBigInt: true, prettyErrors: false, uniqueKeys: true });
-  if (!Array.isArray(docs)) throw new ToolError('Could not read this YAML.');
+  if (!Array.isArray(docs)) throw new ToolError(tm('tools.code.yaml.couldReadYaml', 'Could not read this YAML.'));
   for (const doc of docs) {
     const error = doc.errors[0];
     if (error) {
       const { line, column } = lineColumn(text, error.pos[0]);
-      throw new ToolError(`Invalid YAML: ${error.message.split('\n')[0]!.replace(/ at line \d+, column \d+:?$/, '')} (line ${line}, column ${column}).`);
+      throw new ToolError(tm('tools.code.yaml.invalidYamlLine', 'Invalid YAML: {{problem}} (line {{line}}, column {{column}}).', { problem: error.message.split('\n')[0]!.replace(/ at line \d+, column \d+:?$/, ''), line, column }));
     }
   }
   const values = docs.map((d) => d.toJS({ maxAliasCount: 1000 }));

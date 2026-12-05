@@ -1,11 +1,12 @@
+import { tm } from '../i18n/messages';
 import { defineTool, ToolError, type SummaryItem } from '../core/types';
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
-const validateHex = (v: string) => (HEX.test(v.trim()) ? null : 'Enter a hex colour such as #1a73e8 or #fff');
+const validateHex = (v: string) => (HEX.test(v.trim()) ? null : tm('tools.code.color.enterHex', 'Enter a hex colour such as #1a73e8 or #fff'));
 
 export function parseHex(value: string): [number, number, number] {
   const m = HEX.exec(value.trim());
-  if (!m) throw new ToolError(`"${value}" is not a hex colour.`);
+  if (!m) throw new ToolError(tm('tools.code.color.hexColour', '"{{value}}" is not a hex colour.', { value }));
   const hex = m[1]!.length === 3 ? [...m[1]!].map((c) => c + c).join('') : m[1]!;
   return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 }
@@ -41,14 +42,19 @@ export const contrastChecker = defineTool({
   ],
   run: (_input, params): SummaryItem[] => {
     const ratio = contrastRatio(parseHex(String(params.foreground)), parseHex(String(params.background)));
-    const check = (label: string, min: number): SummaryItem => ({ label, value: `${min} : 1 needed`, note: ratio >= min ? 'Pass' : 'Fail' });
+    const check = (label: string, min: number): SummaryItem => ({
+      label,
+      value: tm('tools.code.color.needed', '{{min}} : 1 needed', { min }),
+      note: ratio >= min ? tm('tools.code.color.pass', 'Pass') : tm('tools.code.color.fail', 'Fail'),
+      tone: ratio >= min ? 'pass' : 'fail',
+    });
     return [
-      { label: 'Contrast ratio', value: `${(Math.floor(ratio * 100) / 100).toFixed(2)} : 1` },
-      check('AA, normal text', 4.5),
-      check('AA, large text', 3),
-      check('AA, interface components and graphics', 3),
-      check('AAA, normal text', 7),
-      check('AAA, large text', 4.5),
+      { label: tm('tools.code.color.contrastRatio', 'Contrast ratio'), value: `${(Math.floor(ratio * 100) / 100).toFixed(2)} : 1` },
+      check(tm('tools.code.color.aaNormal', 'AA, normal text'), 4.5),
+      check(tm('tools.code.color.aaLarge', 'AA, large text'), 3),
+      check(tm('tools.code.color.aaGraphics', 'AA, interface components and graphics'), 3),
+      check(tm('tools.code.color.aaaNormal', 'AAA, normal text'), 7),
+      check(tm('tools.code.color.aaaLarge', 'AAA, large text'), 4.5),
     ];
   },
 });

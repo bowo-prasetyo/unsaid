@@ -9,6 +9,7 @@
  * later by client-side navigation load then, showing a short loading state.
  */
 import { useEffect, useState, type ComponentType } from 'react';
+import { useT } from '../i18n/i18n';
 
 export interface LazyPage {
   preload: () => Promise<void>;
@@ -23,6 +24,7 @@ export function lazyPage(load: () => Promise<ComponentType>): LazyPage {
       loaded = c;
     }));
   function Component() {
+    const t = useT();
     const [, setReady] = useState(loaded !== undefined);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
@@ -42,7 +44,7 @@ export function lazyPage(load: () => Promise<ComponentType>): LazyPage {
     }
     return (
       <p className={failed ? 'error' : 'muted'} role={failed ? 'alert' : 'status'}>
-        {failed ? 'This page could not be loaded. Check your connection and reload.' : 'Loading…'}
+        {failed ? t('app.pageFailed') : t('app.loading')}
       </p>
     );
   }

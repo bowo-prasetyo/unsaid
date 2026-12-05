@@ -18,6 +18,7 @@
  * - The result says how the text was read: "Read as 5 ft 3 in = 1.6002 m."
  *   An unknown unit is an error that lists the units the converter knows.
  */
+import { tm } from '../../i18n/messages';
 import { formatNumber } from '../../core/values';
 import { readNumber } from '../../core/number';
 
@@ -92,7 +93,7 @@ function terms(text: string, match: (u: string) => string | undefined, options: 
   const out: Term[] = [];
   for (let i = 1; i < parts.length; i += 2) {
     const amount = readNumber(parts[i]!).value;
-    if (Number.isNaN(amount)) return { error: `“${parts[i]}” is not a number.` };
+    if (Number.isNaN(amount)) return { error: tm('tools.code.quantity.number', '“{{text}}” is not a number.', { text: parts[i] }) };
     const written = parts[i + 1]!.trim();
     const last = i + 2 >= parts.length;
     if (written === '') {
@@ -103,10 +104,10 @@ function terms(text: string, match: (u: string) => string | undefined, options: 
         continue;
       }
       if (out.length === 0 && last) return undefined; // A bare number: not a quantity.
-      return { error: `Write a unit after each number, as in 5 ft 3 in. Units here: ${known}.` };
+      return { error: tm('tools.code.quantity.writeUnitAfter', 'Write a unit after each number, as in 5 ft 3 in. Units here: {{known}}.', { known }) };
     }
     const unit = match(written);
-    if (!unit) return { error: `Unknown unit “${written}”. Units here: ${known}.` };
+    if (!unit) return { error: tm('tools.code.quantity.unknownUnitUnits', 'Unknown unit “{{written}}”. Units here: {{known}}.', { written, known }) };
     out.push({ amount, unit });
   }
   return { negative: sign[1] !== '' && sign[1] !== '+', terms: out };
@@ -128,7 +129,7 @@ export function readQuantity(text: string, units: readonly QuantityUnit[], from:
   const value = ((read.negative ? -1 : 1) * base) / target.factor;
   const written = `${read.negative ? '-' : ''}${describe(read.terms)}`;
   const single = read.terms.length === 1 && read.terms[0]!.unit === from;
-  return { value, note: single ? `Read as ${written}.` : `Read as ${written} = ${formatNumber(value)} ${from}.` };
+  return { value, note: single ? tm('tools.code.quantity.readAs', 'Read as {{written}}.', { written }) : tm('tools.code.quantity.readAsTotal', 'Read as {{written}} = {{total}}.', { written, total: `${formatNumber(value)} ${from}` }) };
 }
 
 /** Temperature scales have offsets, so a typed temperature converts through kelvin. One term only. */
@@ -159,10 +160,10 @@ export function readTemperature(text: string, scales: Readonly<Record<string, Sc
   };
   const read = terms(text, match, {}, known);
   if (!read || 'error' in read) return read;
-  if (read.terms.length !== 1) return { error: `Write one temperature, such as 98.6 °F. Units here: ${known}.` };
+  if (read.terms.length !== 1) return { error: tm('tools.code.quantity.writeOneTemperature', 'Write one temperature, such as 98.6 °F. Units here: {{known}}.', { known }) };
   const [{ amount, unit }] = read.terms as [Term];
   const signed = (read.negative ? -1 : 1) * amount;
   const value = target.fromK(scales[unit]!.toK(signed));
   const written = `${formatNumber(signed)} ${scales[unit]!.symbol}`;
-  return { value, note: unit === from ? `Read as ${written}.` : `Read as ${written} = ${formatNumber(value)} ${target.symbol}.` };
+  return { value, note: unit === from ? tm('tools.code.quantity.readAs', 'Read as {{written}}.', { written }) : tm('tools.code.quantity.readAsTotal', 'Read as {{written}} = {{total}}.', { written, total: `${formatNumber(value)} ${target.symbol}` }) };
 }
