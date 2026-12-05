@@ -27,6 +27,8 @@ export const COLORS = {
   /** Text colours for the social image, as in the light theme. */
   muted: '#5c6070',
   sealText: '#b93c19',
+  /** Soft plum, the light theme's --accent-soft: highlights and chips on paper in artwork. */
+  inkSoft: '#f9e9f7',
 } as const;
 
 export type MarkVariant = 'standard' | 'small' | 'maskable';

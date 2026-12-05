@@ -69,7 +69,7 @@ npm run build && npm run size
 
 After adding, removing or renaming a tool or recipe, run `node scripts/make-catalogue.mjs`.
 
-After changing the brand (`src/brand/brand.ts`), run `node scripts/make-brand-assets.ts` to redraw the logo, favicons, app icons and social image; see [docs/BRAND.md](docs/BRAND.md).
+After changing the brand (`src/brand/brand.ts`), run `node scripts/make-brand-assets.ts` to redraw the logo, favicons, app icons, the site's social image and the repository's social preview; see [docs/BRAND.md](docs/BRAND.md).
 
 After adding or updating a dependency that ships in the site, run `node scripts/make-third-party-notices.mjs` to regenerate `THIRD_PARTY_NOTICES.md` and the Licences page data; the tests fail until it is current.
 
