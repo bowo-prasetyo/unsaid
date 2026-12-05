@@ -1412,6 +1412,7 @@
         "months_other": "{{n}} bulan",
         "weeks_other": "{{n}} minggu",
         "days_other": "{{n}} hari",
+        "dayDate": "{{day}}, {{date}}",
         "listSeparator": ", ",
         "startDate": "Tanggal mulai",
         "endDate": "Tanggal akhir",

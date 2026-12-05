@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "size": "node scripts/check-bundle-size.mjs",
+    "messages": "node scripts/make-messages.mjs",
     "sister-links": "node scripts/check-sister-links.mjs src/ui/sister-links.json",
     "family-links": "node scripts/check-family-links.mjs src/family/family-pages.json"
   },

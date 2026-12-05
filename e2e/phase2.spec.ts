@@ -169,6 +169,6 @@ for (const path of ['library', 'text-compare', 'color-converter', 'time-zone-con
 test('the command palette meets WCAG 2.2 AA', async ({ page }) => {
   await open(page, './');
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox').fill('con');
+  await page.getByRole('dialog').getByRole('combobox').fill('con');
   await expectAccessible(page);
 });

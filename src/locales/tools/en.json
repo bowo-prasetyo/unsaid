@@ -1416,6 +1416,7 @@
         "weeks_other": "{{n}} weeks",
         "days_one": "{{n}} day",
         "days_other": "{{n}} days",
+        "dayDate": "{{day}}, {{date}}",
         "listSeparator": ", ",
         "startDate": "Start date",
         "endDate": "End date",

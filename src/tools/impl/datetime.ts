@@ -11,6 +11,7 @@ const years = (n: number) => tmn('tools.code.datetime.years', '{{n}} year', '{{n
 const months = (n: number) => tmn('tools.code.datetime.months', '{{n}} month', '{{n}} months', n, { n: formatNumber(n) });
 const weeks = (n: number) => tmn('tools.code.datetime.weeks', '{{n}} week', '{{n}} weeks', n, { n: formatNumber(n) });
 const days = (n: number) => tmn('tools.code.datetime.days', '{{n}} day', '{{n}} days', n, { n: formatNumber(n) });
+const dayDate = (day: string, date: string) => tm('tools.code.datetime.dayDate', '{{day}}, {{date}}', { day, date });
 const list = (parts: string[]) => parts.join(tm('tools.code.datetime.listSeparator', ', '));
 
 export function dateDifference(startText: string, endText: string, includeEnd: boolean): SummaryItem[] {
@@ -30,8 +31,8 @@ export function dateDifference(startText: string, endText: string, includeEnd: b
     { label: tm('tools.code.datetime.weeksDays', 'Weeks and days'), value: list([weeks(Math.floor(totalDays / 7)), days(totalDays % 7)]) },
     { label: tm('tools.code.datetime.totalMonths', 'Total months'), value: formatNumber(totalMonths), note: tm('tools.code.datetime.wholeMonths', 'whole months') },
     { label: tm('tools.code.datetime.weekdaysMondayFriday', 'Weekdays (Monday–Friday)'), value: formatNumber(weekdaysBetween(toDays(start), endDays)), note: tm('tools.code.datetime.publicHolidaysExcluded', 'public holidays not excluded') },
-    { label: tm('tools.code.datetime.from', 'From'), value: `${weekdayName(weekday(toDays(start)))}, ${formatDate(start)}` },
-    { label: tm('tools.code.datetime.to', 'To'), value: `${weekdayName(weekday(toDays(end)))}, ${formatDate(end)}`, note: includeEnd ? tm('tools.code.datetime.included', 'included') : tm('tools.code.datetime.notIncluded', 'not included') },
+    { label: tm('tools.code.datetime.from', 'From'), value: dayDate(weekdayName(weekday(toDays(start))), formatDate(start)) },
+    { label: tm('tools.code.datetime.to', 'To'), value: dayDate(weekdayName(weekday(toDays(end))), formatDate(end)), note: includeEnd ? tm('tools.code.datetime.included', 'included') : tm('tools.code.datetime.notIncluded', 'not included') },
   ];
 }
 
@@ -114,7 +115,7 @@ export function describeTimestamp(text: string, zoneInput: string, now = Date.no
     { label: tm('tools.code.datetime.unixTimeSeconds', 'Unix time (seconds)'), value: String(Math.floor(ms / 1000)) },
     { label: tm('tools.code.datetime.unixTimeMilliseconds', 'Unix time (milliseconds)'), value: String(Math.round(ms)) },
     { label: tm('tools.code.datetime.isoUtc', 'ISO 8601 (UTC)'), value: new Date(ms).toISOString() },
-    { label: zone, value: `${weekdayName(weekday(days))}, ${formatWall(wall)}`, note: formatOffset(offsetMinutes(zone, ms)) },
+    { label: zone, value: dayDate(weekdayName(weekday(days)), formatWall(wall)), note: formatOffset(offsetMinutes(zone, ms)) },
     { label: tm('tools.code.datetime.relative', 'Relative'), value: new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(Math.round(value), unit as Intl.RelativeTimeFormatUnit) },
   ];
 }

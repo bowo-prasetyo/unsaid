@@ -131,12 +131,18 @@ test('?lang= in the address is for that page only, and never saved', async ({ pa
   await expect(page.getByRole('link', { name: 'Tools', exact: true })).toBeVisible();
 });
 
-test('the language another family app chose applies here; a language Unsaid has no translation for yet shows English', async ({ page }) => {
+test('the language another family app chose applies here; a language Unsaid has no translation for shows English', async ({ page }) => {
   await page.addInitScript((key) => localStorage.getItem(key) ?? localStorage.setItem(key, 'ja'), FAMILY_LANGUAGE);
   await page.goto('./');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'ツール', exact: true })).toBeVisible();
+  expect(await stored(page)).toBe('ja');
+  // A language no family app translates yet (here French) falls back to English, and the choice is kept.
+  await page.evaluate((key) => localStorage.setItem(key, 'fr'), FAMILY_LANGUAGE);
+  await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('link', { name: 'Tools', exact: true })).toBeVisible();
-  expect(await stored(page)).toBe('ja');
+  expect(await stored(page)).toBe('fr');
 });
 
 test('a choice made in another tab, by any family app, applies at once', async ({ page, context }) => {
@@ -149,19 +155,23 @@ test('a choice made in another tab, by any family app, applies at once', async (
   await expect(page.getByRole('navigation').getByRole('link').first()).toHaveText(/^⟦/);
 });
 
-test('the language menu, once there is a choice, chooses for the family', async ({ page }) => {
-  // With English only, there is no menu; the pseudo-language, once chosen, makes one.
+test('the language menu chooses for the family', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
-  await expect(page.locator('.language-menu')).toHaveCount(0);
-  await page.evaluate((key) => localStorage.setItem(key, 'en-XA'), FAMILY_LANGUAGE);
-  await page.reload();
   const menu = page.locator('.language-menu select');
-  await expect(menu).toHaveValue('en-XA');
-  await expect(menu.locator('option').first()).toHaveText(/^⟦/);
+  await expect(menu).toHaveValue('');
+  await expect(menu.locator('option')).toHaveText([/English/, 'English', 'Bahasa Indonesia', '日本語']);
+  await menu.selectOption('id');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id');
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Pustaka' })).toBeVisible();
+  expect(await stored(page)).toBe('id');
   await menu.selectOption('');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect(await stored(page)).toBe('');
-  // English only again: no menu.
-  await expect(page.locator('.language-menu')).toHaveCount(0);
+  // The pseudo-language is offered only once something has chosen it.
+  await page.evaluate((key) => localStorage.setItem(key, 'en-XA'), FAMILY_LANGUAGE);
+  await page.reload();
+  await expect(menu).toHaveValue('en-XA');
+  await expect(menu.locator('option').first()).toHaveText(/^⟦/);
+  await expect(menu.locator('option').last()).toHaveText('Pseudo (testing)');
 });
