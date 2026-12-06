@@ -120,6 +120,18 @@ describe('images', () => {
     expect(imageInfo({ bytes: svg, type: 'image/png' })[0]!.note).toBe('the file says image/png');
   });
 
+  it('recognises SVG after any XML prolog', () => {
+    const svgs = [
+      // Adobe Illustrator: a DOCTYPE with an internal subset.
+      '<?xml version="1.0" encoding="utf-8"?>\n<!-- Generator: Adobe Illustrator 24.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [\n\t<!ENTITY ns_extend "http://ns.adobe.com/Extensibility/1.0/">\n]>\n<svg version="1.1" viewBox="0 0 24 16"></svg>',
+      `<?xml version="1.0"?>\n<!--${'x'.repeat(5000)}-->\n<svg viewBox="0 0 24 16"></svg>`,
+      '<?xml version="1.0"?><?xml-stylesheet href="a.css"?><svg viewBox="0 0 24 16"></svg>',
+      '﻿<svg:svg xmlns:svg="http://www.w3.org/2000/svg" viewBox="0 0 24 16"></svg:svg>',
+    ];
+    for (const s of svgs) expect(detectImage(new TextEncoder().encode(s))).toMatchObject({ format: 'SVG', width: 24, height: 16 });
+    for (const s of ['<?xml version="1.0"?><html><svg></svg></html>', '<!-- <svg> -->', '<svgx/>']) expect(detectImage(new TextEncoder().encode(s))).toBeNull();
+  });
+
   it('rejects files that are not images', () => {
     expect(() => imageInfo({ bytes: new TextEncoder().encode('hello'), type: 'text/plain' })).toThrow('does not look like an image');
   });
