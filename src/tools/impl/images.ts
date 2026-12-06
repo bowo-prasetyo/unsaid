@@ -196,9 +196,48 @@ export function detectImage(b: Uint8Array): ImageFacts | null {
     if (/^(avif|avis|heic|heix|hevc|mif1|msf1)$/.test(brand)) return heif(b, brand);
   }
   if (b.length >= 4 && (ascii(b, 0, 4) === 'II*\0' || ascii(b, 0, 4) === 'MM\0*')) return { type: 'image/tiff', format: 'TIFF', details: [] };
-  const head = new TextDecoder().decode(b.subarray(0, 2048));
-  if (/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[^>]*>\s*)?<svg\b/i.test(head)) return svg(new TextDecoder().decode(b.subarray(0, 1 << 20)));
+  if (startsWithSvg(new TextDecoder().decode(b.subarray(0, 1 << 16)))) return svg(new TextDecoder().decode(b.subarray(0, 1 << 20)));
   return null;
+}
+
+/**
+ * Whether the text's root element is <svg>, after any XML prolog: the XML
+ * declaration, processing instructions (such as xml-stylesheet), comments of
+ * any length, and a DOCTYPE, including one with an internal subset in
+ * brackets, as Adobe Illustrator writes.
+ */
+function startsWithSvg(text: string): boolean {
+  let i = 0;
+  const skipSpace = () => {
+    while (i < text.length && /[\s﻿]/.test(text[i]!)) i++;
+  };
+  for (;;) {
+    skipSpace();
+    if (text.startsWith('<?', i)) {
+      const end = text.indexOf('?>', i + 2);
+      if (end < 0) return false;
+      i = end + 2;
+    } else if (text.startsWith('<!--', i)) {
+      const end = text.indexOf('-->', i + 4);
+      if (end < 0) return false;
+      i = end + 3;
+    } else if (/^<!DOCTYPE\b/i.test(text.slice(i, i + 9))) {
+      // Up to the closing ">", skipping quoted strings and the [ … ] internal subset.
+      let depth = 0;
+      let quote = '';
+      for (i += 9; i < text.length; i++) {
+        const c = text[i]!;
+        if (quote) {
+          if (c === quote) quote = '';
+        } else if (c === '"' || c === "'") quote = c;
+        else if (c === '[') depth++;
+        else if (c === ']') depth--;
+        else if (c === '>' && depth <= 0) break;
+      }
+      if (i >= text.length) return false;
+      i++;
+    } else return /^<([\w.-]+:)?svg[\s>/]/i.test(text.slice(i, i + 64));
+  }
 }
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
