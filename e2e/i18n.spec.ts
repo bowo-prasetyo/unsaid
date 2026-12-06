@@ -10,8 +10,9 @@ import { expect, test, type Page } from '@playwright/test';
 const FAMILY_LANGUAGE = 'family.language';
 const stored = (page: Page) => page.evaluate((key) => localStorage.getItem(key), FAMILY_LANGUAGE);
 
-// Words that are rightly the same in every language: the family's names, keys and the licence.
-const NAMES = ['Unsaid', 'Unsent', 'Intact', 'Plumb', 'Ctrl', 'MPL', 'JSON'];
+// Words that are rightly the same in every language: the family's names (and Instruments', the page
+// of all the apps), keys and the licence.
+const NAMES = ['Unsaid', 'Unsent', 'Intact', 'Plumb', 'Instruments', 'Ctrl', 'MPL', 'JSON'];
 
 /** Text and labels inside `root` with letters outside ⟦…⟧, apart from the names above. */
 async function untranslated(page: Page, root: string): Promise<string[]> {
