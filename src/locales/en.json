@@ -20,6 +20,7 @@
   "footer": {
     "private": "Everything runs in your browser. Nothing you type is sent anywhere, and the tools keep working offline.",
     "family": "Free software under the MPL-2.0: {{source}} · {{licences}}. For files (PDFs, images, archives), see {{unsent}}; for Word documents, {{intact}}; for text files, {{plumb}}.",
+    "instruments": "{{name}}, all apps by Bowo Prasetyo",
     "source": "source code",
     "licences": "Licences",
     "language": "Language",
