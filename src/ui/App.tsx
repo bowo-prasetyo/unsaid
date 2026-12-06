@@ -4,6 +4,7 @@ import { Home } from './Home';
 import { Link } from './Link';
 import { Logo } from './Logo';
 import { UNSENT_URL } from './sister';
+import { InstrumentsLink } from './Instruments';
 import { pageMeta } from './meta';
 import { RecipePage } from './RecipePage';
 import { catalogue, loadedTool, loadRecipeTools, loadTool } from './registry';
@@ -120,6 +121,9 @@ export function App({ path }: { path?: string }) {
               plumb: <a href={familyUrl('plumb')}>Plumb</a>,
             }}
           />
+        </p>
+        <p>
+          <InstrumentsLink />
         </p>
         <LanguageMenu />
       </footer>

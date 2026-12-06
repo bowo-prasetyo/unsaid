@@ -80,3 +80,10 @@ test('the library says clearing the shared site’s data removes what all four a
   await page.goto('library');
   await expect(page.getByTestId('shared-site-note')).toContainText('Unsaid shares its web address with Unsent, Intact and Plumb');
 });
+
+test('the footer links to Instruments, the page of all the apps', async ({ page }) => {
+  await page.goto('./');
+  const link = page.locator('.site-footer').getByRole('link', { name: 'Instruments, all apps by Bowo Prasetyo' });
+  await expect(link).toHaveAttribute('href', 'https://bowo-prasetyo.github.io/projects/');
+  await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+});

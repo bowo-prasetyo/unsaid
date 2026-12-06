@@ -168,6 +168,14 @@ main:focus {
 .site-footer p {
   margin: 0.25rem 0;
 }
+.instruments {
+  white-space: nowrap;
+}
+.instruments-mark {
+  display: inline-block;
+  vertical-align: -0.15em;
+  margin-right: 0.3em;
+}
 .language-menu {
   display: inline-flex;
   white-space: nowrap;

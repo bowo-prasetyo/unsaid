@@ -20,6 +20,7 @@
   "footer": {
     "private": "すべてブラウザーの中で動きます。入力した内容はどこにも送信されず、オフラインでもツールは使えます。",
     "family": "MPL-2.0 のフリーソフトウェアです：{{source}} · {{licences}}。ファイル（PDF、画像、アーカイブ）は {{unsent}}、Word 文書は {{intact}}、テキストファイルは {{plumb}} をご覧ください。",
+    "instruments": "{{name}}：Bowo Prasetyo のアプリ一覧",
     "source": "ソースコード",
     "licences": "ライセンス",
     "language": "言語",
