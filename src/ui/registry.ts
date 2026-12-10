@@ -1,6 +1,6 @@
 /**
- * Tools as the pages see them. The catalogue (every tool's name, summary,
- * keywords and types) is always here; full definitions (settings, help,
+ * Tools as the pages see them. The catalogue (every tool's name, summary
+ * and types) is always here, and its search keywords load with the first search; full definitions (settings, help,
  * code) load one category at a time. A tool page waits for its category
  * before it hydrates; the workflow builder loads them all (docs/SPEC.md §5.5).
  */
@@ -10,6 +10,30 @@ import catalogueJson from '../tools/catalogue.json';
 import { CATEGORY_LOADERS } from '../tools/load';
 
 export const catalogue = new Catalogue(catalogueJson as CatalogueEntry[]);
+
+let keywords: Promise<void> | undefined;
+
+/**
+ * Adds the search keywords to the catalogue's entries (src/tools/keywords.json), once. Only search
+ * uses them, so the page bundle does not carry them; until they arrive, search matches titles,
+ * summaries and slugs.
+ */
+export function loadKeywords(): Promise<void> {
+  keywords ??= import('../tools/keywords.json').then(
+    ({ default: byId }) => {
+      for (const [id, words] of Object.entries(byId as Record<string, string[]>)) {
+        const entry = catalogue.get(id);
+        if (entry) (entry as { keywords?: readonly string[] }).keywords = words;
+      }
+    },
+    (e: unknown) => {
+      // Offline before the chunk was cached: search still works without them, and may try again.
+      keywords = undefined;
+      throw e;
+    },
+  );
+  return keywords;
+}
 
 const loaded = new Map<string, AnyTool>();
 const loading = new Map<CategoryId, Promise<void>>();

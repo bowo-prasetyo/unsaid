@@ -4,6 +4,7 @@ import type { CatalogueEntry } from '../core/registry';
 import { encodeFragment } from '../core/share';
 import { Link } from './Link';
 import { catalogue } from './registry';
+import { useKeywords } from './useKeywords';
 import { navigate, toolPath, workflowPath } from './router';
 import { useLibrary } from './storage';
 import { useT } from '../i18n/i18n';
@@ -29,6 +30,7 @@ export function Home() {
   const t = useT();
   const [query, setQuery] = useState('');
   const searchId = useId();
+  useKeywords(query.trim() !== '');
   const results = query.trim() ? catalogue.search(query, (e) => [toolTitle(e), toolSummary(e)]) : null;
   const { library } = useLibrary();
   const favourites = library.favourites.map((id) => catalogue.get(id)).filter((t): t is CatalogueEntry => t !== undefined);
