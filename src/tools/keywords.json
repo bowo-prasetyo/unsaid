@@ -80,6 +80,14 @@
   "mysql formatter",
   "t-sql formatter"
  ],
+ "developer.css-format": [
+  "css beautifier",
+  "css minifier",
+  "css pretty print",
+  "css prettify",
+  "minify css",
+  "css lint"
+ ],
  "developer.yaml-format": [
   "yaml lint",
   "yaml checker",

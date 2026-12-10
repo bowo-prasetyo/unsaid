@@ -317,6 +317,29 @@
           }
         }
       },
+      "css-format": {
+        "title": "CSS formatter",
+        "summary": "Pretty-print or minify CSS, changing only whitespace, with errors pointing to the line and column.",
+        "about": "Only whitespace that CSS gives no meaning to is changed: around { } ; and commas, after the : of a declaration, around the > + ~ combinators between selectors, and just inside brackets. Every other space is kept, so a .b (an element inside a) stays different from a.b, and calc(100% - 2rem) keeps the spaces it needs. Values, numbers, colours, quotes and comments are kept exactly as written; the only other change is the optional ; at the end of a block, which is added when pretty-printing and dropped when minifying. Line breaks inside a value, as in grid-template-areas, are kept. Nested rules, @media, @supports, @font-face, @keyframes and @layer are all formatted. Before the result is shown, it is read again and compared with the original token by token. This is plain CSS: Sass, SCSS and Less are not, and // does not start a comment in CSS.",
+        "inputLabel": "CSS",
+        "params": {
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces",
+              "tab": "Tabs",
+              "minify": "Minify (no whitespace)"
+            }
+          },
+          "selectorsPerLine": {
+            "label": "Each selector on its own line"
+          },
+          "removeComments": {
+            "label": "Remove comments"
+          }
+        }
+      },
       "yaml-format": {
         "title": "YAML validator and formatter",
         "summary": "Check YAML for errors and duplicate keys, then re-indent it, keeping comments and every value as written.",
@@ -1643,6 +1666,18 @@
         "empty": "expression is empty",
         "tooLarge": "the result is too large",
         "atColumn": "{{problem}} at column {{column}}"
+      },
+      "css": {
+        "unclosedComment": "a comment is never closed with */",
+        "unclosedString": "a string is never closed",
+        "newlineInString": "a string runs over the end of a line (write \\ before the line break to continue it)",
+        "unclosedUrl": "url( is never closed with )",
+        "badUrl": "an unquoted url( ) can’t have a space, a quote or a ( inside it (put the address in quotes)",
+        "neverClosed": "“{{open}}” is never closed",
+        "unexpected": "unexpected “{{close}}”",
+        "enterSomeCss": "Enter some CSS.",
+        "invalidCssLine": "Invalid CSS: {{problem}} (line {{line}}, column {{column}}).",
+        "wouldChange": "Formatting would have changed more than whitespace, so nothing was changed. Please report the CSS that caused this."
       },
       "datetime": {
         "years_one": "{{n}} year",

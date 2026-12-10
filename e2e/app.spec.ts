@@ -143,6 +143,20 @@ test('SQL formatter formats in the chosen dialect and refuses to change more tha
   expect(errors).toEqual([]);
 });
 
+test('CSS formatter pretty-prints, minifies and keeps meaningful spaces', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('css-formatter');
+  const input = page.getByRole('textbox', { name: 'CSS', exact: true });
+  await input.fill('a .b,c>d{width:calc(100% - 2rem);color:red}');
+  const result = page.getByLabel('CSS formatter result', { exact: true });
+  await expect(result).toHaveText('a .b,\nc > d {\n  width: calc(100% - 2rem);\n  color: red;\n}');
+  await page.getByLabel('Indentation').selectOption('minify');
+  await expect(result).toHaveText('a .b,c>d{width:calc(100% - 2rem);color:red}');
+  await input.fill('a{color:rgb(1,2;}');
+  await expect(page.locator('p.error')).toContainText('Invalid CSS: “rgb(” is never closed (line 1, column 9).');
+  expect(errors).toEqual([]);
+});
+
 test('regex tester runs in a worker and stops catastrophic patterns', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('regex-tester');
@@ -242,12 +256,12 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const path of ['./', 'json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
+for (const path of ['./', 'json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter', 'css-formatter', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
   for (const scheme of ['light', 'dark'] as const) {
     test(`${path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);
-      if (['json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter'].includes(path)) await page.getByRole('button', { name: 'Try an example' }).click();
+      if (['json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter', 'css-formatter'].includes(path)) await page.getByRole('button', { name: 'Try an example' }).click();
       if (path === 'workflow') await page.getByRole('button', { name: 'CSV → JSON' }).click();
       await page.waitForTimeout(300);
       await expectAccessible(page);

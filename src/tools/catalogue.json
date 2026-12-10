@@ -108,6 +108,15 @@
   "output": "text"
  },
  {
+  "id": "developer.css-format",
+  "slug": "css-formatter",
+  "category": "developer",
+  "title": "CSS formatter",
+  "summary": "Pretty-print or minify CSS, changing only whitespace, with errors pointing to the line and column.",
+  "input": "text",
+  "output": "text"
+ },
+ {
   "id": "developer.yaml-format",
   "slug": "yaml-validator",
   "category": "developer",
