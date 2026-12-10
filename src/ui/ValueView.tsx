@@ -249,12 +249,20 @@ function SummaryView({ items, label }: { items: readonly SummaryItem[]; label: s
  * pauses. The last good result stays below it, marked as such, so a
  * briefly invalid input does not wipe out what was there.
  */
-export function Failure({ message, previous, label }: { message: string; previous?: TypedValue; label: string }) {
+/**
+ * An error, with the last good result under it. A check that failed shows its report instead: it is
+ * this run's result, and says what is wrong.
+ */
+export function Failure({ message, previous, label, report }: { message: string; previous?: TypedValue; label: string; report?: TypedValue }) {
   const t = useT();
   return (
     <>
-      <p className="error">{message}</p>
-      {previous && (
+      <p className={report ? 'verdict fail' : 'error'}>
+        {report && <span aria-hidden="true">✗ </span>}
+        {message}
+      </p>
+      {report && <ValueView value={report} label={label} />}
+      {!report && previous && (
         <div className="stale" role="group" aria-label={t('result.beforeError', { label })}>
           <p className="stale-caption muted">{t('result.lastResult')}</p>
           <ValueView value={previous} label={t('result.beforeError', { label })} />

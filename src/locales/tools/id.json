@@ -2042,7 +2042,8 @@
       "mismatch": "{{tool}} memerlukan {{type}}, tetapi langkah sebelumnya menghasilkan {{given}}",
       "needs": "{{tool}} memerlukan {{type}}",
       "unexpected": "Galat tak terduga: {{message}}",
-      "unexpectedBare": "Galat tak terduga"
+      "unexpectedBare": "Galat tak terduga",
+      "checkFailed": "{{verdict}} Alur kerja berhenti di sini."
     },
     "share": {
       "notObject": "Bukan alur kerja: seharusnya objek JSON.",
@@ -2230,7 +2231,8 @@
   "workflowExamples": {
     "jsonCsv": "JSON → CSV",
     "csvJson": "CSV → JSON",
-    "emails": "Email dalam teks → CSV"
+    "emails": "Email dalam teks → CSV",
+    "checkedCsvJson": "Periksa CSV, lalu JSON"
   },
   "workflow": {
     "addedBetween": "Langkah {{n}} ditambahkan: {{tool}}. Langkah-langkah setelahnya bergeser turun satu.",
@@ -2282,7 +2284,8 @@
     "shareInput": "Sertakan masukan dalam tautan dan berkas",
     "shareHelp": "Tautan berbagi menyimpan alur kerja setelah “#”, yang tidak pernah dikirim peramban ke server mana pun. Pengaturan rahasia selalu dikeluarkan dari tautan, berkas, dan alur kerja yang disimpan.",
     "copyLink": "Salin tautan berbagi",
-    "export": "Ekspor sebagai berkas"
+    "export": "Ekspor sebagai berkas",
+    "checkNote": "Sebuah pemeriksaan: langkah berikutnya menerima input langkah ini tanpa perubahan jika valid, dan alur kerja berhenti di sini jika tidak valid."
   },
   "meta": {
     "description": "Alat gratis untuk teks, pengembang, data, satuan, warna, dan keamanan yang bekerja secara luring dan tidak pernah mengirim apa yang Anda ketik ke mana pun. Rangkai menjadi alur kerja.",

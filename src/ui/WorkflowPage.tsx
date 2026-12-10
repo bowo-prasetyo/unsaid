@@ -2,7 +2,7 @@ import { tm } from '../i18n/messages';
 import { useEffect, useId, useRef, useState } from 'react';
 import { defaultParams, paramErrors } from '../core/params';
 import { runIsolated } from '../core/isolate';
-import { checkSteps, compatibleTools, runSteps, WORKFLOW_INPUT, type Step, type StepResult } from '../core/pipeline';
+import { checkSteps, compatibleTools, isCheck, passesOn, runSteps, typeAfter as typeAfterSteps, type Step, type StepResult } from '../core/pipeline';
 import { decodeFragment, encodeFragment, fromDocument, toDocument, WORKFLOW_FORMAT, WORKFLOW_VERSION, WorkflowFormatError, type WorkflowDocument } from '../core/share';
 import { canFeed, type TypedValue, type ValueType } from '../core/types';
 import { Link } from './Link';
@@ -53,6 +53,11 @@ const EXAMPLES: { name: () => string; input: string; steps: [string, Step['param
     steps: [['data.csv-to-table'], ['data.table-to-json']],
   },
   {
+    name: () => tm('workflowExamples.checkedCsvJson', 'Check CSV, then JSON'),
+    input: 'id,name,city\n00123,Ada,"London, UK"\n00124,Grace,New York',
+    steps: [['data.csv-validate'], ['data.csv-to-table'], ['data.table-to-json']],
+  },
+  {
     name: () => tm('workflowExamples.emails', 'Emails in text → CSV'),
     input: 'Contact ada@example.com or grace@example.org before 2026-12-31.',
     steps: [['developer.regex'], ['data.table-to-csv']],
@@ -60,12 +65,7 @@ const EXAMPLES: { name: () => string; input: string; steps: [string, Step['param
 ];
 
 /** The type flowing out of step `i` (or into the first step when i = -1), when the chain up to it is valid. */
-function typeAfter(steps: readonly Step[], i: number): ValueType {
-  let type: ValueType = WORKFLOW_INPUT;
-  for (let j = 0; j <= i; j++) type = reg().get(steps[j]!.tool)?.output ?? type;
-  return type;
-}
-
+const typeAfter = (steps: readonly Step[], i: number): ValueType => typeAfterSteps(steps, i, reg());
 
 /** Everything the builder holds: what a draft keeps, and what Undo brings back. */
 interface Snapshot {
@@ -342,7 +342,7 @@ export function WorkflowPage() {
   const lastType = typeAfter(steps, at - 1);
   const following = steps[at] ? reg().get(steps[at].tool) : undefined;
   // A step put in between must take what comes before it and give what the next step takes.
-  const addable = compatibleTools(reg(), lastType, at === 0).filter((t) => !following || (following.input !== null && canFeed(t.output, following.input)));
+  const addable = compatibleTools(reg(), lastType, at === 0).filter((t) => !following || (following.input !== null && canFeed(passesOn(t, lastType, at === 0), following.input)));
 
   return (
     <article className="workflow">
@@ -456,6 +456,9 @@ export function WorkflowPage() {
                   {toolSummary(tool)} <Link href={toolPath(tool.slug)}>{tm('workflow.openTool', 'Open tool')}</Link>
                 </p>
               )}
+              {tool && isCheck(tool) && i < steps.length - 1 && (
+                <p className="muted">{tm('workflow.checkNote', 'A check: the next step gets this step’s input unchanged if it is valid, and the workflow stops here if it is not.')}</p>
+              )}
               {checks[i] && (
                 <p className="error" role="alert">
                   {checks[i]}
@@ -465,11 +468,19 @@ export function WorkflowPage() {
               {result?.status === 'ok' && (
                 <div className="step-result">
                   <h3 className="visually-hidden">{t('recipe.stepResult', { n: i + 1 })}</h3>
+                  {result.verdict && (
+                    <p className="verdict">
+                      <span aria-hidden="true">✓ </span>
+                      {result.verdict.text}
+                    </p>
+                  )}
                   <ValueView value={result.result} label={t('recipe.stepResult', { n: i + 1 })} />
                   <ValueActions value={result.result} fileName={`step-${i + 1}-${tool?.slug ?? 'result'}`} unsent={sendsToUnsent(result.result, tool?.category)} />
                 </div>
               )}
-              {result?.status === 'error' && <Failure message={result.message} previous={lastGood.current.get(`${step.key}:${step.tool}`)} label={t('recipe.stepResult', { n: i + 1 })} />}
+              {result?.status === 'error' && (
+                <Failure message={result.message} report={result.report} previous={lastGood.current.get(`${step.key}:${step.tool}`)} label={t('recipe.stepResult', { n: i + 1 })} />
+              )}
               {result?.status === 'skipped' && <p className="muted">{tm('workflow.waiting', 'Waiting for the steps above.')}</p>}
             </li>
           );

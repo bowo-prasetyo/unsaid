@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRegistry, TOOLS } from '../tools';
 import { sanitizeParams } from './params';
 import { fromText, jsonAsText } from '../tools/adapters';
-import { checkSteps, compatibleTools, runSteps, type Step } from './pipeline';
+import { checkSteps, compatibleTools, isCheck, runSteps, typeAfter, type Step } from './pipeline';
 import { Registry } from './registry';
 import { decodeFragment, encodeFragment, fromDocument, toDocument } from './share';
 import { defineTool } from './types';
@@ -83,6 +83,75 @@ describe('workflows', () => {
     const results = await runSteps('not json', jsonToCsv, registry, { signal });
     expect(results[0]).toMatchObject({ status: 'error', message: expect.stringContaining('Invalid JSON') });
     expect(results[1]).toEqual({ status: 'skipped' });
+  });
+
+  describe('checks', () => {
+    const adapters = { fromText, jsonAsText };
+    const checked: Step[] = [
+      { tool: 'data.csv-validate', params: {} },
+      { tool: 'data.csv-to-table', params: {} },
+      { tool: 'data.table-to-json', params: {} },
+    ];
+
+    it('are the validators: a report with a verdict', () => {
+      const checks = registry.list().filter(isCheck).map((t) => t.id);
+      expect(checks.sort()).toEqual(['data.csv-validate', 'data.iban-validate', 'developer.json-schema', 'developer.json-validate']);
+    });
+
+    it('pass on what they were given when it is valid', async () => {
+      expect(checkSteps(checked, registry)).toEqual([null, null, null]);
+      expect(typeAfter(checked, 0, registry)).toBe('text');
+      const results = await runSteps('id,name\n1,Ada', checked, registry, { signal, adapters });
+      expect(results.map((r) => r.status)).toEqual(['ok', 'ok', 'ok']);
+      // The check's own result is its report, with its verdict; the next step got the CSV.
+      expect(results[0]).toMatchObject({ result: { type: 'summary' }, verdict: { ok: true, text: 'Valid CSV.' } });
+      expect(results[2]).toMatchObject({ result: { type: 'text', value: '[\n  {"id": 1, "name": "Ada"}\n]' } });
+    });
+
+    it('let warnings through', async () => {
+      const results = await runSteps('id,name\n1, Ada', checked, registry, { signal, adapters });
+      expect(results.map((r) => r.status)).toEqual(['ok', 'ok', 'ok']);
+      expect(results[0]).toMatchObject({ verdict: { ok: true, text: 'Valid CSV, with warnings below.' } });
+    });
+
+    it('stop the workflow with their report when it is not valid', async () => {
+      const results = await runSteps('id,name\n1,Ada,x', checked, registry, { signal, adapters });
+      expect(results[0]).toMatchObject({ status: 'error', message: 'Not valid CSV: see the problems below. The workflow stops here.', report: { type: 'summary' } });
+      expect(results.slice(1)).toEqual([{ status: 'skipped' }, { status: 'skipped' }]);
+    });
+
+    it('pass on the previous step’s value as it was, not the text they read', async () => {
+      // XML to JSON gives JSON; the JSON validator reads it as text, and the next step still gets JSON.
+      const steps: Step[] = [
+        { tool: 'data.xml-to-json', params: {} },
+        { tool: 'developer.json-validate', params: {} },
+        { tool: 'data.json-query', params: { path: 'a' } },
+      ];
+      expect(checkSteps(steps, registry)).toEqual([null, null, null]);
+      expect(typeAfter(steps, 1, registry)).toBe('json');
+      const results = await runSteps('<a><b>1</b></a>', steps, registry, { signal, adapters });
+      expect(results.map((r) => r.status)).toEqual(['ok', 'ok', 'ok']);
+      expect(results[2]).toMatchObject({ result: { type: 'json' } });
+    });
+
+    it('as the first step, pass on what they read from the workflow’s text', async () => {
+      const steps: Step[] = [
+        { tool: 'developer.json-schema', params: { schema: '{"type": "array", "items": {"type": "integer"}}' } },
+        { tool: 'data.json-query', params: { path: '[0]' } },
+      ];
+      expect(checkSteps(steps, registry)).toEqual([null, null]);
+      expect(typeAfter(steps, 0, registry)).toBe('json');
+      expect((await runSteps('[7, 8]', steps, registry, { signal, adapters }))[1]).toMatchObject({ status: 'ok', result: { type: 'json' } });
+      const bad = await runSteps('[7, "8"]', steps, registry, { signal, adapters });
+      expect(bad[0]).toMatchObject({ status: 'error', report: { type: 'summary' } });
+      expect(bad[1]).toEqual({ status: 'skipped' });
+    });
+
+    it('are offered wherever their input fits, and the tools after them fit what they pass on', () => {
+      expect(compatibleTools(registry, 'json', false).map((t) => t.id)).toEqual(expect.arrayContaining(['developer.json-schema', 'developer.json-validate']));
+      // After a check of a table's CSV, table tools do not fit: it passes on text.
+      expect(checkSteps([{ tool: 'data.csv-validate', params: {} }, { tool: 'data.table-to-csv', params: {} }], registry)[1]).toMatch('needs a table but the previous step gives text');
+    });
   });
 
   it('offers only compatible next tools', () => {

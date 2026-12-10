@@ -2068,6 +2068,7 @@
       "notFirst": "{{tool}} needs {{type}}, which cannot be typed as text, so it cannot be the first step",
       "mismatch": "{{tool}} needs {{type}} but the previous step gives {{given}}",
       "needs": "{{tool}} needs {{type}}",
+      "checkFailed": "{{verdict}} The workflow stops here.",
       "unexpected": "Unexpected error: {{message}}",
       "unexpectedBare": "Unexpected error"
     },
@@ -2260,6 +2261,7 @@
   "workflowExamples": {
     "jsonCsv": "JSON → CSV",
     "csvJson": "CSV → JSON",
+    "checkedCsvJson": "Check CSV, then JSON",
     "emails": "Emails in text → CSV"
   },
   "workflow": {
@@ -2286,6 +2288,7 @@
     "moveDown": "Move step {{n}} down",
     "removeStep": "Remove step {{n}}",
     "openTool": "Open tool",
+    "checkNote": "A check: the next step gets this step’s input unchanged if it is valid, and the workflow stops here if it is not.",
     "waiting": "Waiting for the steps above.",
     "errorIn": "Error in step {{n}}: {{message}}",
     "addFirst": "Add the first step",

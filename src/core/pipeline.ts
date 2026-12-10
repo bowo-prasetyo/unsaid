@@ -7,7 +7,7 @@ import { tm } from '../i18n/messages';
 import { toolTitle, typeName } from '../i18n/toolText';
 import { sanitizeParams } from './params';
 import type { Registry, ToolLookup } from './registry';
-import { canFeed, FROM_TEXT, ToolError, type AnyTool, type ParamValues, type TypedValue, type ValueType } from './types';
+import { canFeed, FROM_TEXT, ToolError, type AnyTool, type ParamValues, type TypedValue, type ValueType, type Verdict } from './types';
 
 export interface Step {
   tool: string;
@@ -23,6 +23,33 @@ export const runDirect: ToolRunner = async (tool, input, params, signal) => tool
 export const WORKFLOW_INPUT: ValueType = 'text';
 
 /**
+ * A check: a validator, whose result is a report with a verdict. In a workflow it passes on what it
+ * was given, unchanged, when the verdict is valid (warnings included), and stops the workflow when
+ * it is not (docs/SPEC.md §4.3).
+ */
+export const isCheck = (tool: Pick<AnyTool, 'output' | 'verdict'>): boolean => tool.output === 'summary' && tool.verdict !== undefined;
+
+/**
+ * The type a step passes on, given the type before it. A check passes on what it was given: as the
+ * first step, what it read from the workflow's text (a table or JSON); later, the previous step's
+ * value as it was, before any conversion to the text the check reads.
+ */
+export function passesOn(tool: Pick<AnyTool, 'input' | 'output' | 'verdict'>, before: ValueType, first: boolean): ValueType {
+  if (!isCheck(tool) || tool.input === null) return tool.output;
+  return first ? tool.input : before;
+}
+
+/** The type flowing out of step `i` (or into the first step when i = -1), as far as the chain is known. */
+export function typeAfter(steps: readonly Step[], i: number, registry: ToolLookup): ValueType {
+  let type: ValueType = WORKFLOW_INPUT;
+  for (let j = 0; j <= i; j++) {
+    const tool = registry.get(steps[j]!.tool);
+    if (tool) type = passesOn(tool, type, j === 0);
+  }
+  return type;
+}
+
+/**
  * Type-check a chain. Returns one entry per step: an error message, or null
  * when the step is valid. A step after an invalid one is checked against the
  * invalid step's declared output, so one mistake reports one error.
@@ -36,7 +63,7 @@ export function checkSteps(steps: readonly Step[], registry: ToolLookup): (strin
       return tm('tools.pipeline.unknownTool', 'Unknown tool "{{tool}}"', { tool: step.tool });
     }
     const expected = previous;
-    previous = tool.output;
+    previous = expected === null && i > 0 && isCheck(tool) ? null : passesOn(tool, expected ?? WORKFLOW_INPUT, i === 0);
     if (tool.input === null) return i === 0 ? null : tm('tools.pipeline.noInput', '{{tool}} takes no input, so it can only be the first step', { tool: toolTitle(tool) });
     if (i === 0)
       return FROM_TEXT.includes(tool.input)
@@ -61,8 +88,10 @@ export interface Adapters {
 }
 
 export type StepResult =
-  | { status: 'ok'; result: TypedValue; ms: number }
-  | { status: 'error'; message: string }
+  /** verdict: set for a check, whose result is its report. */
+  | { status: 'ok'; result: TypedValue; ms: number; verdict?: Verdict }
+  /** report: a check's report, when the check is what stopped the workflow. */
+  | { status: 'error'; message: string; report?: TypedValue }
   /** Not run because an earlier step failed or the chain is invalid. */
   | { status: 'skipped' };
 
@@ -94,9 +123,24 @@ export async function runSteps(
         if (!options.adapters) throw new ToolError(tm('tools.pipeline.needs', '{{tool}} needs {{type}}', { tool: toolTitle(tool), type: typeName(tool.input) }));
         value = i === 0 ? await options.adapters.fromText(tool.input, current as string) : options.adapters.jsonAsText(current as never);
       }
-      current = await runner(tool, tool.input === null ? null : value, params, options.signal);
+      const out = await runner(tool, tool.input === null ? null : value, params, options.signal);
+      const result = { type: tool.output, value: out } as TypedValue;
+      if (isCheck(tool)) {
+        const verdict = tool.verdict!(out);
+        if (!verdict.ok) {
+          results.push({ status: 'error', message: tm('tools.pipeline.checkFailed', '{{verdict}} The workflow stops here.', { verdict: verdict.text }), report: result });
+          failed = true;
+          continue;
+        }
+        // What was checked goes on: the value as read from the workflow's text, or as the previous step gave it.
+        if (i === 0) current = value;
+        currentType = passesOn(tool, currentType, i === 0);
+        results.push({ status: 'ok', result, ms: performance.now() - started, verdict });
+        continue;
+      }
+      current = out;
       currentType = tool.output;
-      results.push({ status: 'ok', result: { type: tool.output, value: current } as TypedValue, ms: performance.now() - started });
+      results.push({ status: 'ok', result, ms: performance.now() - started });
     } catch (error) {
       if (options.signal.aborted) throw error;
       results.push({ status: 'error', message: errorMessage(error) });
