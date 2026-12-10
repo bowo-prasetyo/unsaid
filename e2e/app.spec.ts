@@ -157,6 +157,21 @@ test('CSS formatter pretty-prints, minifies and keeps meaningful spaces', async 
   expect(errors).toEqual([]);
 });
 
+test('IBAN validator shows the parts of an IBAN and checks a list', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('iban-validator');
+  const input = page.getByRole('textbox', { name: 'IBAN', exact: true });
+  await input.fill('gb29 nwbk 6016 1331 9268 19');
+  await expect(page.locator('p.verdict')).toHaveText('✓ Valid IBAN, with a warning below.');
+  const result = page.getByLabel('IBAN validator result', { exact: true });
+  await expect(result).toContainText('United Kingdom (GB)');
+  await expect(result).toContainText('NWBK');
+  await input.fill('GB29 NWBK 6016 1331 9268 19\nGB29 NWBK 6016 1331 9268 18\nJE29 NWBK 6016 1331 9268 19');
+  await expect(page.locator('p.verdict.fail')).toHaveText('✗ 2 of 3 IBANs are not valid.');
+  await expect(result).toContainText('IBANs for Jersey start with GB, not JE.');
+  expect(errors).toEqual([]);
+});
+
 test('regex tester runs in a worker and stops catastrophic patterns', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('regex-tester');
@@ -256,12 +271,12 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const path of ['./', 'json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter', 'css-formatter', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
+for (const path of ['./', 'json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter', 'css-formatter', 'iban-validator', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
   for (const scheme of ['light', 'dark'] as const) {
     test(`${path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);
-      if (['json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter', 'css-formatter'].includes(path)) await page.getByRole('button', { name: 'Try an example' }).click();
+      if (['json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'sql-formatter', 'css-formatter', 'iban-validator'].includes(path)) await page.getByRole('button', { name: 'Try an example' }).click();
       if (path === 'workflow') await page.getByRole('button', { name: 'CSV → JSON' }).click();
       await page.waitForTimeout(300);
       await expectAccessible(page);

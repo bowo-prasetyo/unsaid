@@ -725,6 +725,17 @@
         "summary": "Konversi CSV (atau teks yang dipisahkan tab) ke daftar YAML, satu pemetaan per baris.",
         "about": "Membaca CSV dengan Penampil CSV, menulis setiap baris sebagai objek JSON dengan Tabel ke JSON, lalu menulis YAML. Angka, true, dan false menjadi nilai YAML; kode dengan nol di depan seperti 00123 diberi tanda kutip, sehingga tetap berupa teks saat YAML dibaca kembali.",
         "inputLabel": "CSV"
+      },
+      "iban-validate": {
+        "title": "Validator IBAN",
+        "summary": "Periksa IBAN, atau daftar IBAN, dan lihat negara, kode bank, dan nomor rekeningnya.",
+        "about": "Memeriksa apa yang dapat dibuktikan oleh IBAN itu sendiri, sebagaimana didefinisikan ISO 13616 dan SWIFT IBAN Registry: negara yang memakai IBAN, panjangnya yang tepat, posisi mana yang berisi angka atau huruf, serta dua digit pemeriksa setelah kode negara, yang menangkap hampir semua karakter salah ketik atau pasangan yang tertukar. Untuk 15 negara, alat ini juga memeriksa digit pemeriksa nasional di dalam nomor rekening (Belgia, Bosnia dan Herzegovina, Ceko, Estonia, Prancis, Monako, Montenegro, Makedonia Utara, Norwegia, Polandia, Portugal, Serbia, Slowakia, Slovenia, dan Spanyol), yang menangkap IBAN yang dibuat dari nomor rekening yang salah ketik. Alat ini tidak dapat mengetahui apakah rekening itu ada atau masih aktif: hanya bank yang tahu. Spasi dan label “IBAN” di depan diabaikan; huruf kecil diterima, dengan peringatan. Digit pemeriksa 00, 01, dan 99 ditolak, meskipun aritmetikanya saja akan mengizinkannya. Wilayah yang memakai IBAN negara lain disebutkan: rekening di Jersey diawali GB, di Réunion diawali FR. Tempelkan daftar, satu per baris, untuk memeriksa banyak sekaligus. Tidak ada yang Anda ketik yang meninggalkan perangkat Anda.",
+        "inputLabel": "IBAN",
+        "params": {
+          "national": {
+            "label": "Periksa digit pemeriksa nasional jika diketahui"
+          }
+        }
       }
     },
     "math": {
@@ -1579,7 +1590,12 @@
         "columns": "Kolom",
         "validCsv": "CSV valid.",
         "validCsvWarnings": "CSV valid, dengan peringatan di bawah.",
-        "invalidCsv": "CSV tidak valid: lihat masalah di bawah."
+        "invalidCsv": "CSV tidak valid: lihat masalah di bawah.",
+        "validIban": "IBAN valid.",
+        "validIbanWarning": "IBAN valid, dengan peringatan di bawah.",
+        "invalidIban": "Bukan IBAN yang valid: lihat di bawah.",
+        "invalidIbans_other": "{{count}} dari {{total}} IBAN tidak valid.",
+        "validIbans_other": "Semua {{count}} IBAN valid."
       },
       "datetime": {
         "years_other": "{{n}} tahun",
@@ -1969,6 +1985,45 @@
         "enterSomeCss": "Masukkan CSS.",
         "invalidCssLine": "CSS tidak valid: {{problem}} (baris {{line}}, kolom {{column}}).",
         "wouldChange": "Pemformatan akan mengubah lebih dari sekadar spasi, jadi tidak ada yang diubah. Mohon laporkan CSS yang menyebabkannya."
+      },
+      "iban": {
+        "iban": "IBAN",
+        "aDigit": "angka",
+        "aLetter": "huruf kapital",
+        "aLetterOrDigit": "huruf atau angka",
+        "lowerCase": "Ditulis dengan huruf kecil: IBAN ditulis dengan huruf kapital, dan sebagian sistem menolak huruf kecil.",
+        "badCharacter": "IBAN hanya berisi huruf dan angka, bukan “{{char}}”.",
+        "noCountry": "IBAN diawali kode negara dua huruf, seperti DE atau FR.",
+        "usesOther": "IBAN untuk {{place}} diawali {{code}}, bukan {{given}}.",
+        "unknownCountry": "{{code}} bukan negara dalam registri IBAN.",
+        "wrongLength_other": "IBAN yang diawali {{code}} memiliki {{count}} karakter; yang ini memiliki {{given}}.",
+        "wrongKind": "Karakter ke-{{position}} seharusnya {{kind}}, bukan “{{char}}”.",
+        "checkNotDigits": "Karakter ke-3 dan ke-4 adalah digit pemeriksa, dan seharusnya berupa angka.",
+        "checkImpossible": "Digit pemeriksa tidak pernah {{digits}}: selalu antara 02 dan 98.",
+        "checkWrong": "Digit pemeriksa tidak cocok: mungkin ada karakter yang salah ketik, atau dua karakter tertukar.",
+        "nationalWrong": "Digit pemeriksa IBAN cocok, tetapi digit pemeriksa nasional di nomor rekening tidak: IBAN ini mungkin dibuat dari nomor rekening yang salah ketik.",
+        "enterSome": "Masukkan IBAN, atau daftar IBAN, satu per baris.",
+        "line": "Baris {{line}}",
+        "valid": "Valid",
+        "correct": "Benar",
+        "notValid": "Tidak valid",
+        "problem": "Masalah",
+        "warning": "Peringatan",
+        "country": "Negara",
+        "checkDigits": "Digit pemeriksa",
+        "wrong": "Salah",
+        "bankCode": "Kode bank",
+        "branchCode": "Kode cabang",
+        "accountNumber": "Nomor rekening",
+        "nationalCheck": "Digit pemeriksa nasional",
+        "inAccountNumber": "Di dalam nomor rekening",
+        "notChecked": "Tidak diperiksa",
+        "qrIban": "QR-IBAN",
+        "qrIbanText": "Ya: untuk QR-bill Swiss yang memuat referensi QR, dan hanya untuk itu.",
+        "sepa": "SEPA",
+        "yes": "Ya",
+        "no": "Tidak",
+        "electronic": "Format elektronik"
       }
     },
     "params": {
@@ -2120,6 +2175,9 @@
     },
     "nearley": {
       "usedFor": "Pemformat SQL"
+    },
+    "schwifty_20IBAN_20registry_20data": {
+      "usedFor": "Validator IBAN"
     }
   },
   "library": {

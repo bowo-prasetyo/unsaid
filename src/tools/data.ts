@@ -1,6 +1,6 @@
 import { defineTool } from '../core/types';
 import { tableToCsv } from '../core/values';
-import { tm } from '../i18n/messages';
+import { tm, tmn } from '../i18n/messages';
 import { verdictFromTones } from './verdict';
 
 /** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
@@ -74,6 +74,38 @@ export const csvValidator = defineTool({
     }),
   run: async (text, params) =>
     (await import('./impl/validate')).checkCsv(text, { delimiter: params.delimiter === 'auto' ? null : DELIMITERS[params.delimiter as keyof typeof DELIMITERS], header: params.header === true }),
+});
+
+export const ibanValidator = defineTool({
+  id: 'data.iban-validate',
+  slug: 'iban-validator',
+  category: 'data',
+  title: 'IBAN validator',
+  summary: 'Check an IBAN, or a list of them, and see its country, bank code and account number.',
+  about:
+    'Checks what an IBAN itself can prove, as ISO 13616 and the SWIFT IBAN Registry define it: a country that uses IBANs, its exact length, which places hold digits or letters, and the two check digits after the country code, which catch nearly every mistyped character or swapped pair. For 15 countries it also checks the national check digits inside the account number (Belgium, Bosnia and Herzegovina, Czechia, Estonia, France, Monaco, Montenegro, North Macedonia, Norway, Poland, Portugal, Serbia, Slovakia, Slovenia and Spain), which catch an IBAN made from a mistyped account number. It cannot tell whether the account exists or is open: only the bank can. Spaces and an “IBAN” label in front are ignored; lower case is accepted, with a warning. Check digits 00, 01 and 99 are refused, though the arithmetic alone would allow them. Territories that use another country’s IBANs are named: accounts in Jersey start with GB, in Réunion with FR. Paste a list, one per line, to check many at once. Nothing you type leaves your device.',
+  keywords: ['iban checker', 'iban check', 'validate iban', 'bank account number', 'bban', 'sepa'],
+  input: 'text',
+  output: 'summary',
+  inputLabel: 'IBAN',
+  example: 'FR76 3000 6000 0112 3456 7890 189',
+  params: [{ key: 'national', type: 'boolean', label: 'Check national check digits where known', default: true }],
+  verdict: (items) => {
+    // A list is one item a line, each labelled with its line; one IBAN starts with the IBAN itself.
+    const list = items.length > 0 && items[0]!.label !== tm('tools.code.iban.iban', 'IBAN');
+    if (!list) {
+      return verdictFromTones(items, {
+        valid: () => tm('tools.code.data.validIban', 'Valid IBAN.'),
+        warnings: () => tm('tools.code.data.validIbanWarning', 'Valid IBAN, with a warning below.'),
+        invalid: () => tm('tools.code.data.invalidIban', 'Not a valid IBAN: see below.'),
+      });
+    }
+    const failed = items.filter((i) => i.tone === 'fail').length;
+    return failed > 0
+      ? { ok: false, text: tmn('tools.code.data.invalidIbans', '{{count}} of {{total}} IBANs is not valid.', '{{count}} of {{total}} IBANs are not valid.', failed, { total: items.length }) }
+      : { ok: true, text: tmn('tools.code.data.validIbans', 'The IBAN is valid.', 'All {{count}} IBANs are valid.', items.length) };
+  },
+  run: async (text, params) => (await import('./impl/iban')).checkIbans(text, { national: params.national !== false }),
 });
 
 export const tableToCsvTool = defineTool({
@@ -268,4 +300,4 @@ export const tableToXmlTool = defineTool({
 });
 
 /** This category's tools, in catalogue order. */
-export default [jsonQuery, jsonToTableTool, csvToTable, csvValidator, tableQuery, tableToCsvTool, tableToJsonTool, tableToXmlTool, yamlToJsonTool, jsonToYamlTool, xmlToJsonTool, jsonToXmlTool];
+export default [jsonQuery, jsonToTableTool, csvToTable, csvValidator, ibanValidator, tableQuery, tableToCsvTool, tableToJsonTool, tableToXmlTool, yamlToJsonTool, jsonToYamlTool, xmlToJsonTool, jsonToXmlTool];

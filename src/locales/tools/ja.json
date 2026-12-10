@@ -725,6 +725,17 @@
         "summary": "CSV（またはタブ区切りのテキスト）を、1 行につき 1 つのマッピングを持つ YAML のリストに変換します。",
         "about": "「CSV ビューアー」で CSV を読み込み、「表から JSON へ」で各行を JSON のオブジェクトにしてから YAML にします。数値、true、false は YAML の値になり、00123 のように先頭にゼロがあるコードは引用符で囲むので、YAML を読み直してもテキストのままです。",
         "inputLabel": "CSV"
+      },
+      "iban-validate": {
+        "title": "IBAN 検証",
+        "summary": "IBAN、または IBAN の一覧を確認し、国、銀行コード、口座番号を表示します。",
+        "about": "ISO 13616 と SWIFT IBAN Registry の定義に従い、IBAN そのものから確かめられることを確認します。IBAN を使う国であること、正確な長さ、どの位置が数字か文字か、そして国コードの後の 2 桁のチェックディジットです。チェックディジットは、打ち間違えた文字や入れ替わった 2 文字をほぼすべて検出します。15 か国（ベルギー、ボスニア・ヘルツェゴビナ、チェコ、エストニア、フランス、モナコ、モンテネグロ、北マケドニア、ノルウェー、ポーランド、ポルトガル、セルビア、スロバキア、スロベニア、スペイン）については、口座番号の中の国内チェックディジットも確認し、打ち間違えた口座番号から作られた IBAN を検出します。口座が存在するか、使える状態かはわかりません。それがわかるのは銀行だけです。スペースと先頭の「IBAN」という表示は無視します。小文字は受け付けますが、警告を表示します。チェックディジット 00、01、99 は、計算上は成り立っても受け付けません。他国の IBAN を使う地域はその旨を示します。ジャージーの口座は GB で、レユニオンの口座は FR で始まります。一覧を 1 行に 1 つずつ貼り付ければ、まとめて確認できます。入力した内容が端末の外に出ることはありません。",
+        "inputLabel": "IBAN",
+        "params": {
+          "national": {
+            "label": "わかる国では国内チェックディジットも確認"
+          }
+        }
       }
     },
     "math": {
@@ -1579,7 +1590,12 @@
         "columns": "列",
         "validCsv": "有効な CSV です。",
         "validCsvWarnings": "有効な CSV です。下に警告があります。",
-        "invalidCsv": "有効な CSV ではありません。下の問題を確認してください。"
+        "invalidCsv": "有効な CSV ではありません。下の問題を確認してください。",
+        "validIban": "有効な IBAN です。",
+        "validIbanWarning": "有効な IBAN です。下に警告があります。",
+        "invalidIban": "有効な IBAN ではありません。下をご覧ください。",
+        "invalidIbans_other": "{{total}} 件中 {{count}} 件の IBAN が無効です。",
+        "validIbans_other": "{{count}} 件の IBAN はすべて有効です。"
       },
       "datetime": {
         "years_other": "{{n}} 年",
@@ -1969,6 +1985,45 @@
         "enterSomeCss": "CSS を入力してください。",
         "invalidCssLine": "無効な CSS です：{{problem}}（{{line}} 行目、{{column}} 文字目）。",
         "wouldChange": "整形すると空白以外も変わってしまうため、何も変更しませんでした。原因となった CSS をご報告ください。"
+      },
+      "iban": {
+        "iban": "IBAN",
+        "aDigit": "数字",
+        "aLetter": "大文字のアルファベット",
+        "aLetterOrDigit": "英字か数字",
+        "lowerCase": "小文字で書かれています。IBAN は大文字で書くもので、小文字を受け付けないシステムもあります。",
+        "badCharacter": "IBAN に使えるのは英字と数字だけで、「{{char}}」は使えません。",
+        "noCountry": "IBAN は DE や FR のような 2 文字の国コードで始まります。",
+        "usesOther": "{{place}}の IBAN は {{given}} ではなく {{code}} で始まります。",
+        "unknownCountry": "{{code}} は IBAN レジストリにある国ではありません。",
+        "wrongLength_other": "{{code}} で始まる IBAN は {{count}} 文字ですが、これは {{given}} 文字です。",
+        "wrongKind": "{{position}} 文字目は{{kind}}のはずですが、「{{char}}」です。",
+        "checkNotDigits": "3 文字目と 4 文字目はチェックディジットで、数字のはずです。",
+        "checkImpossible": "チェックディジットが {{digits}} になることはありません。常に 02 から 98 の間です。",
+        "checkWrong": "チェックディジットが合いません。どこかの文字を打ち間違えたか、2 文字が入れ替わっている可能性があります。",
+        "nationalWrong": "IBAN のチェックディジットは合っていますが、口座番号の中の国内チェックディジットが合いません。打ち間違えた口座番号から作られた IBAN の可能性があります。",
+        "enterSome": "IBAN、または IBAN の一覧を 1 行に 1 つずつ入力してください。",
+        "line": "{{line}} 行目",
+        "valid": "有効",
+        "correct": "正しい",
+        "notValid": "無効",
+        "problem": "問題",
+        "warning": "警告",
+        "country": "国",
+        "checkDigits": "チェックディジット",
+        "wrong": "誤り",
+        "bankCode": "銀行コード",
+        "branchCode": "支店コード",
+        "accountNumber": "口座番号",
+        "nationalCheck": "国内チェックディジット",
+        "inAccountNumber": "口座番号の中",
+        "notChecked": "未確認",
+        "qrIban": "QR-IBAN",
+        "qrIbanText": "はい。QR 参照番号付きのスイスの QR 請求書専用です。",
+        "sepa": "SEPA",
+        "yes": "はい",
+        "no": "いいえ",
+        "electronic": "電子形式"
       }
     },
     "params": {
@@ -2120,6 +2175,9 @@
     },
     "nearley": {
       "usedFor": "SQL 整形"
+    },
+    "schwifty_20IBAN_20registry_20data": {
+      "usedFor": "IBAN 検証"
     }
   },
   "library": {

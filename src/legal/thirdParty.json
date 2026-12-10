@@ -119,5 +119,12 @@
     "license": "CC BY 3.0 US",
     "source": "https://www.eff.org/dice",
     "usedFor": "Passphrase generator"
+  },
+  {
+    "name": "schwifty IBAN registry data",
+    "version": "2026.11.4",
+    "license": "MIT",
+    "source": "https://github.com/mdomke/schwifty",
+    "usedFor": "IBAN validator"
   }
 ]

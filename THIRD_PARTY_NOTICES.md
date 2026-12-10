@@ -22,6 +22,7 @@ The site built from this repository includes the third-party software below, wit
 | nearley | 2.20.1 | MIT | sql-formatter | https://github.com/kach/nearley |
 | hash-wasm | 4.13.0 | MIT |  | https://github.com/Daninet/hash-wasm |
 | EFF Large Wordlist | 2016 | CC BY 3.0 US |  | https://www.eff.org/dice |
+| schwifty IBAN registry data | 2026.11.4 | MIT |  | https://github.com/mdomke/schwifty |
 
 ---
 
@@ -394,4 +395,36 @@ The list is used unchanged, as published by the EFF in 2016 and as packaged
 in the npm package @wordlist/english-eff 1.0.1 (dist/data/long.json), which
 declares the MIT licence for its own code. Unsaid copies the word
 list into src/tools/wordlists/eff-large.ts.
+~~~~
+
+---
+
+## schwifty IBAN registry data 2026.11.4
+
+Licence: MIT. Source: https://github.com/mdomke/schwifty
+
+The countries’ IBAN formats and the positions of their bank codes, branch codes, account numbers and national check digits in src/tools/impl/iban.ts are taken from schwifty’s copy of the SWIFT IBAN Registry (schwifty/iban_registry, generated from the registry), not its code.
+
+~~~~text
+The MIT License (MIT)
+
+Copyright (c) 2021 Martin Domke
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ~~~~
