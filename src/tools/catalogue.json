@@ -81,6 +81,15 @@
   "output": "summary"
  },
  {
+  "id": "developer.json-schema",
+  "slug": "json-schema-validator",
+  "category": "developer",
+  "title": "JSON Schema validator",
+  "summary": "Check JSON against a JSON Schema (draft-04 to 2020-12), with every error’s place in the JSON and in the schema.",
+  "input": "json",
+  "output": "summary"
+ },
+ {
   "id": "developer.xml-format",
   "slug": "xml-formatter",
   "category": "developer",

@@ -59,6 +59,52 @@ export const jsonValidator = defineTool({
   run: async (text) => (await import('./impl/validate')).checkJson(text),
 });
 
+const SCHEMA_EXAMPLE = "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Order\",\n  \"type\": \"object\",\n  \"required\": [\"id\", \"email\", \"items\"],\n  \"properties\": {\n    \"id\": { \"type\": \"integer\", \"minimum\": 1 },\n    \"email\": { \"type\": \"string\", \"format\": \"email\" },\n    \"items\": { \"type\": \"array\", \"minItems\": 1, \"items\": { \"$ref\": \"#/$defs/item\" } },\n    \"status\": { \"enum\": [\"new\", \"paid\", \"shipped\"] }\n  },\n  \"additionalProperties\": false,\n  \"$defs\": {\n    \"item\": {\n      \"type\": \"object\",\n      \"required\": [\"sku\", \"qty\"],\n      \"properties\": {\n        \"sku\": { \"type\": \"string\", \"pattern\": \"^[A-Z]{3}-\\\\d{3}$\" },\n        \"qty\": { \"type\": \"integer\", \"minimum\": 1 },\n        \"price\": { \"type\": \"number\", \"multipleOf\": 0.01 }\n      }\n    }\n  }\n}";
+
+export const jsonSchemaValidator = defineTool({
+  id: 'developer.json-schema',
+  slug: 'json-schema-validator',
+  category: 'developer',
+  title: 'JSON Schema validator',
+  summary: 'Check JSON against a JSON Schema (draft-04 to 2020-12), with every error’s place in the JSON and in the schema.',
+  about:
+    'Follows the JSON Schema specifications, drafts 4, 6 and 7, 2019-09 and 2020-12: the draft is read from $schema, or 2020-12 if there is none. Every error is listed, each with where it is in the JSON (such as $.items[1].qty) and which keyword of the schema it breaks (such as #/$defs/item/properties/qty/minimum). When none of the options in anyOf or oneOf match, the first reason each one fails is given. Numbers are compared exactly as written, so 1.005 is not a multiple of 0.01 and 20-digit integers are not rounded. $ref, $anchor, $dynamicRef, $recursiveRef and unevaluatedProperties work as the drafts say. References to other documents are not fetched, since nothing leaves your device: put what they refer to in $defs. The schema is checked first, so a mistyped type or a pattern that is not a regular expression is reported instead of being silently ignored, and so are likely typos in keywords (maxLenght) and keywords from another draft. Formats are checked as assertions when the setting is on (the drafts leave this to the validator): date-time, date, time, duration, email, idn-email, hostname, idn-hostname, ipv4, ipv6, uri, uri-reference, iri, iri-reference, uri-template, uuid, json-pointer, relative-json-pointer and regex. idn-hostname and idn-email are checked for their shape, not for every IDNA rule.',
+  keywords: ['json schema', 'schema validator', 'validate json schema', 'openapi schema', 'ajv'],
+  input: 'json',
+  output: 'summary',
+  example: '{"id": 42, "email": "ada(at)example.com", "items": [{"sku": "ABC-123", "qty": 2, "price": 9.99}, {"sku": "abc-9", "qty": 0, "price": 1.005}], "status": "sent", "note": "gift"}',
+  exampleParams: { schema: SCHEMA_EXAMPLE },
+  isolate: { timeoutMs: 5000 },
+  params: [
+    { key: 'schema', type: 'text', multiline: true, code: true, label: 'JSON Schema', default: '', placeholder: 'Paste the schema here' },
+    {
+      key: 'draft',
+      type: 'select',
+      label: 'Draft',
+      default: 'auto',
+      options: [
+        { value: 'auto', label: 'From $schema' },
+        { value: '2020-12', label: '2020-12' },
+        { value: '2019-09', label: '2019-09' },
+        { value: '7', label: 'draft-07' },
+        { value: '6', label: 'draft-06' },
+        { value: '4', label: 'draft-04' },
+      ],
+    },
+    { key: 'formats', type: 'boolean', label: 'Check formats (email, date, uri…)', default: true },
+  ],
+  verdict: (items) =>
+    items.some((i) => i.note === tm('tools.code.schema.schemaError', 'Schema error'))
+      ? { ok: false, text: tm('tools.code.developer.schemaHasErrors', 'The schema has errors, so the JSON was not checked.') }
+      : verdictFromTones(items, {
+          valid: () => tm('tools.code.developer.validSchema', 'Valid against the schema.'),
+          warnings: () => tm('tools.code.developer.validSchemaWarnings', 'Valid against the schema, with warnings below.'),
+          invalid: () => tm('tools.code.developer.invalidSchema', 'Not valid against the schema.'),
+        }),
+  run: async (json, params) =>
+    (await import('./impl/jsonschema')).checkSchema(json, String(params.schema), { draft: params.draft as 'auto', formats: params.formats === true }),
+});
+
 /** The indentation setting of the formatters as text: spaces, a tab, or nothing to minify. */
 const indentText = (value: unknown) => (value === 'minify' ? '' : value === 'tab' ? '\t' : ' '.repeat(Number(value)));
 
@@ -324,4 +370,4 @@ export const numberBaseConverter = defineTool({
 });
 
 /** This category's tools, in catalogue order. */
-export default [jsonFormatter, jsonValidator, xmlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];
+export default [jsonFormatter, jsonValidator, jsonSchemaValidator, xmlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];
