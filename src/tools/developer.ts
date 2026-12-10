@@ -208,6 +208,44 @@ export const xmlFormatter = defineTool({
   run: async (text, params) => (await import('./impl/xmlformat')).formatXml(text, { indent: indentText(params.indent), removeComments: params.removeComments === true }),
 });
 
+export const cssFormatter = defineTool({
+  id: 'developer.css-format',
+  slug: 'css-formatter',
+  category: 'developer',
+  title: 'CSS formatter',
+  summary: 'Pretty-print or minify CSS, changing only whitespace, with errors pointing to the line and column.',
+  about:
+    'Only whitespace that CSS gives no meaning to is changed: around { } ; and commas, after the : of a declaration, around the > + ~ combinators between selectors, and just inside brackets. Every other space is kept, so a .b (an element inside a) stays different from a.b, and calc(100% - 2rem) keeps the spaces it needs. Values, numbers, colours, quotes and comments are kept exactly as written; the only other change is the optional ; at the end of a block, which is added when pretty-printing and dropped when minifying. Line breaks inside a value, as in grid-template-areas, are kept. Nested rules, @media, @supports, @font-face, @keyframes and @layer are all formatted. Before the result is shown, it is read again and compared with the original token by token. This is plain CSS: Sass, SCSS and Less are not, and // does not start a comment in CSS.',
+  keywords: ['css beautifier', 'css minifier', 'css pretty print', 'css prettify', 'minify css', 'css lint'],
+  input: 'text',
+  output: 'text',
+  inputLabel: 'CSS',
+  example:
+    '/* Layout */\n:root{--gap:8px;--brand:#0a7}\n.card,.panel>h2+p{display:grid;gap:var(--gap) calc(var(--gap)*2);grid-template-areas:\n    "head head"\n    "side main";color:var(--brand)!important}\n@media screen and (min-width:600px){.card:hover{color:rgb(0 0 0 / 50%)}.card .title::after{content:"; {"}}\n.nav{display:flex;& a{color:inherit}>li{margin:0}}',
+  params: [
+    {
+      key: 'indent',
+      type: 'select',
+      label: 'Indentation',
+      default: '2',
+      options: [
+        { value: '2', label: '2 spaces' },
+        { value: '4', label: '4 spaces' },
+        { value: 'tab', label: 'Tabs' },
+        { value: 'minify', label: 'Minify (no whitespace)' },
+      ],
+    },
+    { key: 'selectorsPerLine', type: 'boolean', label: 'Each selector on its own line', default: true },
+    { key: 'removeComments', type: 'boolean', label: 'Remove comments', default: false },
+  ],
+  run: async (text, params) =>
+    (await import('./impl/cssformat')).formatCss(text, {
+      indent: indentText(params.indent),
+      removeComments: params.removeComments === true,
+      selectorsPerLine: params.selectorsPerLine === true,
+    }),
+});
+
 export const yamlValidator = defineTool({
   id: 'developer.yaml-format',
   slug: 'yaml-validator',
@@ -437,4 +475,4 @@ export const numberBaseConverter = defineTool({
 });
 
 /** This category's tools, in catalogue order. */
-export default [jsonFormatter, jsonValidator, jsonSchemaValidator, xmlFormatter, sqlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];
+export default [jsonFormatter, jsonValidator, jsonSchemaValidator, xmlFormatter, sqlFormatter, cssFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];

@@ -450,6 +450,29 @@
         "title": "Pemformat SQL",
         "summary": "Rapikan SQL untuk PostgreSQL, MySQL, SQL Server, Oracle, SQLite, BigQuery, dan lainnya, dengan hanya mengubah spasi dan, jika Anda minta, huruf besar-kecil kata kunci.",
         "about": "Memakai sql-formatter dengan dialek yang Anda pilih, yang menentukan cara membaca kutip, komentar, dan operator: komentar # dan escape garis miring terbalik di MySQL, string $$ dan ::cast di PostgreSQL, [nama] di SQL Server, string q'[…]' di Oracle, string berkutip tiga di BigQuery. Setiap klausa dimulai di baris baru dan setiap bagian daftar atau kondisi diindentasi di bawahnya. Sebelum hasilnya ditampilkan, hasil itu dibaca lagi dan dibandingkan dengan SQL Anda token demi token: string, nama berkutip, angka, operator, dan komentar harus tetap sama, dan hanya spasi yang boleh berbeda (serta huruf besar-kecil kata kunci dan tipe data, jika Anda memilih HURUF BESAR atau huruf kecil). Jika ada hal lain yang akan berubah, Anda mendapat galat, bukan SQL yang berbeda. Nama fungsi serta nama tabel dan kolom selalu mempertahankan huruf besar-kecilnya, karena sebagian basis data mencocokkannya persis. Ini pemformat, bukan validator: SQL yang dapat dibacanya tetap diformat meskipun basis data akan menolaknya."
+      },
+      "css-format": {
+        "title": "Pemformat CSS",
+        "summary": "Rapikan atau perkecil CSS dengan hanya mengubah spasi, dengan galat yang menunjukkan baris dan kolomnya.",
+        "about": "Hanya spasi yang tidak bermakna bagi CSS yang diubah: di sekitar { } ; dan koma, setelah : pada deklarasi, di sekitar kombinator > + ~ di antara selektor, dan tepat di dalam tanda kurung. Spasi lainnya dipertahankan, sehingga a .b (elemen di dalam a) tetap berbeda dari a.b, dan calc(100% - 2rem) tetap memiliki spasi yang diperlukannya. Nilai, angka, warna, tanda kutip, dan komentar dipertahankan persis seperti yang ditulis; satu-satunya perubahan lain adalah ; opsional di akhir blok, yang ditambahkan saat merapikan dan dihapus saat memperkecil. Baris baru di dalam nilai, seperti pada grid-template-areas, dipertahankan. Aturan bersarang, @media, @supports, @font-face, @keyframes, dan @layer semuanya diformat. Sebelum hasil ditampilkan, hasil itu dibaca ulang dan dibandingkan dengan aslinya token demi token. Ini CSS biasa: Sass, SCSS, dan Less bukan CSS, dan // tidak memulai komentar dalam CSS.",
+        "inputLabel": "CSS",
+        "params": {
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi",
+              "tab": "Tab",
+              "minify": "Perkecil (tanpa spasi)"
+            }
+          },
+          "selectorsPerLine": {
+            "label": "Setiap selektor di barisnya sendiri"
+          },
+          "removeComments": {
+            "label": "Hapus komentar"
+          }
+        }
       }
     },
     "data": {
@@ -1934,6 +1957,18 @@
         "endsEarly": "Tidak dapat memformat SQL ini: tampaknya berakhir terlalu cepat, di baris {{line}}, kolom {{column}}. Periksa apakah ada kurung tutup atau kutip yang hilang.",
         "unexpected": "Tidak dapat memformat SQL ini: {{near}} tidak diharapkan di baris {{line}}, kolom {{column}}. Periksa dialeknya, atau apakah ada kutip yang hilang.",
         "changed": "Pemformatan akan mengubah lebih dari spasi di baris {{line}}, kolom {{column}}, jadi SQL dibiarkan apa adanya. Coba dialek lain."
+      },
+      "css": {
+        "unclosedComment": "komentar tidak pernah ditutup dengan */",
+        "unclosedString": "string tidak pernah ditutup",
+        "newlineInString": "string melewati akhir baris (tulis \\ sebelum baris baru untuk melanjutkannya)",
+        "unclosedUrl": "url( tidak pernah ditutup dengan )",
+        "badUrl": "url( ) tanpa tanda kutip tidak boleh berisi spasi, tanda kutip, atau ( (beri tanda kutip pada alamatnya)",
+        "neverClosed": "“{{open}}” tidak pernah ditutup",
+        "unexpected": "“{{close}}” yang tidak terduga",
+        "enterSomeCss": "Masukkan CSS.",
+        "invalidCssLine": "CSS tidak valid: {{problem}} (baris {{line}}, kolom {{column}}).",
+        "wouldChange": "Pemformatan akan mengubah lebih dari sekadar spasi, jadi tidak ada yang diubah. Mohon laporkan CSS yang menyebabkannya."
       }
     },
     "params": {
