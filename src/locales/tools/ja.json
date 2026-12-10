@@ -383,6 +383,31 @@
             "label": "ほかに表示する基数"
           }
         }
+      },
+      "json-schema": {
+        "title": "JSON Schema 検証",
+        "summary": "JSON を JSON Schema（draft-04〜2020-12）に照らして確認し、各エラーの JSON とスキーマでの場所を示します。",
+        "about": "JSON Schema の仕様（ドラフト 4、6、7、2019-09、2020-12）に従います。ドラフトは $schema から読み取り、なければ 2020-12 とします。エラーはすべて一覧にし、それぞれ JSON での場所（$.items[1].qty など）と、スキーマのどのキーワードに反するか（#/$defs/item/properties/qty/minimum など）を示します。anyOf や oneOf のどの選択肢にも一致しないときは、各選択肢が失敗した最初の理由を示します。数値は書かれたとおりに正確に比べるので、1.005 は 0.01 の倍数ではなく、20 桁の整数も丸められません。$ref、$anchor、$dynamicRef、$recursiveRef、unevaluatedProperties は各ドラフトのとおりに働きます。お使いの端末から何も送らないため、他の文書への参照は取得しません。参照先は $defs に入れてください。スキーマを先に確認するので、type の打ち間違いや正規表現になっていないパターンは黙って無視されずに報告されます。キーワードの打ち間違いらしきもの（maxLenght）や別のドラフトのキーワードも同様です。設定がオンのとき、フォーマットはアサーションとして確認します（ドラフトはこれを検証器に任せています）：date-time、date、time、duration、email、idn-email、hostname、idn-hostname、ipv4、ipv6、uri、uri-reference、iri、iri-reference、uri-template、uuid、json-pointer、relative-json-pointer、regex。idn-hostname と idn-email は形を確認するもので、IDNA の規則すべてではありません。",
+        "params": {
+          "schema": {
+            "label": "JSON Schema",
+            "placeholder": "ここにスキーマを貼り付け"
+          },
+          "draft": {
+            "label": "ドラフト",
+            "options": {
+              "4": "draft-04",
+              "6": "draft-06",
+              "7": "draft-07",
+              "auto": "$schema から",
+              "2020-12": "2020-12",
+              "2019-09": "2019-09"
+            }
+          },
+          "formats": {
+            "label": "フォーマットを確認（email、日付、uri…）"
+          }
+        }
       }
     },
     "data": {
@@ -1456,7 +1481,11 @@
         "wellFormedXml": "整形式の XML です。",
         "validYaml": "有効な YAML です。",
         "validJsonWarnings": "有効な JSON です。下に警告があります。",
-        "invalidJson": "有効な JSON ではありません。"
+        "invalidJson": "有効な JSON ではありません。",
+        "schemaHasErrors": "スキーマにエラーがあるため、JSON は確認していません。",
+        "validSchema": "スキーマに照らして有効です。",
+        "validSchemaWarnings": "スキーマに照らして有効です。下に警告があります。",
+        "invalidSchema": "スキーマに照らして有効ではありません。"
       },
       "calc": {
         "factorialWhole": "階乗には 0 以上の整数が必要です",
@@ -1782,6 +1811,81 @@
         "numbersNote": "JavaScript の JSON.parse をはじめ多くのパーサーは、数値を 64 ビット浮動小数点数として保持し、有効数字は約 16 桁です。正確さが必要な値は文字列で送ってください。",
         "unicodeLabel": "無効な Unicode",
         "unicode": "これらの文字列には、サロゲートペアの片方（単独の \\uD800〜\\uDFFF）が含まれていますが、これは文字ではありません。多くのツールは拒否するか、� に置き換えます。"
+      },
+      "schema": {
+        "schemaError": "スキーマのエラー",
+        "mustNumber": "数値",
+        "mustPositive": "0 より大きい数値",
+        "mustCount": "0 以上の整数",
+        "mustString": "文字列",
+        "mustStrings": "文字列のリスト",
+        "mustBoolean": "true または false",
+        "mustSchema": "スキーマ（オブジェクト、true、false のいずれか）",
+        "mustSchemas": "1 つ以上のスキーマのリスト",
+        "mustObject": "オブジェクト",
+        "mustArray": "リスト",
+        "mustBe": "{{keyword}} は{{what}}でなければなりません。",
+        "badId": "識別子 {{id}} は有効な URI ではありません。",
+        "badAnchor": "{{keyword}} は名前でなければなりません。英字か _ で始め、英字、数字、-、_、ドットを続けます。",
+        "recursiveRef": "$recursiveRef は \"#\" でなければなりません。",
+        "badType": "「{{name}}」は JSON Schema の型ではありません。型は {{types}} です。",
+        "itemsList": "2020-12 では、items はすべての項目に対する 1 つのスキーマを取ります。位置ごとのスキーマには prefixItems を使います。",
+        "refSiblings": "{{draft}} では、$ref の隣のキーワードは無視されます：{{keywords}}。$ref と一緒に allOf に入れるか、2019-09 以降を使ってください。",
+        "badPattern": "パターン {{pattern}} は有効な正規表現ではありません：{{reason}}",
+        "otherDraft": "{{keyword}} は {{draft}} のキーワードではないので無視されます。{{other}} のキーワードです。",
+        "typo": "{{keyword}} は JSON Schema のキーワードではないので無視されます。{{suggestion}} のことですか？",
+        "badRef": "参照 {{ref}} は有効な URI ではありません。",
+        "remoteRef": "参照 {{ref}} は別の文書 {{doc}} を指しています。Unsaid は他の文書を取得しません。参照先を $defs に入れたスキーマを貼り付けてください。",
+        "missingRef": "参照 {{ref}} はスキーマ内の何も指していません。",
+        "falseSchema": "ここにはどの値も許されません。スキーマが false です。",
+        "loop": "スキーマが {{at}} で、間に何も確認せずに自分自身を参照しているため、終わりません。",
+        "type": "型は {{actual}} ですが、スキーマが許すのは {{expected}} です。",
+        "enum": "値は {{value}} で、許される値（{{values}}）のどれでもありません。",
+        "const": "値は {{value}} ですが、{{expected}} でなければなりません。",
+        "multipleOf": "{{value}} は {{n}} の倍数ではありません。",
+        "maxLength_other": "長さは {{count}} 文字です。最大は {{n}} 文字です。",
+        "minLength_other": "長さは {{count}} 文字です。最小は {{n}} 文字です。",
+        "pattern": "パターン {{pattern}} に一致しません。",
+        "format": "有効な {{format}} ではありません。",
+        "maximum": "{{value}} は最大値 {{n}} より大きいです。",
+        "minimum": "{{value}} は最小値 {{n}} より小さいです。",
+        "exclusiveMaximum": "{{value}} は {{n}} より小さくなければなりません。",
+        "exclusiveMinimum": "{{value}} は {{n}} より大きくなければなりません。",
+        "oneOfMany": "oneOf のスキーマのうち {{count}} 個（{{which}} 番）に一致しますが、ちょうど 1 つに一致しなければなりません。",
+        "not": "not のスキーマに一致していますが、一致してはいけません。",
+        "option": "{{n}}：{{reason}}",
+        "none_other": "{{keyword}} の {{count}} 個のスキーマのどれにも一致しません。{{reasons}}",
+        "maxProperties_other": "プロパティが {{count}} 個あります。最大は {{n}} 個です。",
+        "minProperties_other": "プロパティが {{count}} 個あります。最小は {{n}} 個です。",
+        "required": "必須のプロパティ {{name}} がありません。",
+        "dependentRequired": "{{key}} があるので、{{name}} も必要です。",
+        "additionalProperties": "このプロパティは許されません。スキーマがオブジェクトに持たせてよいプロパティを列挙しています（additionalProperties が false）。",
+        "propertyName": "プロパティ名 {{name}} は許されません：{{reason}}",
+        "maxItems_other": "項目が {{count}} 個あります。最大は {{n}} 個です。",
+        "minItems_other": "項目が {{count}} 個あります。最小は {{n}} 個です。",
+        "uniqueItems": "項目 {{a}} と {{b}} が同じですが、すべての項目は異なっていなければなりません。",
+        "noMoreItems_other": "この項目は許されません。リストに置ける項目は最大 {{count}} 個です（{{keyword}} が false）。",
+        "containsNone": "contains のスキーマに一致する項目がありません。",
+        "minContains_other": "contains のスキーマに一致する項目は {{count}} 個です。少なくとも {{n}} 個必要です。",
+        "maxContains_other": "contains のスキーマに一致する項目は {{count}} 個です。最大 {{n}} 個までです。",
+        "unevaluatedProperties": "このプロパティは許されません。スキーマのどの部分も扱っていません（unevaluatedProperties が false）。",
+        "unevaluatedItems": "この項目は許されません。スキーマのどの部分も扱っていません（unevaluatedItems が false）。",
+        "oldDraft": "ドラフト 3 以前には対応していません。設定で draft-04 以降を選ぶと、そのドラフトとして確認します。",
+        "notSchema": "スキーマは JSON のオブジェクト、true、false のいずれかでなければなりません。",
+        "tooDeep": "スキーマが深すぎて確認できません。ブラウザーがたどれる回数より多く自分自身を参照しています。",
+        "empty": "JSON をスキーマに照らして確認するには、スキーマ欄に JSON Schema を貼り付けてください。",
+        "schemaJson": "スキーマが有効な JSON ではありません。{{message}}",
+        "fromSchema": "$schema から",
+        "fromSetting": "設定で選択",
+        "unknownSchema": "$schema が Unsaid の知らない方言を指しているので、2020-12 として読みます",
+        "noSchema": "$schema がないので最新版",
+        "draft": "ドラフト",
+        "formats": "フォーマット",
+        "formatsChecked": "確認済み",
+        "formatsNotChecked": "確認していません（設定でオフ）",
+        "errors": "エラー",
+        "moreErrors_other": "ほか {{count}} 件のエラー",
+        "unknownFormat": "フォーマット「{{format}}」は Unsaid が知らないものなので、確認していません。"
       }
     },
     "params": {

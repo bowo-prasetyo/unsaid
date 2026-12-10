@@ -110,6 +110,22 @@ test('JSON validator warns about what parsers read differently, and points to sy
   expect(errors).toEqual([]);
 });
 
+test('JSON Schema validator lists each error with its place in the JSON and the schema', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('json-schema-validator');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await expect(page.locator('p.verdict')).toHaveText('✗ Not valid against the schema.');
+  const result = page.getByLabel('JSON Schema validator result');
+  await expect(result).toContainText('1.005 is not a multiple of 0.01.');
+  await expect(result).toContainText('#/$defs/item/properties/price/multipleOf');
+  await page.getByRole('textbox', { name: 'JSON', exact: true }).fill('{"id": 1, "email": "ada@example.com", "items": [{"sku": "ABC-123", "qty": 1}]}');
+  await expect(page.locator('p.verdict')).toHaveText('✓ Valid against the schema.');
+  await page.getByRole('textbox', { name: 'JSON Schema' }).fill('{"type": "objct"}');
+  await expect(page.locator('p.verdict')).toHaveText('✗ The schema has errors, so the JSON was not checked.');
+  await expect(result).toContainText('“objct” is not a JSON Schema type.');
+  expect(errors).toEqual([]);
+});
+
 test('regex tester runs in a worker and stops catastrophic patterns', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('regex-tester');
@@ -209,12 +225,12 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const path of ['./', 'json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
+for (const path of ['./', 'json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
   for (const scheme of ['light', 'dark'] as const) {
     test(`${path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);
-      if (['json-formatter', 'xml-formatter', 'csv-validator', 'json-validator'].includes(path)) await page.getByRole('button', { name: 'Try an example' }).click();
+      if (['json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'json-schema-validator'].includes(path)) await page.getByRole('button', { name: 'Try an example' }).click();
       if (path === 'workflow') await page.getByRole('button', { name: 'CSV → JSON' }).click();
       await page.waitForTimeout(300);
       await expectAccessible(page);

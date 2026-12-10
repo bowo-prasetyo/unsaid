@@ -383,6 +383,31 @@
             "label": "Tampilkan juga basis"
           }
         }
+      },
+      "json-schema": {
+        "title": "Validator JSON Schema",
+        "summary": "Periksa JSON terhadap JSON Schema (draft-04 sampai 2020-12), dengan letak setiap galat di JSON dan di skema.",
+        "about": "Mengikuti spesifikasi JSON Schema, draft 4, 6, dan 7, 2019-09, dan 2020-12: draft dibaca dari $schema, atau 2020-12 jika tidak ada. Setiap galat dicantumkan, masing-masing dengan letaknya di JSON (misalnya $.items[1].qty) dan kata kunci skema mana yang dilanggarnya (misalnya #/$defs/item/properties/qty/minimum). Jika tidak ada pilihan di anyOf atau oneOf yang cocok, alasan pertama setiap pilihan gagal ditampilkan. Angka dibandingkan persis seperti ditulis, sehingga 1.005 bukan kelipatan 0.01 dan bilangan bulat 20 digit tidak dibulatkan. $ref, $anchor, $dynamicRef, $recursiveRef, dan unevaluatedProperties bekerja seperti yang dikatakan draft-nya. Rujukan ke dokumen lain tidak diambil, karena tidak ada yang meninggalkan perangkat Anda: letakkan yang dirujuknya di $defs. Skema diperiksa lebih dulu, sehingga type yang salah ketik atau pola yang bukan ekspresi reguler dilaporkan alih-alih diabaikan diam-diam, begitu juga kemungkinan salah ketik pada kata kunci (maxLenght) dan kata kunci dari draft lain. Format diperiksa sebagai asersi jika pengaturannya aktif (draft menyerahkan hal ini kepada validator): date-time, date, time, duration, email, idn-email, hostname, idn-hostname, ipv4, ipv6, uri, uri-reference, iri, iri-reference, uri-template, uuid, json-pointer, relative-json-pointer, dan regex. idn-hostname dan idn-email diperiksa bentuknya, bukan setiap aturan IDNA.",
+        "params": {
+          "schema": {
+            "label": "JSON Schema",
+            "placeholder": "Tempelkan skema di sini"
+          },
+          "draft": {
+            "label": "Draft",
+            "options": {
+              "4": "draft-04",
+              "6": "draft-06",
+              "7": "draft-07",
+              "auto": "Dari $schema",
+              "2020-12": "2020-12",
+              "2019-09": "2019-09"
+            }
+          },
+          "formats": {
+            "label": "Periksa format (email, tanggal, uri…)"
+          }
+        }
       }
     },
     "data": {
@@ -1456,7 +1481,11 @@
         "wellFormedXml": "XML tersusun dengan benar.",
         "validYaml": "YAML valid.",
         "validJsonWarnings": "JSON valid, dengan peringatan di bawah.",
-        "invalidJson": "JSON tidak valid."
+        "invalidJson": "JSON tidak valid.",
+        "schemaHasErrors": "Skema memiliki galat, sehingga JSON tidak diperiksa.",
+        "validSchema": "Valid menurut skema.",
+        "validSchemaWarnings": "Valid menurut skema, dengan peringatan di bawah.",
+        "invalidSchema": "Tidak valid menurut skema."
       },
       "calc": {
         "factorialWhole": "faktorial memerlukan bilangan bulat paling sedikit 0",
@@ -1782,6 +1811,81 @@
         "numbersNote": "JSON.parse milik JavaScript dan banyak parser lain menyimpan angka sebagai floating point 64-bit, yang memuat sekitar 16 digit signifikan. Kirim nilai seperti itu sebagai string jika harus tetap tepat.",
         "unicodeLabel": "Unicode tidak valid",
         "unicode": "String ini memuat separuh pasangan surrogate (\\uD800 sampai \\uDFFF yang berdiri sendiri), yang bukan karakter. Banyak alat menolaknya atau menggantinya dengan �."
+      },
+      "schema": {
+        "schemaError": "Galat skema",
+        "mustNumber": "angka",
+        "mustPositive": "angka yang lebih besar dari 0",
+        "mustCount": "bilangan bulat, 0 atau lebih",
+        "mustString": "string",
+        "mustStrings": "daftar string",
+        "mustBoolean": "true atau false",
+        "mustSchema": "skema: objek, true, atau false",
+        "mustSchemas": "daftar berisi satu skema atau lebih",
+        "mustObject": "objek",
+        "mustArray": "daftar",
+        "mustBe": "{{keyword}} harus berupa {{what}}.",
+        "badId": "Pengenal {{id}} bukan URI yang valid.",
+        "badAnchor": "{{keyword}} harus berupa nama: huruf atau _, lalu huruf, digit, -, _, atau titik.",
+        "recursiveRef": "$recursiveRef harus \"#\".",
+        "badType": "“{{name}}” bukan tipe JSON Schema. Tipenya adalah {{types}}.",
+        "itemsList": "Di 2020-12, items menerima satu skema, untuk setiap item. Untuk skema per posisi, gunakan prefixItems.",
+        "refSiblings": "Di {{draft}}, kata kunci di samping $ref diabaikan: {{keywords}}. Letakkan dalam allOf bersama $ref, atau gunakan 2019-09 atau yang lebih baru.",
+        "badPattern": "Pola {{pattern}} bukan ekspresi reguler yang valid: {{reason}}",
+        "otherDraft": "{{keyword}} bukan kata kunci di {{draft}}, sehingga diabaikan. Kata kunci ini ada di {{other}}.",
+        "typo": "{{keyword}} bukan kata kunci JSON Schema, sehingga diabaikan. Mungkin maksud Anda {{suggestion}}?",
+        "badRef": "Rujukan {{ref}} bukan URI yang valid.",
+        "remoteRef": "Rujukan {{ref}} mengarah ke dokumen lain, {{doc}}. Unsaid tidak mengambil dokumen lain: tempelkan skema beserta yang dirujuknya di $defs.",
+        "missingRef": "Rujukan {{ref}} tidak mengarah ke apa pun di skema.",
+        "falseSchema": "Tidak ada nilai yang diizinkan di sini: skemanya false.",
+        "loop": "Skema merujuk kembali ke dirinya sendiri di {{at}} tanpa memeriksa apa pun di antaranya, sehingga tidak akan pernah selesai.",
+        "type": "Bertipe {{actual}}, tetapi skema mengizinkan {{expected}}.",
+        "enum": "Bernilai {{value}}, yang bukan salah satu nilai yang diizinkan: {{values}}.",
+        "const": "Bernilai {{value}}, tetapi harus {{expected}}.",
+        "multipleOf": "{{value}} bukan kelipatan {{n}}.",
+        "maxLength_other": "Panjangnya {{count}} karakter; paling banyak {{n}}.",
+        "minLength_other": "Panjangnya {{count}} karakter; paling sedikit {{n}}.",
+        "pattern": "Tidak cocok dengan pola {{pattern}}.",
+        "format": "Bukan {{format}} yang valid.",
+        "maximum": "{{value}} lebih besar dari maksimum, {{n}}.",
+        "minimum": "{{value}} lebih kecil dari minimum, {{n}}.",
+        "exclusiveMaximum": "{{value}} harus lebih kecil dari {{n}}.",
+        "exclusiveMinimum": "{{value}} harus lebih besar dari {{n}}.",
+        "oneOfMany": "Cocok dengan {{count}} skema di oneOf (nomor {{which}}), padahal harus cocok dengan tepat satu.",
+        "not": "Cocok dengan skema di not, padahal tidak boleh.",
+        "option": "{{n}}: {{reason}}",
+        "none_other": "Tidak cocok dengan satu pun dari {{count}} skema di {{keyword}}. {{reasons}}",
+        "maxProperties_other": "Memiliki {{count}} properti; paling banyak {{n}}.",
+        "minProperties_other": "Memiliki {{count}} properti; paling sedikit {{n}}.",
+        "required": "Properti wajib {{name}} tidak ada.",
+        "dependentRequired": "Memiliki {{key}}, sehingga juga harus memiliki {{name}}.",
+        "additionalProperties": "Properti ini tidak diizinkan: skema mencantumkan properti yang boleh dimiliki objek (additionalProperties bernilai false).",
+        "propertyName": "Nama properti {{name}} tidak diizinkan: {{reason}}",
+        "maxItems_other": "Memiliki {{count}} item; paling banyak {{n}}.",
+        "minItems_other": "Memiliki {{count}} item; paling sedikit {{n}}.",
+        "uniqueItems": "Item {{a}} dan {{b}} sama, padahal setiap item harus berbeda.",
+        "noMoreItems_other": "Item ini tidak diizinkan: daftar paling banyak berisi {{count}} item ({{keyword}} bernilai false).",
+        "containsNone": "Tidak ada item yang cocok dengan skema di contains.",
+        "minContains_other": "{{count}} item cocok dengan skema di contains; paling sedikit harus {{n}}.",
+        "maxContains_other": "{{count}} item cocok dengan skema di contains; paling banyak boleh {{n}}.",
+        "unevaluatedProperties": "Properti ini tidak diizinkan: tidak ada bagian skema yang mencakupnya (unevaluatedProperties bernilai false).",
+        "unevaluatedItems": "Item ini tidak diizinkan: tidak ada bagian skema yang mencakupnya (unevaluatedItems bernilai false).",
+        "oldDraft": "Draft 3 dan sebelumnya tidak didukung. Pilih draft-04 atau yang lebih baru di pengaturan untuk memeriksanya sebagai salah satu draft itu.",
+        "notSchema": "Skema harus berupa objek JSON, true, atau false.",
+        "tooDeep": "Skema terlalu dalam untuk diperiksa: skema merujuk ke dirinya sendiri lebih sering daripada yang dapat diikuti peramban.",
+        "empty": "Tempelkan JSON Schema di kotak Skema untuk memeriksa JSON terhadapnya.",
+        "schemaJson": "Skema bukan JSON yang valid. {{message}}",
+        "fromSchema": "Dari $schema",
+        "fromSetting": "Dipilih di pengaturan",
+        "unknownSchema": "$schema menyebut dialek yang tidak dikenal Unsaid, sehingga dibaca sebagai 2020-12",
+        "noSchema": "Tidak ada $schema, jadi yang terbaru",
+        "draft": "Draft",
+        "formats": "Format",
+        "formatsChecked": "Diperiksa",
+        "formatsNotChecked": "Tidak diperiksa (dimatikan di pengaturan)",
+        "errors": "Galat",
+        "moreErrors_other": "dan {{count}} galat lagi",
+        "unknownFormat": "Format “{{format}}” tidak dikenal Unsaid, sehingga tidak diperiksa."
       }
     },
     "params": {

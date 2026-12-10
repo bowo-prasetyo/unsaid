@@ -58,6 +58,13 @@
   "json syntax checker",
   "duplicate keys"
  ],
+ "developer.json-schema": [
+  "json schema",
+  "schema validator",
+  "validate json schema",
+  "openapi schema",
+  "ajv"
+ ],
  "developer.xml-format": [
   "xml validator",
   "xml beautifier",
