@@ -2,7 +2,8 @@
 // the catalog src/locales/tools/en.json that translators work from: what the tool definitions,
 // recipes and categories say, and every tm('key', 'English') and tmn('key', 'one', 'other', n) in
 // the code. scripts/make-messages.mjs writes the file; i18n.test.ts fails while it is out of date.
-import type { CatalogueEntry, Category } from '../core/registry';
+import type { Category } from '../core/registry';
+import type { FullCatalogueEntry } from '../tools/recipe-entries';
 import type { AnyTool } from '../core/types';
 import { optionKey } from './toolText';
 
@@ -80,7 +81,7 @@ export function codeMessages(sources: Record<string, string>): [string, string, 
  */
 export function toolMessages(
   tools: readonly AnyTool[],
-  recipes: readonly CatalogueEntry[],
+  recipes: readonly FullCatalogueEntry[],
   categories: readonly Category[],
   sources: Record<string, string>,
   data: readonly (readonly [string, string, string])[] = [],

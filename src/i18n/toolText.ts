@@ -3,7 +3,7 @@
 // categories' (src/core/registry.ts). Each is looked up under a key made from the tool's id
 // (tools.<id>.title, tools.<id>.params.<key>.label…); scripts/make-messages.mjs writes every key
 // with its English into src/locales/tools/en.json for translators (see toolMessages.ts).
-import type { CatalogueEntry, Category } from '../core/registry';
+import type { CatalogueEntry, Category, RecipeText } from '../core/registry';
 import type { ParamDef } from '../core/types';
 import { tm } from './messages';
 
@@ -18,8 +18,8 @@ export const toolAbout = (t: { id: string; about?: string }) => (t.about ? tm(`t
 export const toolInputLabel = (t: { id: string; inputLabel?: string }) => (t.inputLabel ? tm(`tools.${t.id}.inputLabel`, t.inputLabel) : undefined);
 
 /** A recipe's about and input label (its title and summary are toolTitle and toolSummary). */
-export const recipeAbout = (e: CatalogueEntry) => tm(`tools.${e.id}.about`, e.recipe!.about);
-export const recipeInputLabel = (e: CatalogueEntry) => tm(`tools.${e.id}.inputLabel`, e.recipe!.inputLabel);
+export const recipeAbout = (id: string, text: RecipeText) => tm(`tools.${id}.about`, text.about);
+export const recipeInputLabel = (id: string, text: RecipeText) => tm(`tools.${id}.inputLabel`, text.inputLabel);
 
 export const paramLabel = (toolId: string, p: ParamDef) => tm(`tools.${toolId}.params.${p.key}.label`, p.label);
 export const paramHelp = (toolId: string, p: ParamDef) => (p.help ? tm(`tools.${toolId}.params.${p.key}.help`, p.help) : undefined);

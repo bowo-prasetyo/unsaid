@@ -36,9 +36,15 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * definitions load per category (docs/SPEC.md §5.5).
  */
 export type CatalogueEntry = Pick<AnyTool, 'id' | 'slug' | 'category' | 'title' | 'summary' | 'keywords' | 'input' | 'output'> & {
-  /** Set for recipes: ready-made workflows listed like tools (src/tools/recipes.ts). */
-  recipe?: { steps: Step[]; about: string; example: string; inputLabel: string };
+  /** Set for recipes: ready-made workflows listed like tools (src/tools/recipes.ts). Their words are in RecipeText. */
+  recipe?: { steps: Step[] };
 };
+
+/**
+ * A recipe's words that only its own page shows. They are written apart from the catalogue
+ * (src/tools/recipe-texts.json, by id), so they load with the recipe page and not on every page.
+ */
+export type RecipeText = { about: string; example: string; inputLabel: string };
 
 export const toEntry = (t: AnyTool): CatalogueEntry => ({
   id: t.id,

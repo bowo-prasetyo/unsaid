@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import catalogue from '../tools/catalogue.json';
 import keywords from '../tools/keywords.json';
+import recipeTexts from '../tools/recipe-texts.json';
 import { createRegistry, TOOLS_BY_CATEGORY } from '../tools';
 import { fromText, jsonAsText } from '../tools/adapters';
 import { catalogueFiles } from '../tools/recipe-entries';
@@ -14,6 +15,16 @@ describe('catalogue', () => {
     const files = JSON.parse(JSON.stringify(catalogueFiles()));
     expect(catalogue).toEqual(files.catalogue);
     expect(keywords).toEqual(files.keywords);
+    expect(recipeTexts).toEqual(files.recipeTexts);
+  });
+
+  it('carries only the steps of each recipe; its words are in recipe-texts.json', () => {
+    const recipes = catalogue.filter((e) => 'recipe' in e);
+    expect(recipes).toHaveLength(RECIPES.length);
+    for (const e of recipes) {
+      expect(Object.keys((e as { recipe: object }).recipe)).toEqual(['steps']);
+      expect(Object.keys((recipeTexts as Record<string, object>)[e.id]!).sort()).toEqual(['about', 'example', 'inputLabel']);
+    }
   });
 
   it('is valid on its own', () => {
