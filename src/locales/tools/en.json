@@ -275,6 +275,48 @@
           }
         }
       },
+      "sql-format": {
+        "title": "SQL formatter",
+        "summary": "Pretty-print SQL for PostgreSQL, MySQL, SQL Server, Oracle, SQLite, BigQuery and more, changing only whitespace and, if you ask, the case of keywords.",
+        "about": "Uses sql-formatter with the dialect you choose, which decides how quotes, comments and operators are read: MySQL’s # comments and backslash escapes, PostgreSQL’s $$ strings and ::casts, SQL Server’s [names], Oracle’s q'[…]' strings, BigQuery’s triple-quoted strings. Every clause starts a new line and each part of a list or condition is indented under it. Before showing the result, it is read again and compared with your SQL token for token: strings, quoted names, numbers, operators and comments must all be unchanged, and only whitespace may differ (and the case of keywords and data types, if you choose UPPER or lower). If anything else would change, you get an error instead of different SQL. Function names and table and column names always keep their case, because some databases match them exactly. It is a formatter, not a validator: SQL it can read is formatted even if the database would refuse it.",
+        "inputLabel": "SQL",
+        "params": {
+          "dialect": {
+            "label": "Dialect",
+            "options": {
+              "sql": "Standard SQL",
+              "postgresql": "PostgreSQL",
+              "mysql": "MySQL",
+              "mariadb": "MariaDB",
+              "sqlite": "SQLite",
+              "transactsql": "SQL Server (T-SQL)",
+              "plsql": "Oracle (PL/SQL)",
+              "bigquery": "BigQuery",
+              "snowflake": "Snowflake",
+              "redshift": "Amazon Redshift",
+              "duckdb": "DuckDB",
+              "spark": "Spark SQL",
+              "trino": "Trino and Presto"
+            }
+          },
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces",
+              "tab": "Tabs"
+            }
+          },
+          "keywordCase": {
+            "label": "Keywords",
+            "options": {
+              "preserve": "As written",
+              "upper": "UPPER CASE",
+              "lower": "lower case"
+            }
+          }
+        }
+      },
       "yaml-format": {
         "title": "YAML validator and formatter",
         "summary": "Check YAML for errors and duplicate keys, then re-indent it, keeping comments and every value as written.",
@@ -1839,6 +1881,12 @@
         "fair": "About {{bits}} bits of entropy: fair.",
         "weak": "About {{bits}} bits of entropy: weak."
       },
+      "sql": {
+        "cannotFormat": "Could not format this SQL: {{message}}",
+        "endsEarly": "Could not format this SQL: it seems to end too early, at line {{line}}, column {{column}}. Check for a missing closing bracket or quote.",
+        "unexpected": "Could not format this SQL: it does not expect {{near}} at line {{line}}, column {{column}}. Check the dialect, or for a missing quote.",
+        "changed": "Formatting would have changed more than whitespace at line {{line}}, column {{column}}, so the SQL is left as it is. Try another dialect."
+      },
       "text": {
         "enterTextFind": "Enter the text to find.",
         "invalidPattern": "Invalid pattern: {{problem}}",
@@ -2049,6 +2097,12 @@
     },
     "_40nodable_2fentities": {
       "usedFor": "XML"
+    },
+    "sql-formatter": {
+      "usedFor": "SQL formatter"
+    },
+    "nearley": {
+      "usedFor": "SQL formatter"
     },
     "hash-wasm": {
       "usedFor": "Argon2id and bcrypt password hashing (WebAssembly)"

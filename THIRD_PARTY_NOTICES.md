@@ -18,6 +18,8 @@ The site built from this repository includes the third-party software below, wit
 | path-expression-matcher | 1.6.2 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/path-expression-matcher |
 | xml-naming | 0.3.1 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/xml-naming |
 | @nodable/entities | 3.1.0 | MIT | fast-xml-parser | https://github.com/nodable/val-parsers |
+| sql-formatter | 15.10.0 | MIT |  | https://github.com/sql-formatter-org/sql-formatter |
+| nearley | 2.20.1 | MIT | sql-formatter | https://github.com/kach/nearley |
 | hash-wasm | 4.13.0 | MIT |  | https://github.com/Daninet/hash-wasm |
 | EFF Large Wordlist | 2016 | CC BY 3.0 US |  | https://www.eff.org/dice |
 
@@ -242,6 +244,68 @@ Licence: MIT. Source: https://github.com/nodable/val-parsers. Part of fast-xml-p
 ~~~~text
 MIT License (as declared in the package's package.json; the published
 package contains no licence file). Author: Amit Gupta.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+---
+
+## sql-formatter 15.10.0
+
+Licence: MIT. Source: https://github.com/sql-formatter-org/sql-formatter
+
+~~~~text
+The MIT License (MIT)
+
+Copyright (c) 2016-2020 ZeroTurnaround LLC
+Copyright (c) 2020-2021 George Leslie-Waksman and other contributors
+Copyright (c) 2021-Present inferrinizzard and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+---
+
+## nearley 2.20.1
+
+Licence: MIT. Source: https://github.com/kach/nearley. Part of sql-formatter.
+
+~~~~text
+The MIT License (MIT)
+
+Copyright (c) 2014, 2015, 2016, 2017, 2018, 2019 Kartik Chandra, Tim Radvan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -99,6 +99,15 @@
   "output": "text"
  },
  {
+  "id": "developer.sql-format",
+  "slug": "sql-formatter",
+  "category": "developer",
+  "title": "SQL formatter",
+  "summary": "Pretty-print SQL for PostgreSQL, MySQL, SQL Server, Oracle, SQLite, BigQuery and more, changing only whitespace and, if you ask, the case of keywords.",
+  "input": "text",
+  "output": "text"
+ },
+ {
   "id": "developer.yaml-format",
   "slug": "yaml-validator",
   "category": "developer",

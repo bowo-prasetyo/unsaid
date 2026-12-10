@@ -73,10 +73,11 @@ function prerenderPages(): Plugin {
       const pages = module.prerender(SITE_URL);
       for (const page of pages) {
         const html = shell
-          .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
-          .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(page.description)}$2`)
-          .replace('</head>', `${page.head}\n  </head>`)
-          .replace('<div id="root"></div>', `<div id="root" data-route="${escapeHtml(BASE + page.path.replace(/^\//, ''))}">${page.html}</div>`);
+          // Replacement functions, not strings: in a replacement string "$$" means "$", and page text can hold $$ (PostgreSQL's quotes).
+          .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)}</title>`)
+          .replace(/(<meta name="description" content=")[^"]*(")/, (_, open: string, close: string) => `${open}${escapeHtml(page.description)}${close}`)
+          .replace('</head>', () => `${page.head}\n  </head>`)
+          .replace('<div id="root"></div>', () => `<div id="root" data-route="${escapeHtml(BASE + page.path.replace(/^\//, ''))}">${page.html}</div>`);
         if (page.file === 'index.html') index.source = html;
         else this.emitFile({ type: 'asset', fileName: page.file, source: html });
       }
