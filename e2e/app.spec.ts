@@ -228,6 +228,24 @@ test('workflow: JSON → table → CSV, shared by link', async ({ page, context 
   expect(errors).toEqual([]);
 });
 
+test('workflow: a validator checks the input, passes it on, or stops the workflow', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('workflow');
+  await page.getByRole('button', { name: 'Check CSV, then JSON' }).click();
+  const steps = page.locator('li.step');
+  await expect(steps.nth(0).locator('p.verdict')).toHaveText('✓ Valid CSV.');
+  await expect(steps.nth(0)).toContainText('A check: the next step gets this step’s input unchanged if it is valid');
+  await expect(page.getByLabel('Result of step 3')).toContainText('"city": "London, UK"');
+  // Tools that take text fit after the check, which passes on the CSV text.
+  await expect(page.getByLabel('Tool for step 2')).toHaveValue('data.csv-to-table');
+
+  await page.getByLabel('Workflow input').fill('id,name\n1,Ada,extra');
+  await expect(steps.nth(0).locator('p.verdict.fail')).toHaveText('✗ Not valid CSV: see the problems below. The workflow stops here.');
+  await expect(steps.nth(0)).toContainText('Line 2');
+  await expect(steps.nth(2)).toContainText('Waiting for the steps above.');
+  expect(errors).toEqual([]);
+});
+
 test('a tool opens in the workflow builder with its settings', async ({ page }) => {
   await page.goto('case-converter');
   await page.getByLabel('Convert to').selectOption('snake');

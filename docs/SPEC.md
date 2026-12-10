@@ -97,6 +97,7 @@ The two apps share patterns (operation registry, parameter schema, pre-rendering
 - **Steps can be inserted anywhere**: "Where" chooses the end (the default), the start, or between two steps. Only tools that take what comes before and give what the next step takes are offered. If none fits, the panel says so. After adding, "Where" returns to the end.
 - **Changing a step's tool keeps the settings of the tools it had before**, so trying another tool and coming back (as arrowing through the list does) loses nothing. These are kept only while the page is open, never saved or shared.
 - Steps can be reordered and removed. Generators (no input) can only be the first step.
+- **Validators are checks in a workflow**: a tool whose result is a report with a verdict (CSV, JSON, JSON Schema and IBAN validators) passes on what it was given, unchanged, when the verdict is valid (warnings included), so the step after it fits whatever came before it; when the verdict is not valid, the workflow stops there, and the step shows the verdict and the report instead of a last good result. As the first step, a check passes on what it read from the workflow's text (JSON, for the JSON Schema validator); later, the previous step's value as it was, not the text it read (JSON stays JSON after the JSON validator). A check's step says so, and shows its verdict above its report. A check at the end gives its report as the workflow's result. Example: "Check CSV, then JSON".
 - Built-in examples: JSON → CSV, CSV → JSON, emails in text → CSV.
 - **The first step may read a table or JSON**: the workflow's text input is read as CSV or as JSON, with the same rules as on tool pages. Tools that need bytes cannot start a workflow, because its input is text.
 - **One word for chains of steps: "workflow"**, in both apps (Unsent says "workflow" too, not "recipe"). The interface never says "recipe"; ready-made workflows carry a "Workflow" badge. "Recipe" is only the code's name for a ready-made workflow (`src/tools/recipes.ts`), and this document uses it in that sense.
@@ -210,7 +211,7 @@ Nothing else converts implicitly: text to JSON between steps, for instance, is a
 **Why `number`, `color` and `datetime` were dropped.** Phase 2 deferred them to Phase 3, to be designed with the first tools that consume them. Phase 3 found none that would earn its place. Calculators, converters and pickers produce results to read (summaries), and the inputs that would consume a typed number or colour (unit converters, the palette generator) are settings, which a workflow cannot feed. Typing them would add three display, copy and conversion paths for no chain that people need. If a real chain appears, the type comes with it.
 
 ### 5.3 Workflow engine
-`src/core/pipeline.ts`: `checkSteps` type-checks a chain and returns one message per step; `runSteps` runs it, recording each step's result (`ok` with timing, `error`, or `skipped` after a failure). The runner is injectable, so the UI can run isolated tools in workers and tests can run everything directly. Runs are cancelled (AbortSignal) when the input changes.
+`src/core/pipeline.ts`: `checkSteps` type-checks a chain and returns one message per step; `runSteps` runs it, recording each step's result (`ok` with timing, `error`, or `skipped` after a failure). A check (`isCheck`: a `summary` output with a `verdict`) passes on the type before it (`passesOn`, `typeAfter`); its `ok` result carries the verdict, and its `error` the report. The runner is injectable, so the UI can run isolated tools in workers and tests can run everything directly. Runs are cancelled (AbortSignal) when the input changes.
 
 ### 5.4 Execution: main thread by default, isolated where needed
 Most tools finish in microseconds on realistic input, so they run on the main thread, with no worker start-up cost. A tool declares `isolate: { timeoutMs }` when user input can make its work unbounded. Then `src/core/isolate.ts` runs it in a **disposable worker** that is terminated after the time limit or when the run is cancelled:
@@ -444,14 +445,14 @@ A recipe is a good fit when people search for the conversion by name and the cha
 - ✅ Converter results named after their format (`csv-to-json.json`) for Download and handoffs
 - ✅ Free and open source, like the rest of the family: no tiers, no accounts
 
-**Phase 4: Formatters and validators (in progress)**
+**Phase 4: Formatters and validators (done)**
 - ✅ XML formatter and YAML validator and formatter (§7.2, marked [4]); validators say "Valid" above the result (§4.1)
 - ✅ CSV validator and JSON validator (§7.2, §7.3, marked [4]): problems listed with their line or path; the verdict says invalid, or valid with warnings
 - ✅ JSON Schema validator (§7.2, marked [4]): drafts 4 to 2020-12, without `eval`; each error with its place in the JSON and in the schema
 - ✅ SQL formatter (§7.2, marked [4]): 13 named dialects, each loaded when chosen; the result is checked to differ only in whitespace
 - ✅ CSS formatter (§7.2, marked [4]): own tokenizer; only meaningless whitespace and the final `;` of a block change, checked token for token
 - ✅ IBAN validator (§7.3, marked [4]): the SWIFT registry's 89 countries, MOD 97-10 check digits and 15 countries' national check digits, cross-checked against two independent implementations
-- ◻ A validation step in workflows that passes its input through or stops the workflow with the error
+- ✅ Validation steps in workflows (§4.3): the four validators act as checks that pass their input through or stop the workflow with their report
 
 **Possible later work**
 - Translations, once the questions in §10 are answered

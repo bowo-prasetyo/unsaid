@@ -67,6 +67,7 @@ which each app links to: "Instruments, all apps by Bowo Prasetyo",
 | Tool | alat | ツール | proposed | |
 | Workflow | alur kerja | ワークフロー | proposed | |
 | Step (of a workflow) | langkah | ステップ | proposed | |
+| Check (a validator as a workflow step) | pemeriksaan | 確認ステップ | proposed | |
 | Your library | Pustaka Anda | ライブラリ | proposed | |
 | Favourite | favorit | お気に入り | proposed | |
 | Result | hasil | 結果 | proposed | |
