@@ -92,6 +92,21 @@
     "partOf": "fast-xml-parser"
   },
   {
+    "name": "sql-formatter",
+    "version": "15.10.0",
+    "license": "MIT",
+    "source": "https://github.com/sql-formatter-org/sql-formatter",
+    "usedFor": "SQL formatter"
+  },
+  {
+    "name": "nearley",
+    "version": "2.20.1",
+    "license": "MIT",
+    "source": "https://github.com/kach/nearley",
+    "usedFor": "SQL formatter",
+    "partOf": "sql-formatter"
+  },
+  {
     "name": "hash-wasm",
     "version": "4.13.0",
     "license": "MIT",

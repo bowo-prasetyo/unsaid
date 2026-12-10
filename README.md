@@ -23,7 +23,7 @@ Live at https://bowo-prasetyo.github.io/unsaid/
 | Category | Tools |
 |---|---|
 | Text | Word counter, case converter, text compare, find and replace, sort lines, slug generator, lorem ipsum |
-| Developer | JSON formatter, JSON validator, JSON Schema validator, XML formatter, YAML validator and formatter, Base64, URL encoder, regex tester, JWT decoder, UUID generator, number base converter |
+| Developer | JSON formatter, JSON validator, JSON Schema validator, XML formatter, SQL formatter, YAML validator and formatter, Base64, URL encoder, regex tester, JWT decoder, UUID generator, number base converter |
 | Data | JSON query, JSON to table, CSV viewer, CSV validator, filter and sort a table, table to CSV, table to JSON, table to XML, YAML to JSON, JSON to YAML, XML to JSON, JSON to XML |
 | Mathematics | Calculator, percentage calculator, statistics |
 | Date and time | Date difference, time zone converter, Unix timestamp converter |

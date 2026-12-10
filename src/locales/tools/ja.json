@@ -408,6 +408,48 @@
             "label": "フォーマットを確認（email、日付、uri…）"
           }
         }
+      },
+      "sql-format": {
+        "inputLabel": "SQL",
+        "params": {
+          "dialect": {
+            "options": {
+              "sql": "標準 SQL",
+              "postgresql": "PostgreSQL",
+              "mysql": "MySQL",
+              "mariadb": "MariaDB",
+              "sqlite": "SQLite",
+              "transactsql": "SQL Server (T-SQL)",
+              "plsql": "Oracle (PL/SQL)",
+              "bigquery": "BigQuery",
+              "snowflake": "Snowflake",
+              "redshift": "Amazon Redshift",
+              "duckdb": "DuckDB",
+              "spark": "Spark SQL",
+              "trino": "Trino と Presto"
+            },
+            "label": "方言"
+          },
+          "keywordCase": {
+            "options": {
+              "upper": "大文字（UPPER）",
+              "lower": "小文字（lower）",
+              "preserve": "書かれたとおり"
+            },
+            "label": "キーワード"
+          },
+          "indent": {
+            "label": "インデント",
+            "options": {
+              "2": "スペース 2 個",
+              "4": "スペース 4 個",
+              "tab": "タブ"
+            }
+          }
+        },
+        "title": "SQL 整形",
+        "summary": "PostgreSQL、MySQL、SQL Server、Oracle、SQLite、BigQuery などの SQL を整形します。変えるのは空白と、指定した場合のキーワードの大文字・小文字だけです。",
+        "about": "選んだ方言で sql-formatter を使います。方言によって、引用符、コメント、演算子の読み方が決まります：MySQL の # コメントとバックスラッシュのエスケープ、PostgreSQL の $$ 文字列と ::キャスト、SQL Server の [名前]、Oracle の q'[…]' 文字列、BigQuery の三重引用符の文字列。句はそれぞれ新しい行から始まり、リストや条件の各部分はその下に字下げされます。結果を表示する前に、それをもう一度読み、元の SQL とトークンごとに比べます。文字列、引用符付きの名前、数値、演算子、コメントはすべて変わらず、違ってよいのは空白だけです（大文字または小文字を選んだ場合は、キーワードとデータ型の大文字・小文字も）。それ以外が変わりそうなときは、違う SQL ではなくエラーを返します。関数名、テーブル名、列名の大文字・小文字は常にそのままです。データベースによっては正確に一致させるためです。これは整形ツールで、検証ツールではありません。読み取れる SQL は、データベースが受け付けないものでも整形します。"
       }
     },
     "data": {
@@ -1886,6 +1928,12 @@
         "errors": "エラー",
         "moreErrors_other": "ほか {{count}} 件のエラー",
         "unknownFormat": "フォーマット「{{format}}」は Unsaid が知らないものなので、確認していません。"
+      },
+      "sql": {
+        "cannotFormat": "この SQL は整形できません：{{message}}",
+        "endsEarly": "この SQL は整形できません。{{line}} 行 {{column}} 列で途中で終わっているようです。閉じ括弧や引用符が抜けていないか確認してください。",
+        "unexpected": "この SQL は整形できません。{{line}} 行 {{column}} 列の {{near}} は予期しないものです。方言や、引用符の抜けを確認してください。",
+        "changed": "整形すると {{line}} 行 {{column}} 列で空白以外も変わってしまうため、SQL はそのままにしています。別の方言を試してください。"
       }
     },
     "params": {
@@ -2031,6 +2079,12 @@
     },
     "EFF_20Large_20Wordlist": {
       "usedFor": "パスフレーズ生成"
+    },
+    "sql-formatter": {
+      "usedFor": "SQL 整形"
+    },
+    "nearley": {
+      "usedFor": "SQL 整形"
     }
   },
   "library": {

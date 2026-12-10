@@ -108,6 +108,73 @@ export const jsonSchemaValidator = defineTool({
 /** The indentation setting of the formatters as text: spaces, a tab, or nothing to minify. */
 const indentText = (value: unknown) => (value === 'minify' ? '' : value === 'tab' ? '\t' : ' '.repeat(Number(value)));
 
+export const sqlFormatter = defineTool({
+  id: 'developer.sql-format',
+  slug: 'sql-formatter',
+  category: 'developer',
+  title: 'SQL formatter',
+  summary: 'Pretty-print SQL for PostgreSQL, MySQL, SQL Server, Oracle, SQLite, BigQuery and more, changing only whitespace and, if you ask, the case of keywords.',
+  about:
+    'Uses sql-formatter with the dialect you choose, which decides how quotes, comments and operators are read: MySQL’s # comments and backslash escapes, PostgreSQL’s $$ strings and ::casts, SQL Server’s [names], Oracle’s q\'[…]\' strings, BigQuery’s triple-quoted strings. Every clause starts a new line and each part of a list or condition is indented under it. Before showing the result, it is read again and compared with your SQL token for token: strings, quoted names, numbers, operators and comments must all be unchanged, and only whitespace may differ (and the case of keywords and data types, if you choose UPPER or lower). If anything else would change, you get an error instead of different SQL. Function names and table and column names always keep their case, because some databases match them exactly. It is a formatter, not a validator: SQL it can read is formatted even if the database would refuse it.',
+  keywords: ['sql beautifier', 'sql pretty print', 'format sql query', 'postgresql formatter', 'mysql formatter', 't-sql formatter'],
+  input: 'text',
+  output: 'text',
+  inputLabel: 'SQL',
+  example:
+    "select o.id, c.name as \"Customer\", sum(i.qty * i.price) total from orders o join customers c on c.id = o.customer_id left join items i on i.order_id = o.id where o.status in ('paid', 'shipped') and o.created_at >= '2026-01-01' -- this year\ngroup by o.id, c.name having sum(i.qty) > 1 order by total desc limit 10;",
+  params: [
+    {
+      key: 'dialect',
+      type: 'select',
+      label: 'Dialect',
+      default: 'sql',
+      options: [
+        { value: 'sql', label: 'Standard SQL' },
+        { value: 'postgresql', label: 'PostgreSQL' },
+        { value: 'mysql', label: 'MySQL' },
+        { value: 'mariadb', label: 'MariaDB' },
+        { value: 'sqlite', label: 'SQLite' },
+        { value: 'transactsql', label: 'SQL Server (T-SQL)' },
+        { value: 'plsql', label: 'Oracle (PL/SQL)' },
+        { value: 'bigquery', label: 'BigQuery' },
+        { value: 'snowflake', label: 'Snowflake' },
+        { value: 'redshift', label: 'Amazon Redshift' },
+        { value: 'duckdb', label: 'DuckDB' },
+        { value: 'spark', label: 'Spark SQL' },
+        { value: 'trino', label: 'Trino and Presto' },
+      ],
+    },
+    {
+      key: 'indent',
+      type: 'select',
+      label: 'Indentation',
+      default: '2',
+      options: [
+        { value: '2', label: '2 spaces' },
+        { value: '4', label: '4 spaces' },
+        { value: 'tab', label: 'Tabs' },
+      ],
+    },
+    {
+      key: 'keywordCase',
+      type: 'select',
+      label: 'Keywords',
+      default: 'preserve',
+      options: [
+        { value: 'preserve', label: 'As written' },
+        { value: 'upper', label: 'UPPER CASE' },
+        { value: 'lower', label: 'lower case' },
+      ],
+    },
+  ],
+  run: async (text, params) =>
+    (await import('./impl/sqlformat')).formatSql(text, {
+      dialect: String(params.dialect),
+      indent: indentText(params.indent),
+      keywordCase: params.keywordCase === 'upper' || params.keywordCase === 'lower' ? params.keywordCase : 'preserve',
+    }),
+});
+
 export const xmlFormatter = defineTool({
   id: 'developer.xml-format',
   slug: 'xml-formatter',
@@ -370,4 +437,4 @@ export const numberBaseConverter = defineTool({
 });
 
 /** This category's tools, in catalogue order. */
-export default [jsonFormatter, jsonValidator, jsonSchemaValidator, xmlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];
+export default [jsonFormatter, jsonValidator, jsonSchemaValidator, xmlFormatter, sqlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];

@@ -41,6 +41,8 @@ const CATALOGUE = [
   { name: 'path-expression-matcher', npm: 'path-expression-matcher', license: 'MIT', source: 'https://github.com/NaturalIntelligence/path-expression-matcher', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['node_modules/path-expression-matcher/LICENSE'] },
   { name: 'xml-naming', npm: 'xml-naming', license: 'MIT', source: 'https://github.com/NaturalIntelligence/xml-naming', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['node_modules/xml-naming/LICENSE'] },
   { name: '@nodable/entities', npm: '@nodable/entities', license: 'MIT', source: 'https://github.com/nodable/val-parsers', usedFor: 'XML', partOf: 'fast-xml-parser', texts: ['scripts/licenses/nodable-entities.txt'] },
+  { name: 'sql-formatter', npm: 'sql-formatter', license: 'MIT', source: 'https://github.com/sql-formatter-org/sql-formatter', usedFor: 'SQL formatter', texts: ['node_modules/sql-formatter/LICENSE'] },
+  { name: 'nearley', npm: 'nearley', license: 'MIT', source: 'https://github.com/kach/nearley', usedFor: 'SQL formatter', partOf: 'sql-formatter', texts: ['node_modules/nearley/LICENSE.txt'] },
   {
     name: 'hash-wasm',
     npm: 'hash-wasm',

@@ -408,6 +408,48 @@
             "label": "Periksa format (email, tanggal, uri…)"
           }
         }
+      },
+      "sql-format": {
+        "inputLabel": "SQL",
+        "params": {
+          "dialect": {
+            "options": {
+              "sql": "SQL standar",
+              "postgresql": "PostgreSQL",
+              "mysql": "MySQL",
+              "mariadb": "MariaDB",
+              "sqlite": "SQLite",
+              "transactsql": "SQL Server (T-SQL)",
+              "plsql": "Oracle (PL/SQL)",
+              "bigquery": "BigQuery",
+              "snowflake": "Snowflake",
+              "redshift": "Amazon Redshift",
+              "duckdb": "DuckDB",
+              "spark": "Spark SQL",
+              "trino": "Trino dan Presto"
+            },
+            "label": "Dialek"
+          },
+          "keywordCase": {
+            "options": {
+              "upper": "HURUF BESAR",
+              "lower": "huruf kecil",
+              "preserve": "Seperti ditulis"
+            },
+            "label": "Kata kunci"
+          },
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi",
+              "tab": "Tab"
+            }
+          }
+        },
+        "title": "Pemformat SQL",
+        "summary": "Rapikan SQL untuk PostgreSQL, MySQL, SQL Server, Oracle, SQLite, BigQuery, dan lainnya, dengan hanya mengubah spasi dan, jika Anda minta, huruf besar-kecil kata kunci.",
+        "about": "Memakai sql-formatter dengan dialek yang Anda pilih, yang menentukan cara membaca kutip, komentar, dan operator: komentar # dan escape garis miring terbalik di MySQL, string $$ dan ::cast di PostgreSQL, [nama] di SQL Server, string q'[…]' di Oracle, string berkutip tiga di BigQuery. Setiap klausa dimulai di baris baru dan setiap bagian daftar atau kondisi diindentasi di bawahnya. Sebelum hasilnya ditampilkan, hasil itu dibaca lagi dan dibandingkan dengan SQL Anda token demi token: string, nama berkutip, angka, operator, dan komentar harus tetap sama, dan hanya spasi yang boleh berbeda (serta huruf besar-kecil kata kunci dan tipe data, jika Anda memilih HURUF BESAR atau huruf kecil). Jika ada hal lain yang akan berubah, Anda mendapat galat, bukan SQL yang berbeda. Nama fungsi serta nama tabel dan kolom selalu mempertahankan huruf besar-kecilnya, karena sebagian basis data mencocokkannya persis. Ini pemformat, bukan validator: SQL yang dapat dibacanya tetap diformat meskipun basis data akan menolaknya."
       }
     },
     "data": {
@@ -1886,6 +1928,12 @@
         "errors": "Galat",
         "moreErrors_other": "dan {{count}} galat lagi",
         "unknownFormat": "Format “{{format}}” tidak dikenal Unsaid, sehingga tidak diperiksa."
+      },
+      "sql": {
+        "cannotFormat": "Tidak dapat memformat SQL ini: {{message}}",
+        "endsEarly": "Tidak dapat memformat SQL ini: tampaknya berakhir terlalu cepat, di baris {{line}}, kolom {{column}}. Periksa apakah ada kurung tutup atau kutip yang hilang.",
+        "unexpected": "Tidak dapat memformat SQL ini: {{near}} tidak diharapkan di baris {{line}}, kolom {{column}}. Periksa dialeknya, atau apakah ada kutip yang hilang.",
+        "changed": "Pemformatan akan mengubah lebih dari spasi di baris {{line}}, kolom {{column}}, jadi SQL dibiarkan apa adanya. Coba dialek lain."
       }
     },
     "params": {
@@ -2031,6 +2079,12 @@
     },
     "EFF_20Large_20Wordlist": {
       "usedFor": "Pembuat frasa sandi"
+    },
+    "sql-formatter": {
+      "usedFor": "Pemformat SQL"
+    },
+    "nearley": {
+      "usedFor": "Pemformat SQL"
     }
   },
   "library": {

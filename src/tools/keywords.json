@@ -72,6 +72,14 @@
   "xml minifier",
   "xml lint"
  ],
+ "developer.sql-format": [
+  "sql beautifier",
+  "sql pretty print",
+  "format sql query",
+  "postgresql formatter",
+  "mysql formatter",
+  "t-sql formatter"
+ ],
  "developer.yaml-format": [
   "yaml lint",
   "yaml checker",
