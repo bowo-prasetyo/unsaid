@@ -1,0 +1,4 @@
+{
+ "about": "Timestamps are told apart by size and the result says which it used: up to 11 digits are seconds, up to 14 milliseconds, up to 17 microseconds, longer ones nanoseconds. Dates can be typed as 2026-01-01, 2026-01-01 09:30 (read in the chosen time zone) or with an offset such as 2026-01-01T09:30:00+01:00. Type “now” for the current time.",
+ "example": "1767225600"
+}

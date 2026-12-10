@@ -124,6 +124,46 @@ test('recipes are catalogue entries with their own pages', async ({ page, reques
   expect(errors).toEqual([]);
 });
 
+test('a recipe page is interactive before its tools load, and runs once they have', async ({ page }) => {
+  const errors = watchErrors(page);
+  // Hold back the data tools' definitions (all this recipe's steps) until the page is interactive.
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let asked = false;
+  await page.route(/\/assets\/data-[\w-]+\.js$/, async (route) => {
+    asked = true;
+    await held;
+    await route.continue();
+  });
+  await open(page, 'xml-to-csv');
+  expect(asked).toBe(true);
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await expect(page.getByRole('textbox', { name: 'XML' })).toHaveValue(/<title>Emma<\/title>/);
+  release();
+  await expect(page.getByLabel('XML to CSV result')).toContainText('Emma');
+  expect(errors).toEqual([]);
+});
+
+test('a tool page fetches its own about and example, not those of its whole category', async ({ page }) => {
+  const errors = watchErrors(page);
+  const texts: string[] = [];
+  page.on('request', (r) => {
+    const m = /\/assets\/texts-\w+\/([\w-]+)\.json$/.exec(r.url());
+    if (m) texts.push(m[1]!);
+  });
+  await open(page, 'css-formatter');
+  await expect(page.getByRole('region', { name: 'About' })).toContainText('Only whitespace that CSS gives no meaning to is changed');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await expect(page.getByRole('textbox', { name: 'CSS', exact: true })).toHaveValue(/\/\* Layout \*\//);
+  // After a move within the app, the next tool's texts load before its page shows.
+  await page.getByRole('link', { name: 'All tools' }).click();
+  await page.getByLabel('Find a tool').fill('IBAN');
+  await page.getByRole('link', { name: /IBAN validator/ }).click();
+  await expect(page.getByRole('region', { name: 'About' })).toBeVisible();
+  expect(texts).toEqual(['css-formatter', 'iban-validator']);
+  expect(errors).toEqual([]);
+});
+
 test('a workflow can start with a table tool and feed JSON into text tools', async ({ page }) => {
   await open(page, 'workflow');
   await page.getByLabel('Tools that accept text').selectOption('data.xml-to-json');

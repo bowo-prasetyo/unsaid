@@ -1,0 +1,4 @@
+{
+ "about": "Text is encoded as UTF-8 first, so any language and emoji round-trip correctly. Decoding accepts both the standard and URL-safe alphabets, wrapped lines and missing “=” padding.",
+ "example": "Hello, world! 👋"
+}

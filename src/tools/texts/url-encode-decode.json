@@ -1,0 +1,4 @@
+{
+ "about": "“Component” encodes everything except letters, digits and - _ . ! ~ * ' ( ), which is right for a single query value or path segment. “Full URL” leaves characters such as / ? & = alone so a whole address stays usable. Form decoding also turns “+” into a space, as HTML forms send it.",
+ "example": "name=Zoë & friends/2026?"
+}

@@ -1,0 +1,4 @@
+{
+ "about": "Sorting follows your language’s alphabetical rules (Intl.Collator), so “é” sorts with “e”, not after “z”. Natural order puts “item 2” before “item 10”. Sorting is stable: lines that compare as equal keep their original order. Removing duplicates keeps the first occurrence and follows the case setting.",
+ "example": "banana\nApple\nitem 10\ncherry\nitem 2\napple\n\n  banana  "
+}

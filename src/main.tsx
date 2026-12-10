@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import { loadRecipePage, pageFor } from './ui/pages';
-import { catalogue, loadRecipeTools, loadTool } from './ui/registry';
+import { catalogue, loadRecipeTools, loadToolPage } from './ui/registry';
 import { parseRoute } from './ui/router';
 import './ui/styles.css';
 import { registerCatalogs } from './i18n/i18n';
@@ -41,7 +41,9 @@ const app = (
 async function start() {
   const route = parseRoute(window.location.pathname);
   const entry = route.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
-  await Promise.all([pageFor(route)?.preload(), entry && (entry.recipe ? Promise.all([loadRecipeTools(entry), loadRecipePage()]) : loadTool(entry.id))]).catch(() => undefined);
+  // A recipe page renders from the catalogue, so only its code is waited for; its tools' definitions start loading meanwhile.
+  if (entry?.recipe) loadRecipeTools(entry).catch(() => undefined);
+  await Promise.all([pageFor(route)?.preload(), entry && (entry.recipe ? loadRecipePage() : loadToolPage(entry.id))]).catch(() => undefined);
   if (root.dataset.route === window.location.pathname) {
     hydrateRoot(root, app);
   } else {

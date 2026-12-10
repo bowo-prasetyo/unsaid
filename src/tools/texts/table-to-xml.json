@@ -1,0 +1,3 @@
+{
+ "about": "Each row becomes an <item> element (or the name you choose) inside a root element, and each column a child element named after its header. Headers that cannot be XML names are adjusted: “first name” becomes first_name, “2024” becomes _2024, and an empty header becomes column_3 after its position. Every value is written as text, exactly as in the cell, so 00123 keeps its zeros; &, < and > are escaped."
+}

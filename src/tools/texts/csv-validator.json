@@ -1,0 +1,4 @@
+{
+ "about": "Reads CSV strictly, as RFC 4180 describes, and lists every problem with its line instead of stopping at the first: a quoted field that is never closed, text after a closing quote, a quote inside a field that does not start with one, a space before an opening quote, and rows with a different number of fields than the header (or the first row), reported on the line where the row starts. It also warns about what is valid but read differently by different tools: blank lines, a byte order mark, mixed line endings, empty or repeated column names, and spaces around values. Line breaks inside quoted fields are allowed. The delimiter is detected from the first lines unless you choose one. To see the data as a table, use the CSV viewer, which reads the same text leniently.",
+ "example": "id,name,city\n00123,Ada,\"London, UK\"\n00124,Grace,New \"York\"\n00125,Linus\n"
+}

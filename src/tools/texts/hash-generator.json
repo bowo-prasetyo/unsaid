@@ -1,0 +1,4 @@
+{
+ "about": "The text is hashed as UTF-8, exactly as entered; line breaks are LF. SHA-1 and MD5 are broken for security purposes and are offered only to check old checksums.",
+ "example": "hello world"
+}

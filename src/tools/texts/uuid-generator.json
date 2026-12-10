@@ -1,0 +1,3 @@
+{
+ "about": "Version 4 UUIDs are 122 random bits from the browser’s cryptographic random number generator. Version 7 UUIDs start with the current time in milliseconds, so they sort in creation order, which keeps database indexes compact; within one batch they are strictly increasing. Both follow RFC 9562."
+}

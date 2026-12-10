@@ -1,0 +1,4 @@
+{
+ "about": "Handles quoted fields, quotes inside quotes and line breaks inside fields (RFC 4180). The delimiter is detected from the first lines unless you choose one. Every value stays text, so codes such as 00123 keep their leading zeros.",
+ "example": "id;name;city\n00123;Ada;\"London; UK\"\n00124;Grace;\"New York\""
+}

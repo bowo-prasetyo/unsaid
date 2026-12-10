@@ -1,0 +1,4 @@
+{
+ "about": "Reads the file header only, so it is instant even for large images and nothing is decoded. The format comes from the content, not the file name, and a mismatch with what the file claims is shown. Supports PNG (including animated APNG), JPEG (baseline or progressive, EXIF orientation), GIF (frame count), WebP, BMP, ICO, AVIF, HEIC, TIFF (format only) and SVG (size from width, height or viewBox; scripts flagged). Files up to 50 MB.",
+ "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAHElEQVR4nGPgz475H395z38QEJOS/8+AzAFJAgBbdxQZagVWyQAAAABJRU5ErkJggg=="
+}

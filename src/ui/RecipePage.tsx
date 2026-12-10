@@ -10,7 +10,7 @@ import { ResultJump } from './ResultJump';
 import { useTextFile, useUndo } from './textInput';
 import { UnsentLinkNote } from './sister';
 import { categoryTitle } from './meta';
-import { catalogue, loadedTool } from './registry';
+import { catalogue, loadedTool, loadRecipeTools } from './registry';
 import { homePath, toolPath, workflowPath } from './router';
 import { toggleFavourite, useLibrary } from './storage';
 import { RestoredNote } from './ToolPage';
@@ -27,7 +27,11 @@ const stepTitle = (toolId: string) => {
   return tool ? toolTitle(tool) : toolId;
 };
 
-/** A recipe: a ready-made workflow with its own page. Its tools' definitions are loaded before it renders (App.tsx). */
+/**
+ * A recipe: a ready-made workflow with its own page. The page needs only the catalogue to render;
+ * its tools' definitions load after it is shown (they are wanted only to run it), so they stay
+ * out of what the page waits for before it hydrates (docs/SPEC.md §5.5).
+ */
 export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const t = useT();
   const recipe = entry.recipe!;
@@ -41,6 +45,10 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const favourite = library.favourites.includes(entry.id);
   const id = useId();
   const lookup = { get: (toolId: string) => loadedTool(toolId) };
+  // Start loading the definitions as soon as the page is up, so they are usually there before the first input.
+  useEffect(() => {
+    loadRecipeTools(entry).catch(() => undefined);
+  }, [entry]);
   const resultPanel = useRef<HTMLElement>(null);
   const inputBox = useRef<HTMLTextAreaElement>(null);
   const undo = useUndo(input, setInput, (v) => v === '');
@@ -78,7 +86,13 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   useDraft(`recipe:${entry.id}`, input === '' || input.length > MAX_INPUT ? undefined : { input }, restored !== null);
 
   const state = useLiveResult<StepResult[]>(
-    (signal) => (input === '' ? undefined : runSteps(input, recipe.steps, lookup, { signal, runner: runIsolated, adapters: { fromText, jsonAsText } })),
+    (signal) =>
+      input === ''
+        ? undefined
+        : loadRecipeTools(entry).then(
+            () => runSteps(input, recipe.steps, lookup, { signal, runner: runIsolated, adapters: { fromText, jsonAsText } }),
+            () => Promise.reject(new Error(t('app.toolFailed'))),
+          ),
     [input],
     { failed: (r) => r.some((step) => step.status === 'error') },
   );
@@ -96,6 +110,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
       : failedAt >= 0
         ? t('recipe.stepFailed', { n: failedAt + 1, tool: stepTitle(recipe.steps[failedAt]!.tool), message: (results![failedAt] as { message: string }).message })
         : null;
+  // The same before and after the definitions load: recipes pin no secret settings (catalogue.test.ts), which are all toDocument drops.
   const workflowLink = workflowPath(encodeFragment(toDocument(recipe.steps, lookup, { name: title })));
 
   return (

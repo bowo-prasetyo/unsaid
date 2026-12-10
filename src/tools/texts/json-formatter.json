@@ -1,0 +1,4 @@
+{
+ "about": "Numbers are kept exactly as written: 12345678901234567890 and 1.50 stay as they are, where many formatters round them. Key order is preserved unless you choose to sort keys. Comments and trailing commas are not JSON and are reported as errors.",
+ "example": "{\"name\":\"Ada\",\"id\":12345678901234567890,\"price\":1.50,\"tags\":[\"math\",\"engines\"],\"active\":true}"
+}

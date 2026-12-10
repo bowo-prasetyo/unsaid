@@ -1,0 +1,4 @@
+{
+ "about": "Runs the browser’s own regular expression engine, so results match what your JavaScript code will do. Matching runs in a separate worker and stops after 2 seconds, so a pattern that backtracks catastrophically, such as (a+)+$, cannot freeze the page. At most 10,000 matches are listed.",
+ "example": "Contact ada@example.com or grace@example.org before 2026-12-31."
+}

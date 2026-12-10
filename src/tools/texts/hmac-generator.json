@@ -1,0 +1,4 @@
+{
+ "about": "HMAC (RFC 2104) proves that a message came from someone who knows the key, as webhook signatures and API request signing use it. The key is never stored, never put in a share link and never leaves this page. The text is signed as UTF-8, exactly as entered.",
+ "example": "what do ya want for nothing?"
+}

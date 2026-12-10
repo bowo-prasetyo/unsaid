@@ -1,0 +1,4 @@
+{
+ "about": "Accepts a data: URL or plain Base64 (standard or URL-safe, with or without line breaks). The image type is detected from the decoded content. Raster images are previewed; SVG is offered for download only, so no script in it can run here.",
+ "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAHElEQVR4nGPgz475H395z38QEJOS/8+AzAFJAgBbdxQZagVWyQAAAABJRU5ErkJggg=="
+}

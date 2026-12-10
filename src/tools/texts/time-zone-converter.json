@@ -1,0 +1,3 @@
+{
+ "about": "Uses your browser’s time zone database, so daylight saving rules are correct for the date you choose, past or future. When clocks go forward, times in the skipped hour do not exist and are read as the time after the change; when clocks go back, the repeated hour happens twice and both are shown. Type a zone name (Europe/Paris) or a city (Tokyo); leave it empty for your own time zone, and leave the date or time empty for now."
+}

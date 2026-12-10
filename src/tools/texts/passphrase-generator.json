@@ -1,0 +1,3 @@
+{
+ "about": "Words are drawn from the EFF Large Wordlist (7,776 words, CC BY 3.0 US, by the Electronic Frontier Foundation) with the browser’s cryptographic random number generator, without modulo bias. Each word adds about 12.9 bits of entropy, so six words give about 77 bits: strong enough for a password manager’s master password. Capitals and a number add little strength, but satisfy sites that demand them. Passphrases are never stored or put in a link."
+}

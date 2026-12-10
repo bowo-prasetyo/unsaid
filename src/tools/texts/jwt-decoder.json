@@ -1,0 +1,4 @@
+{
+ "about": "Shows the header and payload as formatted JSON and turns the iat, nbf and exp times into dates. The signature is not verified: decoding only reads what the token says, and anyone can write a token that says anything. Tokens are decoded on this page and never sent anywhere, but treat real tokens as passwords.",
+ "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI5MjAwfQ.c2lnbmF0dXJl"
+}

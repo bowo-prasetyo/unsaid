@@ -46,6 +46,13 @@ export type CatalogueEntry = Pick<AnyTool, 'id' | 'slug' | 'category' | 'title' 
  */
 export type RecipeText = { about: string; example: string; inputLabel: string };
 
+/**
+ * A tool's words and sample that only its own page shows. They are written apart from its
+ * definition (src/tools/texts/<slug>.json), so they load with that tool's page and not with every
+ * tool of its category; the page build leaves them out of the definitions (vite.config.ts).
+ */
+export type ToolText = { about?: string; example?: string };
+
 export const toEntry = (t: AnyTool): CatalogueEntry => ({
   id: t.id,
   slug: t.slug,

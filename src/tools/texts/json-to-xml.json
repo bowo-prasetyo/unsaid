@@ -1,0 +1,4 @@
+{
+ "about": "Follows the same conventions as XML to JSON, so the two round-trip: keys starting with @ become attributes, \"#text\" becomes element text, and a list becomes repeated elements. Numbers are written exactly as in the JSON. If the JSON is an object with a single key, that key is the root element; otherwise everything is wrapped in a root element you name. Keys that cannot be XML names (such as “2nd” or “a b”) are reported.",
+ "example": "{\"catalog\":{\"@lang\":\"en\",\"book\":[{\"@id\":\"b1\",\"title\":\"Emma\",\"price\":8.95},{\"@id\":\"b2\",\"title\":\"Dune & more\"}]}}"
+}

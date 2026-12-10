@@ -1,0 +1,3 @@
+{
+ "about": "Fields that contain the delimiter, quotes or line breaks are quoted, as RFC 4180 describes. Lines end with CRLF, which every spreadsheet reads."
+}
