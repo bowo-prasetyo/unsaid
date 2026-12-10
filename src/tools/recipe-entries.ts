@@ -1,10 +1,22 @@
-/** Catalogue entries for every tool and recipe (written to catalogue.json by scripts/make-catalogue.mjs). */
+/** Catalogue entries for every tool and recipe (written to catalogue.json and keywords.json by scripts/make-catalogue.mjs). */
 import { toEntry, type CatalogueEntry } from '../core/registry';
 import { checkSteps } from '../core/pipeline';
 import { createRegistry, TOOLS } from '.';
 import { RECIPES } from './recipes';
 
 export const RECIPES_COUNT = RECIPES.length;
+
+/**
+ * The catalogue as the page bundle carries it, and the search keywords apart from it (by id), which
+ * only search needs: they load the first time someone searches (src/ui/useKeywords.ts).
+ */
+export function catalogueFiles(): { catalogue: CatalogueEntry[]; keywords: Record<string, readonly string[]> } {
+  const entries = catalogueEntries();
+  return {
+    catalogue: entries.map(({ keywords: _, ...entry }) => entry),
+    keywords: Object.fromEntries(entries.filter((e) => e.keywords?.length).map((e) => [e.id, e.keywords!])),
+  };
+}
 
 export function catalogueEntries(): CatalogueEntry[] {
   const registry = createRegistry();

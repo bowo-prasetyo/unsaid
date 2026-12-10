@@ -91,6 +91,23 @@ test('the command palette opens with Ctrl+K and goes to a tool', async ({ page }
   await expect(dialog).toBeHidden();
 });
 
+test('search finds tools by their keywords, which load with the first search', async ({ page }) => {
+  const errors = watchErrors(page);
+  const scripts: string[] = [];
+  page.on('request', (r) => r.resourceType() === 'script' && scripts.push(new URL(r.url()).pathname));
+  await open(page, './');
+  expect(scripts.some((s) => /\/keywords-[\w-]+\.js$/.test(s))).toBe(false);
+  // "jsonpath" is only a keyword of JSON query, not in its title or summary.
+  await page.getByRole('searchbox').fill('jsonpath');
+  await expect(page.getByRole('link', { name: /JSON query/ })).toBeVisible();
+  await page.getByRole('searchbox').fill('');
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Go to a tool' });
+  await dialog.getByRole('combobox').fill('jsonpath');
+  await expect(dialog.getByRole('option').first()).toContainText('JSON query');
+  expect(errors).toEqual([]);
+});
+
 test('text compare shows changes with a second input', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('text-compare');

@@ -5,11 +5,6 @@
   "category": "text",
   "title": "Word counter",
   "summary": "Count words, characters, sentences, lines and paragraphs, and estimate reading time.",
-  "keywords": [
-   "character count",
-   "letter count",
-   "reading time"
-  ],
   "input": "text",
   "output": "summary"
  },
@@ -19,14 +14,6 @@
   "category": "text",
   "title": "Case converter",
   "summary": "Change text to lower, UPPER, Title or Sentence case, or to camelCase, snake_case and kebab-case.",
-  "keywords": [
-   "uppercase",
-   "lowercase",
-   "title case",
-   "camel case",
-   "snake case",
-   "kebab case"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -36,13 +23,6 @@
   "category": "text",
   "title": "Text compare",
   "summary": "Compare two texts and see what was added, removed or changed, line by line, word by word or letter by letter.",
-  "keywords": [
-   "diff",
-   "diff checker",
-   "compare text",
-   "text difference",
-   "compare files"
-  ],
   "input": "text",
   "output": "diff"
  },
@@ -52,12 +32,6 @@
   "category": "text",
   "title": "Find and replace",
   "summary": "Replace every occurrence of a word, phrase or regular expression in text.",
-  "keywords": [
-   "replace text",
-   "search and replace",
-   "regex replace",
-   "substitute"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -67,14 +41,6 @@
   "category": "text",
   "title": "Sort lines",
   "summary": "Sort lines alphabetically or by length, reverse them, remove duplicates, trim spaces and drop empty lines.",
-  "keywords": [
-   "alphabetize",
-   "sort alphabetically",
-   "remove duplicate lines",
-   "dedupe",
-   "unique lines",
-   "reverse lines"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -84,12 +50,6 @@
   "category": "text",
   "title": "Slug generator",
   "summary": "Turn titles into clean URL slugs such as “my-first-post”, one per line.",
-  "keywords": [
-   "url slug",
-   "permalink",
-   "slugify",
-   "seo url"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -99,12 +59,6 @@
   "category": "text",
   "title": "Lorem ipsum generator",
   "summary": "Generate placeholder text: paragraphs, sentences or words of lorem ipsum.",
-  "keywords": [
-   "placeholder text",
-   "dummy text",
-   "filler text",
-   "lipsum"
-  ],
   "input": null,
   "output": "text"
  },
@@ -114,12 +68,6 @@
   "category": "developer",
   "title": "JSON formatter",
   "summary": "Validate, pretty-print or minify JSON, with errors pointing to the line and column.",
-  "keywords": [
-   "json validator",
-   "json beautifier",
-   "json minifier",
-   "pretty print"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -129,13 +77,6 @@
   "category": "developer",
   "title": "JSON validator",
   "summary": "Check whether JSON is valid, with the line and column of any error, and catch duplicate keys and numbers that JavaScript would change.",
-  "keywords": [
-   "json checker",
-   "json lint",
-   "validate json",
-   "json syntax checker",
-   "duplicate keys"
-  ],
   "input": "text",
   "output": "summary"
  },
@@ -145,13 +86,6 @@
   "category": "developer",
   "title": "XML formatter",
   "summary": "Check that XML is well-formed, then pretty-print or minify it, with errors pointing to the line and column.",
-  "keywords": [
-   "xml validator",
-   "xml beautifier",
-   "xml pretty print",
-   "xml minifier",
-   "xml lint"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -161,14 +95,6 @@
   "category": "developer",
   "title": "YAML validator and formatter",
   "summary": "Check YAML for errors and duplicate keys, then re-indent it, keeping comments and every value as written.",
-  "keywords": [
-   "yaml lint",
-   "yaml checker",
-   "yml validator",
-   "yaml formatter",
-   "yaml beautifier",
-   "yaml pretty print"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -178,11 +104,6 @@
   "category": "developer",
   "title": "Base64 encoder and decoder",
   "summary": "Encode text to Base64 or decode Base64 to text, including the URL-safe variant.",
-  "keywords": [
-   "base64 encode",
-   "base64 decode",
-   "base64url"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -192,12 +113,6 @@
   "category": "developer",
   "title": "URL encoder and decoder",
   "summary": "Percent-encode text for a URL, or decode it back.",
-  "keywords": [
-   "percent encoding",
-   "urlencode",
-   "urldecode",
-   "query string"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -207,11 +122,6 @@
   "category": "developer",
   "title": "Regex tester",
   "summary": "Test a JavaScript regular expression and list every match with its position and groups.",
-  "keywords": [
-   "regular expression",
-   "regexp",
-   "pattern matching"
-  ],
   "input": "text",
   "output": "table"
  },
@@ -221,12 +131,6 @@
   "category": "developer",
   "title": "JWT decoder",
   "summary": "Decode a JSON Web Token to read its header, payload and expiry time.",
-  "keywords": [
-   "jwt",
-   "json web token",
-   "decode token",
-   "bearer token"
-  ],
   "input": "text",
   "output": "summary"
  },
@@ -236,13 +140,6 @@
   "category": "developer",
   "title": "UUID generator",
   "summary": "Generate random (version 4) or time-ordered (version 7) UUIDs, one or many at a time.",
-  "keywords": [
-   "guid",
-   "uuid v4",
-   "uuid v7",
-   "random id",
-   "unique id"
-  ],
   "input": null,
   "output": "text"
  },
@@ -252,13 +149,6 @@
   "category": "developer",
   "title": "Number base converter",
   "summary": "Convert whole numbers between decimal, hexadecimal, octal, binary and any base from 2 to 36.",
-  "keywords": [
-   "hex to decimal",
-   "binary to decimal",
-   "decimal to hex",
-   "radix",
-   "base converter"
-  ],
   "input": "text",
   "output": "summary"
  },
@@ -268,13 +158,6 @@
   "category": "data",
   "title": "JSON query",
   "summary": "Pick values out of JSON with a path such as items[*].name, and get JSON back.",
-  "keywords": [
-   "jsonpath",
-   "json path",
-   "extract json",
-   "jq",
-   "json filter"
-  ],
   "input": "json",
   "output": "json"
  },
@@ -284,11 +167,6 @@
   "category": "data",
   "title": "JSON to table",
   "summary": "Turn a JSON list of objects into a table, ready to copy into a spreadsheet or save as CSV.",
-  "keywords": [
-   "json to csv",
-   "json to excel",
-   "json table viewer"
-  ],
   "input": "text",
   "output": "table"
  },
@@ -298,11 +176,6 @@
   "category": "data",
   "title": "CSV viewer",
   "summary": "Read CSV or tab-separated text into a table you can inspect, copy or convert.",
-  "keywords": [
-   "csv parser",
-   "tsv",
-   "csv to table"
-  ],
   "input": "text",
   "output": "table"
  },
@@ -312,13 +185,6 @@
   "category": "data",
   "title": "CSV validator",
   "summary": "Check CSV for unclosed quotes, stray quotes and rows with the wrong number of fields, with every problem listed by line.",
-  "keywords": [
-   "csv checker",
-   "csv lint",
-   "validate csv",
-   "csv format check",
-   "tsv validator"
-  ],
   "input": "text",
   "output": "summary"
  },
@@ -328,12 +194,6 @@
   "category": "data",
   "title": "Filter and sort a table",
   "summary": "Keep the rows that match a condition, sort by a column, and choose which columns to keep.",
-  "keywords": [
-   "csv filter",
-   "sort csv",
-   "select columns",
-   "table query"
-  ],
   "input": "table",
   "output": "table"
  },
@@ -343,9 +203,6 @@
   "category": "data",
   "title": "Table to CSV",
   "summary": "Write a table as CSV text with the delimiter you choose.",
-  "keywords": [
-   "export csv"
-  ],
   "input": "table",
   "output": "text"
  },
@@ -355,9 +212,6 @@
   "category": "data",
   "title": "Table to JSON",
   "summary": "Write a table as a JSON list of objects, one per row.",
-  "keywords": [
-   "csv to json"
-  ],
   "input": "table",
   "output": "text"
  },
@@ -367,11 +221,6 @@
   "category": "data",
   "title": "Table to XML",
   "summary": "Write a table as XML: one element per row, one child element per column.",
-  "keywords": [
-   "csv to xml",
-   "spreadsheet to xml",
-   "export xml"
-  ],
   "input": "table",
   "output": "text"
  },
@@ -381,11 +230,6 @@
   "category": "data",
   "title": "YAML to JSON",
   "summary": "Convert YAML (Kubernetes manifests, CI configs, front matter) to JSON, with errors pointing to the line.",
-  "keywords": [
-   "yml to json",
-   "yaml parser",
-   "yaml converter"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -395,10 +239,6 @@
   "category": "data",
   "title": "JSON to YAML",
   "summary": "Convert JSON to readable YAML.",
-  "keywords": [
-   "json to yml",
-   "yaml converter"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -408,11 +248,6 @@
   "category": "data",
   "title": "XML to JSON",
   "summary": "Convert XML to JSON: attributes become “@name” keys, and repeated elements become lists.",
-  "keywords": [
-   "xml parser",
-   "xml converter",
-   "xml to json online"
-  ],
   "input": "text",
   "output": "json"
  },
@@ -422,10 +257,6 @@
   "category": "data",
   "title": "JSON to XML",
   "summary": "Convert JSON to indented XML, with “@name” keys as attributes.",
-  "keywords": [
-   "json to xml online",
-   "xml builder"
-  ],
   "input": "json",
   "output": "text"
  },
@@ -435,12 +266,6 @@
   "category": "math",
   "title": "Calculator",
   "summary": "A scientific calculator you type into: one calculation per line, with variables, functions and percentages.",
-  "keywords": [
-   "scientific calculator",
-   "math expression",
-   "online calculator",
-   "evaluate"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -450,14 +275,6 @@
   "category": "math",
   "title": "Percentage calculator",
   "summary": "Work out X% of Y, what percentage X is of Y, the percentage change between two numbers, or add and subtract a percentage.",
-  "keywords": [
-   "percent",
-   "percent change",
-   "percent increase",
-   "discount",
-   "tax",
-   "tip"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -467,14 +284,6 @@
   "category": "math",
   "title": "Statistics calculator",
   "summary": "Paste numbers to get the mean, median, mode, standard deviation, variance, quartiles and range.",
-  "keywords": [
-   "mean",
-   "median",
-   "mode",
-   "standard deviation",
-   "average",
-   "variance"
-  ],
   "input": "text",
   "output": "summary"
  },
@@ -484,13 +293,6 @@
   "category": "datetime",
   "title": "Date difference",
   "summary": "Count the years, months, weeks, days and weekdays between two dates.",
-  "keywords": [
-   "days between dates",
-   "date calculator",
-   "how many days",
-   "age calculator",
-   "business days"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -500,13 +302,6 @@
   "category": "datetime",
   "title": "Time zone converter",
   "summary": "Convert a date and time from one time zone to another, with daylight saving time handled.",
-  "keywords": [
-   "timezone converter",
-   "time difference",
-   "utc converter",
-   "meeting planner",
-   "world clock"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -516,13 +311,6 @@
   "category": "datetime",
   "title": "Unix timestamp converter",
   "summary": "Turn a Unix timestamp into a readable date, or a date into a timestamp, in any time zone.",
-  "keywords": [
-   "epoch converter",
-   "unix time",
-   "timestamp to date",
-   "date to timestamp",
-   "epoch"
-  ],
   "input": "text",
   "output": "summary"
  },
@@ -532,12 +320,6 @@
   "category": "units",
   "title": "Length converter",
   "summary": "Convert between metres, kilometres, inches, feet, yards, miles and nautical miles.",
-  "keywords": [
-   "inches to cm",
-   "feet to metres",
-   "miles to km",
-   "unit converter"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -547,12 +329,6 @@
   "category": "units",
   "title": "Weight converter",
   "summary": "Convert between grams, kilograms, tonnes, ounces, pounds, stones and tons.",
-  "keywords": [
-   "kg to lbs",
-   "pounds to kg",
-   "mass converter",
-   "grams to ounces"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -562,12 +338,6 @@
   "category": "units",
   "title": "Volume converter",
   "summary": "Convert between millilitres, litres, cups, fluid ounces, pints, gallons and cubic units.",
-  "keywords": [
-   "litres to gallons",
-   "cups to ml",
-   "fluid ounces",
-   "liquid volume"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -577,12 +347,6 @@
   "category": "units",
   "title": "Area converter",
   "summary": "Convert between square metres, hectares, square feet, acres and square miles.",
-  "keywords": [
-   "square feet to square metres",
-   "acres to hectares",
-   "sq ft",
-   "land area"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -592,12 +356,6 @@
   "category": "units",
   "title": "Temperature converter",
   "summary": "Convert between Celsius, Fahrenheit, Kelvin and Rankine.",
-  "keywords": [
-   "celsius to fahrenheit",
-   "fahrenheit to celsius",
-   "kelvin",
-   "c to f"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -607,12 +365,6 @@
   "category": "units",
   "title": "Speed converter",
   "summary": "Convert between km/h, mph, metres per second, knots and feet per second.",
-  "keywords": [
-   "km/h to mph",
-   "mph to kmh",
-   "knots",
-   "velocity"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -622,13 +374,6 @@
   "category": "units",
   "title": "Pressure converter",
   "summary": "Convert between pascals, bar, atmospheres, psi, mmHg and inHg.",
-  "keywords": [
-   "psi to bar",
-   "bar to psi",
-   "kpa",
-   "tyre pressure",
-   "atm"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -638,12 +383,6 @@
   "category": "units",
   "title": "Energy converter",
   "summary": "Convert between joules, calories, kilocalories, kilowatt-hours, BTU and electronvolts.",
-  "keywords": [
-   "kcal to kj",
-   "calories to joules",
-   "kwh",
-   "btu"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -653,12 +392,6 @@
   "category": "units",
   "title": "Time duration converter",
   "summary": "Convert between milliseconds, seconds, minutes, hours, days, weeks, months and years.",
-  "keywords": [
-   "seconds to hours",
-   "minutes to hours",
-   "days to weeks",
-   "time converter"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -668,13 +401,6 @@
   "category": "units",
   "title": "Data size converter",
   "summary": "Convert between bits, bytes, kilobytes, megabytes, gigabytes and their binary counterparts (KiB, MiB, GiB).",
-  "keywords": [
-   "mb to gb",
-   "gb to mb",
-   "bytes",
-   "mebibytes",
-   "storage size"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -684,15 +410,6 @@
   "category": "color",
   "title": "Colour converter",
   "summary": "Convert colours between HEX, RGB, HSL and OKLCH, and see their contrast with white and black.",
-  "keywords": [
-   "hex to rgb",
-   "rgb to hex",
-   "hsl",
-   "oklch",
-   "colour picker",
-   "color picker",
-   "color converter"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -702,17 +419,6 @@
   "category": "color",
   "title": "Colour palette generator",
   "summary": "Build a 50–950 shade scale or a colour harmony (complementary, triadic and more) from one colour, with the text colour each shade needs.",
-  "keywords": [
-   "colour scheme",
-   "color scheme",
-   "color palette",
-   "shades",
-   "tints",
-   "tailwind palette",
-   "complementary colours",
-   "complementary colors",
-   "oklch"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -722,13 +428,6 @@
   "category": "color",
   "title": "Contrast checker",
   "summary": "Check the contrast ratio of two colours against the WCAG 2.2 AA and AAA requirements.",
-  "keywords": [
-   "wcag",
-   "accessibility",
-   "colour contrast",
-   "color contrast",
-   "a11y"
-  ],
   "input": null,
   "output": "summary"
  },
@@ -738,14 +437,6 @@
   "category": "security",
   "title": "Hash generator",
   "summary": "Compute the SHA-256, SHA-384, SHA-512, SHA-1 or MD5 hash of text.",
-  "keywords": [
-   "sha256",
-   "sha512",
-   "sha1",
-   "md5",
-   "checksum",
-   "digest"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -755,12 +446,6 @@
   "category": "security",
   "title": "HMAC generator",
   "summary": "Compute an HMAC signature of text with a secret key, using SHA-256, SHA-384, SHA-512 or SHA-1.",
-  "keywords": [
-   "hmac sha256",
-   "webhook signature",
-   "message authentication",
-   "signature"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -770,11 +455,6 @@
   "category": "security",
   "title": "Password generator",
   "summary": "Generate a strong random password with the characters you choose.",
-  "keywords": [
-   "random password",
-   "strong password",
-   "passphrase"
-  ],
   "input": null,
   "output": "text"
  },
@@ -784,12 +464,6 @@
   "category": "security",
   "title": "Passphrase generator",
   "summary": "Generate a strong, memorable passphrase of random words, such as “ladle-tumble-reverse-oasis-spotty-fernlike”.",
-  "keywords": [
-   "diceware",
-   "eff wordlist",
-   "memorable password",
-   "xkcd password"
-  ],
   "input": null,
   "output": "text"
  },
@@ -799,13 +473,6 @@
   "category": "security",
   "title": "Password hash generator",
   "summary": "Hash a password with Argon2id or bcrypt, or check a password against an existing hash.",
-  "keywords": [
-   "argon2",
-   "bcrypt",
-   "password hashing",
-   "hash password",
-   "verify password hash"
-  ],
   "input": "text",
   "output": "text"
  },
@@ -815,13 +482,6 @@
   "category": "images",
   "title": "Image info",
   "summary": "See an image’s real format, dimensions, aspect ratio and details such as bit depth, animation and EXIF orientation.",
-  "keywords": [
-   "image size",
-   "image dimensions",
-   "photo resolution",
-   "file type",
-   "exif orientation"
-  ],
   "input": "bytes",
   "output": "summary"
  },
@@ -831,13 +491,6 @@
   "category": "images",
   "title": "Image to Base64",
   "summary": "Turn an image into a Base64 data URL, ready for CSS, HTML or JSON.",
-  "keywords": [
-   "data uri",
-   "data url",
-   "base64 image",
-   "inline image",
-   "css background base64"
-  ],
   "input": "bytes",
   "output": "text"
  },
@@ -847,11 +500,6 @@
   "category": "images",
   "title": "Base64 to image",
   "summary": "Turn a Base64 string or data URL back into an image you can see and download.",
-  "keywords": [
-   "base64 decoder image",
-   "data uri to image",
-   "decode base64 image"
-  ],
   "input": "text",
   "output": "bytes"
  },
@@ -861,11 +509,6 @@
   "category": "data",
   "title": "CSV to JSON",
   "summary": "Convert CSV (or tab-separated text) to a JSON list of objects, one per row.",
-  "keywords": [
-   "csv to json converter",
-   "tsv to json",
-   "spreadsheet to json"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -895,11 +538,6 @@
   "category": "data",
   "title": "JSON to CSV",
   "summary": "Convert a JSON list of objects to CSV, ready for a spreadsheet.",
-  "keywords": [
-   "json to csv converter",
-   "json to excel",
-   "json to spreadsheet"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -926,11 +564,6 @@
   "category": "data",
   "title": "XML to CSV",
   "summary": "Turn the repeated records in an XML document into CSV rows.",
-  "keywords": [
-   "xml to excel",
-   "xml to spreadsheet",
-   "xml converter"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -969,10 +602,6 @@
   "category": "data",
   "title": "YAML to CSV",
   "summary": "Convert a YAML list of records to CSV.",
-  "keywords": [
-   "yml to csv",
-   "yaml to spreadsheet"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -1005,10 +634,6 @@
   "category": "data",
   "title": "XML to YAML",
   "summary": "Convert XML to readable YAML, with attributes as “@name” keys.",
-  "keywords": [
-   "xml to yml",
-   "xml converter"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -1037,11 +662,6 @@
   "category": "data",
   "title": "CSV to XML",
   "summary": "Convert CSV (or tab-separated text) to XML, with one element per row.",
-  "keywords": [
-   "csv to xml converter",
-   "tsv to xml",
-   "spreadsheet to xml"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -1073,11 +693,6 @@
   "category": "data",
   "title": "CSV to YAML",
   "summary": "Convert CSV (or tab-separated text) to a YAML list, one mapping per row.",
-  "keywords": [
-   "csv to yml",
-   "csv to yaml converter",
-   "spreadsheet to yaml"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -1113,11 +728,6 @@
   "category": "text",
   "title": "Extract email addresses",
   "summary": "Find every email address in a block of text and list each one once.",
-  "keywords": [
-   "email extractor",
-   "find emails",
-   "pull emails from text"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {
@@ -1174,11 +784,6 @@
   "category": "text",
   "title": "Extract URLs",
   "summary": "Find every web address (http and https) in a block of text and list each one once.",
-  "keywords": [
-   "link extractor",
-   "find links",
-   "url extractor"
-  ],
   "input": "text",
   "output": "text",
   "recipe": {

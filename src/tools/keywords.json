@@ -1,0 +1,397 @@
+{
+ "text.word-count": [
+  "character count",
+  "letter count",
+  "reading time"
+ ],
+ "text.case": [
+  "uppercase",
+  "lowercase",
+  "title case",
+  "camel case",
+  "snake case",
+  "kebab case"
+ ],
+ "text.diff": [
+  "diff",
+  "diff checker",
+  "compare text",
+  "text difference",
+  "compare files"
+ ],
+ "text.replace": [
+  "replace text",
+  "search and replace",
+  "regex replace",
+  "substitute"
+ ],
+ "text.lines": [
+  "alphabetize",
+  "sort alphabetically",
+  "remove duplicate lines",
+  "dedupe",
+  "unique lines",
+  "reverse lines"
+ ],
+ "text.slug": [
+  "url slug",
+  "permalink",
+  "slugify",
+  "seo url"
+ ],
+ "text.lorem": [
+  "placeholder text",
+  "dummy text",
+  "filler text",
+  "lipsum"
+ ],
+ "developer.json-format": [
+  "json validator",
+  "json beautifier",
+  "json minifier",
+  "pretty print"
+ ],
+ "developer.json-validate": [
+  "json checker",
+  "json lint",
+  "validate json",
+  "json syntax checker",
+  "duplicate keys"
+ ],
+ "developer.xml-format": [
+  "xml validator",
+  "xml beautifier",
+  "xml pretty print",
+  "xml minifier",
+  "xml lint"
+ ],
+ "developer.yaml-format": [
+  "yaml lint",
+  "yaml checker",
+  "yml validator",
+  "yaml formatter",
+  "yaml beautifier",
+  "yaml pretty print"
+ ],
+ "developer.base64": [
+  "base64 encode",
+  "base64 decode",
+  "base64url"
+ ],
+ "developer.url-encode": [
+  "percent encoding",
+  "urlencode",
+  "urldecode",
+  "query string"
+ ],
+ "developer.regex": [
+  "regular expression",
+  "regexp",
+  "pattern matching"
+ ],
+ "developer.jwt": [
+  "jwt",
+  "json web token",
+  "decode token",
+  "bearer token"
+ ],
+ "developer.uuid": [
+  "guid",
+  "uuid v4",
+  "uuid v7",
+  "random id",
+  "unique id"
+ ],
+ "developer.number-base": [
+  "hex to decimal",
+  "binary to decimal",
+  "decimal to hex",
+  "radix",
+  "base converter"
+ ],
+ "data.json-query": [
+  "jsonpath",
+  "json path",
+  "extract json",
+  "jq",
+  "json filter"
+ ],
+ "data.json-to-table": [
+  "json to csv",
+  "json to excel",
+  "json table viewer"
+ ],
+ "data.csv-to-table": [
+  "csv parser",
+  "tsv",
+  "csv to table"
+ ],
+ "data.csv-validate": [
+  "csv checker",
+  "csv lint",
+  "validate csv",
+  "csv format check",
+  "tsv validator"
+ ],
+ "data.table-query": [
+  "csv filter",
+  "sort csv",
+  "select columns",
+  "table query"
+ ],
+ "data.table-to-csv": [
+  "export csv"
+ ],
+ "data.table-to-json": [
+  "csv to json"
+ ],
+ "data.table-to-xml": [
+  "csv to xml",
+  "spreadsheet to xml",
+  "export xml"
+ ],
+ "data.yaml-to-json": [
+  "yml to json",
+  "yaml parser",
+  "yaml converter"
+ ],
+ "data.json-to-yaml": [
+  "json to yml",
+  "yaml converter"
+ ],
+ "data.xml-to-json": [
+  "xml parser",
+  "xml converter",
+  "xml to json online"
+ ],
+ "data.json-to-xml": [
+  "json to xml online",
+  "xml builder"
+ ],
+ "math.calculator": [
+  "scientific calculator",
+  "math expression",
+  "online calculator",
+  "evaluate"
+ ],
+ "math.percentage": [
+  "percent",
+  "percent change",
+  "percent increase",
+  "discount",
+  "tax",
+  "tip"
+ ],
+ "math.statistics": [
+  "mean",
+  "median",
+  "mode",
+  "standard deviation",
+  "average",
+  "variance"
+ ],
+ "datetime.difference": [
+  "days between dates",
+  "date calculator",
+  "how many days",
+  "age calculator",
+  "business days"
+ ],
+ "datetime.timezone": [
+  "timezone converter",
+  "time difference",
+  "utc converter",
+  "meeting planner",
+  "world clock"
+ ],
+ "datetime.timestamp": [
+  "epoch converter",
+  "unix time",
+  "timestamp to date",
+  "date to timestamp",
+  "epoch"
+ ],
+ "units.length": [
+  "inches to cm",
+  "feet to metres",
+  "miles to km",
+  "unit converter"
+ ],
+ "units.weight": [
+  "kg to lbs",
+  "pounds to kg",
+  "mass converter",
+  "grams to ounces"
+ ],
+ "units.volume": [
+  "litres to gallons",
+  "cups to ml",
+  "fluid ounces",
+  "liquid volume"
+ ],
+ "units.area": [
+  "square feet to square metres",
+  "acres to hectares",
+  "sq ft",
+  "land area"
+ ],
+ "units.temperature": [
+  "celsius to fahrenheit",
+  "fahrenheit to celsius",
+  "kelvin",
+  "c to f"
+ ],
+ "units.speed": [
+  "km/h to mph",
+  "mph to kmh",
+  "knots",
+  "velocity"
+ ],
+ "units.pressure": [
+  "psi to bar",
+  "bar to psi",
+  "kpa",
+  "tyre pressure",
+  "atm"
+ ],
+ "units.energy": [
+  "kcal to kj",
+  "calories to joules",
+  "kwh",
+  "btu"
+ ],
+ "units.duration": [
+  "seconds to hours",
+  "minutes to hours",
+  "days to weeks",
+  "time converter"
+ ],
+ "units.data-size": [
+  "mb to gb",
+  "gb to mb",
+  "bytes",
+  "mebibytes",
+  "storage size"
+ ],
+ "color.convert": [
+  "hex to rgb",
+  "rgb to hex",
+  "hsl",
+  "oklch",
+  "colour picker",
+  "color picker",
+  "color converter"
+ ],
+ "color.palette": [
+  "colour scheme",
+  "color scheme",
+  "color palette",
+  "shades",
+  "tints",
+  "tailwind palette",
+  "complementary colours",
+  "complementary colors",
+  "oklch"
+ ],
+ "color.contrast": [
+  "wcag",
+  "accessibility",
+  "colour contrast",
+  "color contrast",
+  "a11y"
+ ],
+ "security.hash": [
+  "sha256",
+  "sha512",
+  "sha1",
+  "md5",
+  "checksum",
+  "digest"
+ ],
+ "security.hmac": [
+  "hmac sha256",
+  "webhook signature",
+  "message authentication",
+  "signature"
+ ],
+ "security.password": [
+  "random password",
+  "strong password",
+  "passphrase"
+ ],
+ "security.passphrase": [
+  "diceware",
+  "eff wordlist",
+  "memorable password",
+  "xkcd password"
+ ],
+ "security.password-hash": [
+  "argon2",
+  "bcrypt",
+  "password hashing",
+  "hash password",
+  "verify password hash"
+ ],
+ "images.info": [
+  "image size",
+  "image dimensions",
+  "photo resolution",
+  "file type",
+  "exif orientation"
+ ],
+ "images.to-base64": [
+  "data uri",
+  "data url",
+  "base64 image",
+  "inline image",
+  "css background base64"
+ ],
+ "images.from-base64": [
+  "base64 decoder image",
+  "data uri to image",
+  "decode base64 image"
+ ],
+ "data.csv-to-json": [
+  "csv to json converter",
+  "tsv to json",
+  "spreadsheet to json"
+ ],
+ "data.json-to-csv": [
+  "json to csv converter",
+  "json to excel",
+  "json to spreadsheet"
+ ],
+ "data.xml-to-csv": [
+  "xml to excel",
+  "xml to spreadsheet",
+  "xml converter"
+ ],
+ "data.yaml-to-csv": [
+  "yml to csv",
+  "yaml to spreadsheet"
+ ],
+ "data.xml-to-yaml": [
+  "xml to yml",
+  "xml converter"
+ ],
+ "data.csv-to-xml": [
+  "csv to xml converter",
+  "tsv to xml",
+  "spreadsheet to xml"
+ ],
+ "data.csv-to-yaml": [
+  "csv to yml",
+  "csv to yaml converter",
+  "spreadsheet to yaml"
+ ],
+ "text.extract-email-addresses": [
+  "email extractor",
+  "find emails",
+  "pull emails from text"
+ ],
+ "text.extract-urls": [
+  "link extractor",
+  "find links",
+  "url extractor"
+ ]
+}

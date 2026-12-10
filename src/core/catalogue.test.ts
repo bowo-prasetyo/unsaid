@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import catalogue from '../tools/catalogue.json';
+import keywords from '../tools/keywords.json';
 import { createRegistry, TOOLS_BY_CATEGORY } from '../tools';
 import { fromText, jsonAsText } from '../tools/adapters';
-import { catalogueEntries } from '../tools/recipe-entries';
+import { catalogueFiles } from '../tools/recipe-entries';
 import { RECIPES } from '../tools/recipes';
 import { runSteps } from './pipeline';
 import { CATEGORY_LOADERS } from '../tools/load';
@@ -10,7 +11,9 @@ import { Catalogue } from './registry';
 
 describe('catalogue', () => {
   it('is up to date with the tool definitions (run node scripts/make-catalogue.mjs)', () => {
-    expect(catalogue).toEqual(JSON.parse(JSON.stringify(catalogueEntries())));
+    const files = JSON.parse(JSON.stringify(catalogueFiles()));
+    expect(catalogue).toEqual(files.catalogue);
+    expect(keywords).toEqual(files.keywords);
   });
 
   it('is valid on its own', () => {

@@ -4,6 +4,7 @@ import { categoryTitle } from './meta';
 import { useLanguage, useT } from '../i18n/i18n';
 import { toolSummary, toolTitle } from '../i18n/toolText';
 import { catalogue } from './registry';
+import { useKeywords } from './useKeywords';
 import { homePath, libraryPath, licencesPath, navigate, toolPath, workflowPath } from './router';
 import { useLibrary } from './storage';
 
@@ -34,6 +35,8 @@ export default function PaletteDialog({ request }: { request: number }) {
   const [active, setActive] = useState(0);
   const { library } = useLibrary();
   const id = useId();
+  // The palette is for searching, so its keywords load as soon as it is opened.
+  const keywords = useKeywords(true);
 
   const items = useMemo<Item[]>(() => {
     const pages = PAGES.map<Item>((p) => ({ key: p.key, label: t(p.label), detail: t('palette.page'), href: p.href }));
@@ -54,7 +57,7 @@ export default function PaletteDialog({ request }: { request: number }) {
       .map<Item>((w) => ({ key: `wf:${w.id}`, label: w.name, detail: t('palette.savedWorkflow'), href: workflowPath(`${encodeFragment(w.document)}&saved=${encodeURIComponent(w.id)}`) }));
     const matching = pages.filter((p) => p.label.toLowerCase().includes(q));
     return [...catalogue.search(q, (e) => [toolTitle(e), toolSummary(e)]).map(tool), ...workflows, ...matching].slice(0, MAX_ITEMS);
-  }, [query, library, lang]);
+  }, [query, library, lang, keywords]);
 
   const open = () => {
     setQuery('');
