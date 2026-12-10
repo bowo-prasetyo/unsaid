@@ -1,5 +1,6 @@
 import { tm } from '../i18n/messages';
 import { defineTool, ToolError } from '../core/types';
+import { verdictFromTones } from './verdict';
 
 /** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
 const impl = () => import('./impl/developer');
@@ -31,8 +32,31 @@ export const jsonFormatter = defineTool({
     },
     { key: 'sortKeys', type: 'boolean', label: 'Sort keys', default: false },
   ],
-  verdict: () => tm('tools.code.developer.validJson', 'Valid JSON.'),
+  verdict: () => ({ ok: true, text: tm('tools.code.developer.validJson', 'Valid JSON.') }),
   run: async (text, params) => (await impl()).formatJson(text, indentText(params.indent), params.sortKeys === true),
+});
+
+export const jsonValidator = defineTool({
+  id: 'developer.json-validate',
+  slug: 'json-validator',
+  category: 'developer',
+  title: 'JSON validator',
+  summary: 'Check whether JSON is valid, with the line and column of any error, and catch duplicate keys and numbers that JavaScript would change.',
+  about:
+    'Checks JSON against RFC 8259, the JSON standard. An error names what is wrong and where, in the same words in every browser: comments, trailing commas and single quotes are not JSON. Valid JSON is described (what is at the top level, how deeply it nests, how many values of each kind) and checked for what is valid but read differently by different software. Duplicate keys: JSON allows them, but most parsers keep the last value, some the first, and some refuse the JSON. Numbers that JavaScript would change: JSON.parse keeps about 16 significant digits, so 12345678901234567890 becomes 12345678901234567000. Strings that are not valid Unicode, such as half of a surrogate pair written as \\uD800. And a byte order mark at the start, which some parsers refuse. Locations are written as paths such as $.items[0].id. To pretty-print or minify JSON, use the JSON formatter.',
+  keywords: ['json checker', 'json lint', 'validate json', 'json syntax checker', 'duplicate keys'],
+  input: 'text',
+  output: 'summary',
+  inputLabel: 'JSON',
+  example: '{"id": 12345678901234567890, "name": "Ada", "name": "Ada Lovelace", "price": 1.50, "tags": ["math", "engines"]}',
+  params: [],
+  verdict: (items) =>
+    verdictFromTones(items, {
+      valid: () => tm('tools.code.developer.validJson', 'Valid JSON.'),
+      warnings: () => tm('tools.code.developer.validJsonWarnings', 'Valid JSON, with warnings below.'),
+      invalid: () => tm('tools.code.developer.invalidJson', 'Not valid JSON.'),
+    }),
+  run: async (text) => (await import('./impl/validate')).checkJson(text),
 });
 
 /** The indentation setting of the formatters as text: spaces, a tab, or nothing to minify. */
@@ -67,7 +91,7 @@ export const xmlFormatter = defineTool({
     },
     { key: 'removeComments', type: 'boolean', label: 'Remove comments', default: false },
   ],
-  verdict: () => tm('tools.code.developer.wellFormedXml', 'Well-formed XML.'),
+  verdict: () => ({ ok: true, text: tm('tools.code.developer.wellFormedXml', 'Well-formed XML.') }),
   run: async (text, params) => (await import('./impl/xmlformat')).formatXml(text, { indent: indentText(params.indent), removeComments: params.removeComments === true }),
 });
 
@@ -105,7 +129,7 @@ export const yamlValidator = defineTool({
       help: 'For PyYAML, Go’s yaml.v2 and other tools that read YAML 1.1: quotes yes, no, on, off, 1:30 and dates, and writes 010 as 10.',
     },
   ],
-  verdict: () => tm('tools.code.developer.validYaml', 'Valid YAML.'),
+  verdict: () => ({ ok: true, text: tm('tools.code.developer.validYaml', 'Valid YAML.') }),
   run: async (text, params) =>
     (await import('./impl/yaml')).formatYaml(text, {
       indent: Number(params.indent),
@@ -300,4 +324,4 @@ export const numberBaseConverter = defineTool({
 });
 
 /** This category's tools, in catalogue order. */
-export default [jsonFormatter, xmlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];
+export default [jsonFormatter, jsonValidator, xmlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];

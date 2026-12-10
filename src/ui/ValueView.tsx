@@ -214,7 +214,7 @@ function SummaryView({ items, label }: { items: readonly SummaryItem[]; label: s
         {items.map((item, i) => {
           const done = copied?.index === i && copied.ok;
           return (
-            <div key={item.label} className={item.code ? 'summary-code' : undefined}>
+            <div key={item.label} className={item.code ? 'summary-code' : item.prose ? 'summary-prose' : undefined}>
               <dt>{item.label}</dt>
               <dd>
                 <span className="summary-value">

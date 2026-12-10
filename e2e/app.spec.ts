@@ -79,6 +79,37 @@ test('YAML validator keeps values as written, and can make them mean the same to
   expect(errors).toEqual([]);
 });
 
+test('CSV validator lists every problem by line, and says the CSV is not valid', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('csv-validator');
+  const input = page.getByRole('textbox', { name: 'CSV', exact: true });
+  await input.fill('id,name\n1,Ada\n2,"Grace\n3\n');
+  await expect(page.locator('p.verdict.fail')).toHaveText('✗ Not valid CSV: see the problems below.');
+  await expect(page.getByRole('status').filter({ hasText: 'Not valid CSV' })).toHaveCount(1);
+  const result = page.getByLabel('CSV validator result');
+  await expect(result).toContainText('Line 3');
+  await expect(result).toContainText('A quoted field starts at column 3 and is never closed');
+  await input.fill('id,name\n1,Ada\n');
+  await expect(page.locator('p.verdict')).toHaveText('✓ Valid CSV.');
+  await expect(result).toContainText('Data rows1');
+  expect(errors).toEqual([]);
+});
+
+test('JSON validator warns about what parsers read differently, and points to syntax errors', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('json-validator');
+  const input = page.getByRole('textbox', { name: 'JSON', exact: true });
+  await input.fill('{"id": 12345678901234567890, "a": 1, "a": 2}');
+  await expect(page.locator('p.verdict')).toHaveText('✓ Valid JSON, with warnings below.');
+  const result = page.getByLabel('JSON validator result');
+  await expect(result).toContainText('“a” 2 times in $');
+  await expect(result).toContainText('12345678901234567890 at $.id is read as 12345678901234567000');
+  await input.fill('{"a": 1,}');
+  await expect(page.locator('p.error')).toContainText('trailing comma before "}" at line 1, column 9');
+  await expect(page.locator('p.verdict')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('regex tester runs in a worker and stops catastrophic patterns', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('regex-tester');
@@ -178,12 +209,12 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const path of ['./', 'json-formatter', 'xml-formatter', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
+for (const path of ['./', 'json-formatter', 'xml-formatter', 'csv-validator', 'json-validator', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
   for (const scheme of ['light', 'dark'] as const) {
     test(`${path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);
-      if (path === 'json-formatter' || path === 'xml-formatter') await page.getByRole('button', { name: 'Try an example' }).click();
+      if (['json-formatter', 'xml-formatter', 'csv-validator', 'json-validator'].includes(path)) await page.getByRole('button', { name: 'Try an example' }).click();
       if (path === 'workflow') await page.getByRole('button', { name: 'CSV → JSON' }).click();
       await page.waitForTimeout(300);
       await expectAccessible(page);

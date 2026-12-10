@@ -224,6 +224,12 @@
           }
         }
       },
+      "json-validate": {
+        "title": "JSON 検証",
+        "summary": "JSON が有効かどうかを確認します。エラーは行と列で示し、重複キーや JavaScript で値が変わる数値も見つけます。",
+        "about": "JSON の標準である RFC 8259 に照らして確認します。エラーは、何がどこで間違っているかを、どのブラウザーでも同じ言葉で示します。コメント、末尾のカンマ、一重引用符は JSON ではありません。有効な JSON については、トップレベルが何か、どれだけ深く入れ子になっているか、種類ごとの値の数を示し、有効でもソフトウェアによって読み方が違うものを確認します。重複キー：JSON では許されますが、多くのパーサーは最後の値を、一部は最初の値を使い、一部は JSON を拒否します。JavaScript で変わる数値：JSON.parse は有効数字を約 16 桁しか保たないので、12345678901234567890 は 12345678901234567000 になります。\\uD800 のように書かれたサロゲートペアの片方など、有効な Unicode でない文字列。そして先頭のバイトオーダーマーク（一部のパーサーは拒否します）。場所は $.items[0].id のようなパスで示します。JSON を整形または圧縮するには JSON 整形を使ってください。",
+        "inputLabel": "JSON"
+      },
       "xml-format": {
         "title": "XML 整形",
         "summary": "XML が整形式かどうかを確認し、整形または圧縮します。エラーは行と列で示します。",
@@ -401,6 +407,27 @@
         "title": "CSV ビューアー",
         "summary": "CSV やタブ区切りのテキストを表として読み込み、確認、コピー、変換できるようにします。",
         "about": "引用符で囲んだフィールド、引用符の中の引用符、フィールド内の改行を扱えます（RFC 4180）。区切り文字は、指定しない限り最初の数行から判定します。値はすべてテキストのままなので、00123 のようなコードも先頭のゼロが残ります。",
+        "inputLabel": "CSV",
+        "params": {
+          "delimiter": {
+            "label": "区切り文字",
+            "options": {
+              "auto": "自動判定",
+              "comma": "カンマ（ , ）",
+              "semicolon": "セミコロン（ ; ）",
+              "tab": "タブ",
+              "pipe": "縦線（ | ）"
+            }
+          },
+          "header": {
+            "label": "1 行目は見出し"
+          }
+        }
+      },
+      "csv-validate": {
+        "title": "CSV 検証",
+        "summary": "閉じていない引用符、余分な引用符、フィールド数の合わない行を確認し、問題をすべて行ごとに示します。",
+        "about": "RFC 4180 のとおりに CSV を厳密に読み、最初の問題で止まらずに、すべての問題を行とともに示します。閉じられていない引用符付きフィールド、閉じ引用符の後のテキスト、引用符で始まらないフィールド内の引用符、開き引用符の前の空白、見出し（または 1 行目）とフィールド数が違う行です。フィールド数の違いは、その行が始まる行で示します。有効でもツールによって読み方が違うものも警告します。空行、バイトオーダーマーク、混在した改行コード、空または重複した列名、値の前後の空白です。引用符付きフィールド内の改行は使えます。区切り文字は、指定しない限り最初の数行から判定します。データを表で見るには、同じテキストを寛容に読む CSV ビューアーを使ってください。",
         "inputLabel": "CSV",
         "params": {
           "delimiter": {
@@ -1427,7 +1454,9 @@
         "bits": "{{bits}} ビット",
         "validJson": "有効な JSON です。",
         "wellFormedXml": "整形式の XML です。",
-        "validYaml": "有効な YAML です。"
+        "validYaml": "有効な YAML です。",
+        "validJsonWarnings": "有効な JSON です。下に警告があります。",
+        "invalidJson": "有効な JSON ではありません。"
       },
       "calc": {
         "factorialWhole": "階乗には 0 以上の整数が必要です",
@@ -1453,7 +1482,10 @@
         "notNumber": "「{{text}}」は数値ではないので、{{operator}} で比較できません。",
         "unknownCondition": "「{{operator}}」は不明な条件です。",
         "sort": "並べ替え",
-        "columns": "列"
+        "columns": "列",
+        "validCsv": "有効な CSV です。",
+        "validCsvWarnings": "有効な CSV です。下に警告があります。",
+        "invalidCsv": "有効な CSV ではありません。下の問題を確認してください。"
       },
       "datetime": {
         "years_other": "{{n}} 年",
@@ -1691,6 +1723,65 @@
       "units": {
         "unknownUnit": "「{{unit}}」は不明な単位です。",
         "belowAbsoluteZero": "{{value}} {{symbol}} は絶対零度（0 K）より低いので、ありえません。"
+      },
+      "validate": {
+        "error": "エラー",
+        "warning": "警告",
+        "comma": "カンマ（ , ）",
+        "semicolon": "セミコロン（ ; ）",
+        "tab": "タブ",
+        "pipe": "縦線（ | ）",
+        "enterSomeCsv": "CSV を入力してください。",
+        "blankLine": "空行です。多くのリーダーは飛ばしますが、空のフィールド 1 つの行として読むものもあります。",
+        "unclosed": "{{column}} 文字目から始まる引用符付きフィールドが閉じられていないので、残りのテキストはすべてその一部として読まれます。",
+        "afterQuote": "閉じ引用符の後、{{column}} 文字目にテキストがあります。引用符付きフィールド内の引用符は 2 つ重ねて（\"\"）書きます。",
+        "spaceBeforeQuote": "{{column}} 文字目の開き引用符の前に空白があるので、引用符が値の一部として読まれます。",
+        "quoteInField": "引用符で始まらないフィールドの {{column}} 文字目に引用符があります。フィールド全体を引用符で囲み、引用符は 2 つ重ねて（\"\"）書いてください。",
+        "fieldsHeader_other": "フィールドが {{count}} 個ありますが、見出しは {{expected}} 個です。",
+        "fieldsFirst_other": "フィールドが {{count}} 個ありますが、1 行目は {{expected}} 個です。",
+        "delimiter": "区切り文字",
+        "detected": "{{name}}（自動判定）",
+        "columns": "列",
+        "rows": "データ行",
+        "lineEndings": "改行コード",
+        "mixedEndings": "混在：{{counts}}。多くのリーダーはどれでも受け付けますが、混在しているのは、別々のファイルから行を貼り合わせたためであることが多いです。",
+        "crlf": "CRLF（Windows。RFC 4180 のとおり）",
+        "lf": "LF（Unix と macOS）",
+        "cr": "CR（旧 Mac OS）",
+        "bomLabel": "バイトオーダーマーク",
+        "csvBom": "テキストがバイトオーダーマークで始まっています。Excel はこれを書き出しますが、1 列目の名前の一部として読むツールもあります。",
+        "emptyName": "{{column}} 列目に名前がありません。",
+        "duplicateName": "「{{name}}」は {{columns}} 列目の名前です。",
+        "headerLabel": "見出し",
+        "spacesLabel": "値の前後の空白",
+        "spaces_other": "{{count}} 個の値が空白で始まるか終わっています（最初は {{line}} 行目）。空白は値の一部として残りますが、取り除くツールもあります。",
+        "line": "{{line}} 行目",
+        "moreLabel": "ほかの行",
+        "more_other": "ほかに {{count}} 行に問題があります。",
+        "andMore_other": "ほか {{count}} 件",
+        "keyAt": "{{path}} のキー",
+        "duplicateKey": "「{{key}}」が {{path}} に {{count}} 回",
+        "numberAt": "{{path}} の {{raw}} は {{js}} として読まれます",
+        "topObject_other": "キーが {{count}} 個のオブジェクト",
+        "topArray_other": "項目が {{count}} 個のリスト",
+        "topString": "文字列",
+        "topNumber": "数値",
+        "topBoolean": "true または false",
+        "topLevel": "トップレベル",
+        "depth": "入れ子の深さ",
+        "objects": "オブジェクト",
+        "lists": "リスト",
+        "strings": "文字列",
+        "numbers": "数値",
+        "booleans": "true または false",
+        "bytes": "UTF-8 でのサイズ（バイト）",
+        "jsonBom": "RFC 8259 では、JSON をバイトオーダーマークで始めてはいけないとされています。多くのパーサーは読み飛ばしますが、Python の json.loads などは拒否します。",
+        "duplicatesLabel": "重複キー",
+        "duplicates": "JSON では許されますが、パーサーによって扱いが違います。多くは最後の値を、一部は最初の値を使い、一部は JSON を拒否します。",
+        "numbersLabel": "JavaScript で変わる数値",
+        "numbersNote": "JavaScript の JSON.parse をはじめ多くのパーサーは、数値を 64 ビット浮動小数点数として保持し、有効数字は約 16 桁です。正確さが必要な値は文字列で送ってください。",
+        "unicodeLabel": "無効な Unicode",
+        "unicode": "これらの文字列には、サロゲートペアの片方（単独の \\uD800〜\\uDFFF）が含まれていますが、これは文字ではありません。多くのツールは拒否するか、� に置き換えます。"
       }
     },
     "params": {

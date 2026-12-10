@@ -60,7 +60,7 @@ describe('XML formatter', () => {
   it('runs as a tool with its settings', async () => {
     const out = await xmlFormatter.run('<a><b/></a>', { indent: '4', removeComments: false }, { signal: new AbortController().signal });
     expect(out).toBe('<a>\n    <b/>\n</a>');
-    expect(xmlFormatter.verdict?.()).toBe('Well-formed XML.');
+    expect(xmlFormatter.verdict?.('<a/>')).toEqual({ ok: true, text: 'Well-formed XML.' });
   });
 });
 
@@ -136,6 +136,6 @@ describe('YAML validator and formatter', () => {
   it('runs as a tool with its settings', async () => {
     const out = await yamlValidator.run('a:\n- 1\n', { indent: '4', indentLists: true, expandFlow: false, yaml11: false }, { signal: new AbortController().signal });
     expect(out).toBe('a:\n    - 1\n');
-    expect(yamlValidator.verdict?.()).toBe('Valid YAML.');
+    expect(yamlValidator.verdict?.('a: 1\n')).toEqual({ ok: true, text: 'Valid YAML.' });
   });
 });

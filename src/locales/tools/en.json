@@ -224,6 +224,12 @@
           }
         }
       },
+      "json-validate": {
+        "title": "JSON validator",
+        "summary": "Check whether JSON is valid, with the line and column of any error, and catch duplicate keys and numbers that JavaScript would change.",
+        "about": "Checks JSON against RFC 8259, the JSON standard. An error names what is wrong and where, in the same words in every browser: comments, trailing commas and single quotes are not JSON. Valid JSON is described (what is at the top level, how deeply it nests, how many values of each kind) and checked for what is valid but read differently by different software. Duplicate keys: JSON allows them, but most parsers keep the last value, some the first, and some refuse the JSON. Numbers that JavaScript would change: JSON.parse keeps about 16 significant digits, so 12345678901234567890 becomes 12345678901234567000. Strings that are not valid Unicode, such as half of a surrogate pair written as \\uD800. And a byte order mark at the start, which some parsers refuse. Locations are written as paths such as $.items[0].id. To pretty-print or minify JSON, use the JSON formatter.",
+        "inputLabel": "JSON"
+      },
       "xml-format": {
         "title": "XML formatter",
         "summary": "Check that XML is well-formed, then pretty-print or minify it, with errors pointing to the line and column.",
@@ -401,6 +407,27 @@
         "title": "CSV viewer",
         "summary": "Read CSV or tab-separated text into a table you can inspect, copy or convert.",
         "about": "Handles quoted fields, quotes inside quotes and line breaks inside fields (RFC 4180). The delimiter is detected from the first lines unless you choose one. Every value stays text, so codes such as 00123 keep their leading zeros.",
+        "inputLabel": "CSV",
+        "params": {
+          "delimiter": {
+            "label": "Delimiter",
+            "options": {
+              "auto": "Detect",
+              "comma": "Comma ( , )",
+              "semicolon": "Semicolon ( ; )",
+              "tab": "Tab",
+              "pipe": "Pipe ( | )"
+            }
+          },
+          "header": {
+            "label": "First row is a header"
+          }
+        }
+      },
+      "csv-validate": {
+        "title": "CSV validator",
+        "summary": "Check CSV for unclosed quotes, stray quotes and rows with the wrong number of fields, with every problem listed by line.",
+        "about": "Reads CSV strictly, as RFC 4180 describes, and lists every problem with its line instead of stopping at the first: a quoted field that is never closed, text after a closing quote, a quote inside a field that does not start with one, a space before an opening quote, and rows with a different number of fields than the header (or the first row), reported on the line where the row starts. It also warns about what is valid but read differently by different tools: blank lines, a byte order mark, mixed line endings, empty or repeated column names, and spaces around values. Line breaks inside quoted fields are allowed. The delimiter is detected from the first lines unless you choose one. To see the data as a table, use the CSV viewer, which reads the same text leniently.",
         "inputLabel": "CSV",
         "params": {
           "delimiter": {
@@ -1370,6 +1397,18 @@
         "complement": "Complement",
         "unknownScheme": "Unknown scheme “{{scheme}}”."
       },
+      "data": {
+        "validCsv": "Valid CSV.",
+        "validCsvWarnings": "Valid CSV, with warnings below.",
+        "invalidCsv": "Not valid CSV: see the problems below.",
+        "makeTableJson": "To make a table, the JSON must be an object, a list of objects or a list of lists.",
+        "noColumn": "{{what}}: there is no column “{{column}}”. Columns: {{columns}}.",
+        "filter": "Filter",
+        "notNumber": "“{{text}}” is not a number, so it cannot be compared with {{operator}}.",
+        "unknownCondition": "Unknown condition “{{operator}}”.",
+        "sort": "Sort",
+        "columns": "Columns"
+      },
       "dates": {
         "date": "Date",
         "formYyyyMm": "{{what}}: use the form YYYY-MM-DD, for example 2026-03-31.",
@@ -1386,6 +1425,8 @@
       },
       "developer": {
         "validJson": "Valid JSON.",
+        "validJsonWarnings": "Valid JSON, with warnings below.",
+        "invalidJson": "Not valid JSON.",
         "wellFormedXml": "Well-formed XML.",
         "validYaml": "Valid YAML.",
         "badPercent": "Cannot decode: \"%\" at position {{position}} is not followed by two hex digits.",
@@ -1445,15 +1486,6 @@
         "empty": "expression is empty",
         "tooLarge": "the result is too large",
         "atColumn": "{{problem}} at column {{column}}"
-      },
-      "data": {
-        "makeTableJson": "To make a table, the JSON must be an object, a list of objects or a list of lists.",
-        "noColumn": "{{what}}: there is no column “{{column}}”. Columns: {{columns}}.",
-        "filter": "Filter",
-        "notNumber": "“{{text}}” is not a number, so it cannot be compared with {{operator}}.",
-        "unknownCondition": "Unknown condition “{{operator}}”.",
-        "sort": "Sort",
-        "columns": "Columns"
       },
       "datetime": {
         "years_one": "{{n}} year",
@@ -1639,6 +1671,72 @@
         "minutes": "{{n}} min",
         "underMinute": "under 1 min",
         "wordsPerMinute": "{{n}} words per minute"
+      },
+      "validate": {
+        "error": "Error",
+        "warning": "Warning",
+        "comma": "Comma ( , )",
+        "semicolon": "Semicolon ( ; )",
+        "tab": "Tab",
+        "pipe": "Pipe ( | )",
+        "enterSomeCsv": "Enter some CSV.",
+        "blankLine": "A blank line, which most readers skip but some read as a row with one empty field.",
+        "unclosed": "A quoted field starts at column {{column}} and is never closed, so the rest of the text is read as part of it.",
+        "afterQuote": "Text after a closing quote, at column {{column}}. A quote inside a quoted field is written twice (\"\").",
+        "spaceBeforeQuote": "A space before the opening quote at column {{column}}, so the quotes are read as part of the value.",
+        "quoteInField": "A quote at column {{column}} in a field that does not start with one. Quote the whole field and write the quote twice (\"\").",
+        "fieldsHeader_one": "{{count}} field, where the header has {{expected}}.",
+        "fieldsHeader_other": "{{count}} fields, where the header has {{expected}}.",
+        "fieldsFirst_one": "{{count}} field, where the first row has {{expected}}.",
+        "fieldsFirst_other": "{{count}} fields, where the first row has {{expected}}.",
+        "delimiter": "Delimiter",
+        "detected": "{{name}}, detected",
+        "columns": "Columns",
+        "rows": "Data rows",
+        "lineEndings": "Line endings",
+        "mixedEndings": "Mixed: {{counts}}. Most readers accept any of them, but a mix usually means lines were pasted together from different files.",
+        "crlf": "CRLF (Windows, as RFC 4180 says)",
+        "lf": "LF (Unix and macOS)",
+        "cr": "CR (classic Mac OS)",
+        "bomLabel": "Byte order mark",
+        "csvBom": "The text starts with a byte order mark. Excel writes one; some tools read it as part of the first column’s name.",
+        "emptyName": "Column {{column}} has no name.",
+        "duplicateName": "“{{name}}” names columns {{columns}}.",
+        "headerLabel": "Header",
+        "spacesLabel": "Spaces around values",
+        "spaces_one": "{{count}} value starts or ends with a space (line {{line}}). It is kept as part of the value; some tools trim it.",
+        "spaces_other": "{{count}} values start or end with a space (the first on line {{line}}). They are kept as part of the value; some tools trim them.",
+        "line": "Line {{line}}",
+        "moreLabel": "More lines",
+        "more_one": "{{count}} more line has problems.",
+        "more_other": "{{count}} more lines have problems.",
+        "andMore_one": "and {{count}} more",
+        "andMore_other": "and {{count}} more",
+        "keyAt": "a key in {{path}}",
+        "duplicateKey": "“{{key}}” {{count}} times in {{path}}",
+        "numberAt": "{{raw}} at {{path}} is read as {{js}}",
+        "topObject_one": "An object with {{count}} key",
+        "topObject_other": "An object with {{count}} keys",
+        "topArray_one": "A list of {{count}} item",
+        "topArray_other": "A list of {{count}} items",
+        "topString": "A string",
+        "topNumber": "A number",
+        "topBoolean": "true or false",
+        "topLevel": "Top level",
+        "depth": "Nesting depth",
+        "objects": "Objects",
+        "lists": "Lists",
+        "strings": "Strings",
+        "numbers": "Numbers",
+        "booleans": "True or false",
+        "bytes": "Size in UTF-8 (bytes)",
+        "jsonBom": "RFC 8259 says JSON must not start with a byte order mark. Most parsers skip it; some, such as Python’s json.loads, refuse it.",
+        "duplicatesLabel": "Duplicate keys",
+        "duplicates": "JSON allows it, but parsers disagree: most keep the last value, some the first, and some refuse the JSON.",
+        "numbersLabel": "Numbers JavaScript changes",
+        "numbersNote": "JavaScript’s JSON.parse and many other parsers keep numbers as 64-bit floating point, which holds about 16 significant digits. Send such values as strings if they must stay exact.",
+        "unicodeLabel": "Invalid Unicode",
+        "unicode": "These strings hold half of a surrogate pair (\\uD800 to \\uDFFF on its own), which is not a character. Many tools refuse it or replace it with �."
       },
       "xml": {
         "enterSomeXml": "Enter some XML.",
