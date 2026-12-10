@@ -224,6 +224,51 @@
           }
         }
       },
+      "xml-format": {
+        "title": "XML 整形",
+        "summary": "XML が整形式かどうかを確認し、整形または圧縮します。エラーは行と列で示します。",
+        "about": "変更するのは、どの XML リーダーにとっても意味を持たない空白だけです。XML 宣言、DOCTYPE、コメント、ルート要素の間、ほかの要素だけを含む要素の中、属性の間の空白です。<p>a <b>b</b> c</p> のようにテキストを含む要素、CDATA セクション、xml:space=\"preserve\" は書かれたとおりに保つので、整形後の XML は元と同じ意味です。コメント、エンティティ参照、引用符、空の要素（<a></a> と <a/>）も書かれたとおりに保ち、改行はすべての XML リーダーと同じく LF にします。整形式とは、XML 自体の規則に従っていることです。ルート要素が 1 つ、タグが対応している、属性が引用符で囲まれている、定義されたエンティティだけを使っている、という規則です。DTD や XML スキーマに照らした検証はしません。",
+        "inputLabel": "XML",
+        "params": {
+          "indent": {
+            "label": "インデント",
+            "options": {
+              "2": "スペース 2 個",
+              "4": "スペース 4 個",
+              "tab": "タブ",
+              "minify": "圧縮（空白なし）"
+            }
+          },
+          "removeComments": {
+            "label": "コメントを削除"
+          }
+        }
+      },
+      "yaml-format": {
+        "title": "YAML 検証・整形",
+        "summary": "YAML のエラーと重複キーを確認し、インデントを整えます。コメントと値は書かれたとおりに保ちます。",
+        "about": "最近のパーサーと同じく YAML 1.2 に従い、構文エラー、重複キー、アンカーのないエイリアスを行と列で示します。整形では、コメント、アンカー、タグ、文書の区切り、そして各値の書き方を保ちます。010、1.50、yes はそのまま、引用符付きのテキストは引用符付きのまま、{ } と [ ] は展開を選ばない限り 1 行のままです。長い行を折り返すことはありません。PyYAML、Go の yaml.v2 など多くの古いツールがまだ読む YAML 1.1 では、いくつかのプレーンな値が別の意味になります。yes、no、on、off は true か false、010 は 8、1:30 は 90、2026-01-01 は日付です。国コードの NO が false になるのはこのためです。「YAML 1.1 のパーサーでも同じ意味にする」を選ぶと、YAML 1.1 が別のものとして読むテキストに引用符を付け、数値はどちらでも同じ値になるように書きます（010 は 10 になります）。マージキー（<<）はそのままにします。",
+        "inputLabel": "YAML",
+        "params": {
+          "indent": {
+            "label": "インデント",
+            "options": {
+              "2": "スペース 2 個",
+              "4": "スペース 4 個"
+            }
+          },
+          "indentLists": {
+            "label": "キーの下のリストをインデント"
+          },
+          "expandFlow": {
+            "label": "{ } と [ ] をインデントしたブロックで書く"
+          },
+          "yaml11": {
+            "label": "YAML 1.1 のパーサーでも同じ意味にする",
+            "help": "PyYAML、Go の yaml.v2 など YAML 1.1 を読むツール向けです。yes、no、on、off、1:30、日付に引用符を付け、010 を 10 と書きます。"
+          }
+        }
+      },
       "base64": {
         "title": "Base64 エンコード・デコード",
         "summary": "テキストを Base64 にエンコード、または Base64 をテキストにデコードします。URL セーフ版にも対応します。",
@@ -1379,7 +1424,10 @@
         "readAs": "読み取り",
         "baseValue": "{{base}} 進数",
         "bitsNegative": "{{bits}} ビット、負の数",
-        "bits": "{{bits}} ビット"
+        "bits": "{{bits}} ビット",
+        "validJson": "有効な JSON です。",
+        "wellFormedXml": "整形式の XML です。",
+        "validYaml": "有効な YAML です。"
       },
       "calc": {
         "factorialWhole": "階乗には 0 以上の整数が必要です",
@@ -1596,13 +1644,19 @@
         "badElement": "「{{name}}」は XML の要素名にできません。",
         "attributeMustSingle": "属性「{{name}}」は、リストやオブジェクトではなく 1 つの値である必要があります。",
         "badRoot": "ルート要素：「{{name}}」は XML の要素名にできません。",
-        "badRow": "行の要素：「{{name}}」は XML の要素名にできません。"
+        "badRow": "行の要素：「{{name}}」は XML の要素名にできません。",
+        "secondRoot": "XML のルート要素は 1 つですが、<{{name}}> は 2 つ目です",
+        "outsideRoot": "ルート要素の外にテキストがあります",
+        "noRoot": "無効な XML です：ルート要素がありません。",
+        "undefinedEntity": "「&{{name}};」は定義されていません。DOCTYPE がない場合、XML にあるのは &amp; &lt; &gt; &quot; &apos; と &#160; のような数値参照だけです",
+        "cdataEnd": "「]]>」は CDATA セクションの終わりにしか使えません。テキストでは「]]&gt;」と書いてください"
       },
       "yaml": {
         "suchInfNan": "{{value}}（YAML の .inf や .nan など）に相当するものは JSON にありません。",
         "enterSomeYaml": "YAML を入力してください。",
         "couldReadYaml": "この YAML を読み込めませんでした。",
-        "invalidYamlLine": "無効な YAML です：{{problem}}（{{line}} 行目、{{column}} 文字目）。"
+        "invalidYamlLine": "無効な YAML です：{{problem}}（{{line}} 行目、{{column}} 文字目）。",
+        "noAnchor": "エイリアス *{{name}} の前にアンカー &{{name}} がありません"
       },
       "csv": {
         "invalidCsvQuoted": "無効な CSV です。{{line}} 行目で始まる引用符付きのフィールドが閉じられていません。"

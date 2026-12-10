@@ -224,6 +224,51 @@
           }
         }
       },
+      "xml-format": {
+        "title": "Pemformat XML",
+        "summary": "Periksa apakah XML tersusun dengan benar, lalu rapikan atau perkecil, dengan galat yang menunjukkan baris dan kolomnya.",
+        "about": "Hanya spasi yang tidak bermakna bagi pembaca XML mana pun yang diubah: di antara deklarasi, DOCTYPE, komentar, dan elemen akar, di antara elemen yang hanya berisi elemen lain, dan di antara atribut. Elemen yang berisi teks, seperti <p>a <b>b</b> c</p>, bagian CDATA, atau xml:space=\"preserve\" dipertahankan persis seperti ditulis, sehingga XML hasil format bermakna sama dengan aslinya. Komentar, referensi entitas, tanda kutip, dan elemen kosong (<a></a> atau <a/>) dipertahankan seperti ditulis, dan baris baru menjadi line feed biasa, seperti cara semua pembaca XML membacanya. Tersusun dengan benar berarti XML mengikuti aturan XML sendiri: satu elemen akar, tag yang berpasangan, atribut yang dikutip, dan hanya entitas yang didefinisikan. XML tidak diperiksa terhadap DTD atau XML Schema.",
+        "inputLabel": "XML",
+        "params": {
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi",
+              "tab": "Tab",
+              "minify": "Perkecil (tanpa spasi)"
+            }
+          },
+          "removeComments": {
+            "label": "Hapus komentar"
+          }
+        }
+      },
+      "yaml-format": {
+        "title": "Validator dan pemformat YAML",
+        "summary": "Periksa galat dan kunci ganda dalam YAML, lalu rapikan indentasinya, dengan komentar dan setiap nilai tetap seperti ditulis.",
+        "about": "Mengikuti YAML 1.2, seperti parser saat ini, dan melaporkan galat sintaksis, kunci ganda, serta alias tanpa anchor, dengan baris dan kolomnya. Pemformatan mempertahankan komentar, anchor, tag, penanda dokumen, dan cara setiap nilai ditulis: 010, 1.50, dan yes tetap apa adanya, teks berkutip tetap memakai kutipnya, dan { } serta [ ] tetap dalam satu baris kecuali Anda memilih untuk menjabarkannya. Baris panjang tidak pernah dilipat. YAML 1.1, yang masih dibaca PyYAML, yaml.v2 milik Go, dan banyak alat lama, memberi makna lain pada beberapa nilai polos: yes, no, on, dan off menjadi true atau false, 010 menjadi 8, 1:30 menjadi 90, dan 2026-01-01 menjadi tanggal; begitulah kode negara NO berubah menjadi false. Dengan “Buat bermakna sama bagi parser YAML 1.1”, teks yang akan dibaca YAML 1.1 sebagai hal lain diberi tanda kutip, dan angka ditulis agar keduanya membaca nilai yang sama (010 menjadi 10). Kunci gabungan (<<) dibiarkan.",
+        "inputLabel": "YAML",
+        "params": {
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi"
+            }
+          },
+          "indentLists": {
+            "label": "Indentasi daftar di bawah kunci"
+          },
+          "expandFlow": {
+            "label": "Tulis { } dan [ ] sebagai blok berindentasi"
+          },
+          "yaml11": {
+            "label": "Buat bermakna sama bagi parser YAML 1.1",
+            "help": "Untuk PyYAML, yaml.v2 milik Go, dan alat lain yang membaca YAML 1.1: memberi kutip pada yes, no, on, off, 1:30, dan tanggal, serta menulis 010 sebagai 10."
+          }
+        }
+      },
       "base64": {
         "title": "Pengode dan pendekode Base64",
         "summary": "Kodekan teks ke Base64 atau dekode Base64 menjadi teks, termasuk varian yang aman untuk URL.",
@@ -1379,7 +1424,10 @@
         "readAs": "Dibaca sebagai",
         "baseValue": "basis {{base}}",
         "bitsNegative": "{{bits}} bit, negatif",
-        "bits": "{{bits}} bit"
+        "bits": "{{bits}} bit",
+        "validJson": "JSON valid.",
+        "wellFormedXml": "XML tersusun dengan benar.",
+        "validYaml": "YAML valid."
       },
       "calc": {
         "factorialWhole": "faktorial memerlukan bilangan bulat paling sedikit 0",
@@ -1596,13 +1644,19 @@
         "badElement": "“{{name}}” tidak dapat menjadi nama elemen XML.",
         "attributeMustSingle": "Atribut “{{name}}” harus berupa satu nilai, bukan daftar atau objek.",
         "badRoot": "Elemen akar: “{{name}}” tidak dapat menjadi nama elemen XML.",
-        "badRow": "Elemen baris: “{{name}}” tidak dapat menjadi nama elemen XML."
+        "badRow": "Elemen baris: “{{name}}” tidak dapat menjadi nama elemen XML.",
+        "secondRoot": "XML memiliki satu elemen akar, dan <{{name}}> adalah elemen akar kedua",
+        "outsideRoot": "teks di luar elemen akar",
+        "noRoot": "XML tidak valid: tidak ada elemen akar.",
+        "undefinedEntity": "“&{{name}};” tidak didefinisikan: tanpa DOCTYPE, XML hanya memiliki &amp; &lt; &gt; &quot; &apos; dan referensi angka seperti &#160;",
+        "cdataEnd": "“]]>” hanya boleh mengakhiri bagian CDATA; tulis “]]&gt;” di dalam teks"
       },
       "yaml": {
         "suchInfNan": "{{value}} (seperti .inf atau .nan dalam YAML) tidak memiliki padanan JSON.",
         "enterSomeYaml": "Masukkan YAML.",
         "couldReadYaml": "Tidak dapat membaca YAML ini.",
-        "invalidYamlLine": "YAML tidak valid: {{problem}} (baris {{line}}, kolom {{column}})."
+        "invalidYamlLine": "YAML tidak valid: {{problem}} (baris {{line}}, kolom {{column}}).",
+        "noAnchor": "alias *{{name}} tidak memiliki anchor &{{name}} sebelumnya"
       },
       "csv": {
         "invalidCsvQuoted": "CSV tidak valid: kolom berkutip yang dimulai di baris {{line}} tidak pernah ditutup."

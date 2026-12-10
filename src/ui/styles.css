@@ -387,6 +387,12 @@ button.primary:hover:not(:disabled) {
   border-radius: var(--radius-sm);
   white-space: pre-wrap;
 }
+/* A validator's verdict above its result: the words say it, the colour only repeats it. */
+.verdict {
+  color: var(--ok);
+  font-weight: 600;
+  margin: 0 0 0.6rem;
+}
 /* The last good result under an error: full contrast, set apart by a dashed rule and a caption. */
 .stale {
   margin-top: 0.75rem;
