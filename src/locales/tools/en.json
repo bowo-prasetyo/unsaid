@@ -535,6 +535,17 @@
           }
         }
       },
+      "iban-validate": {
+        "title": "IBAN validator",
+        "summary": "Check an IBAN, or a list of them, and see its country, bank code and account number.",
+        "about": "Checks what an IBAN itself can prove, as ISO 13616 and the SWIFT IBAN Registry define it: a country that uses IBANs, its exact length, which places hold digits or letters, and the two check digits after the country code, which catch nearly every mistyped character or swapped pair. For 15 countries it also checks the national check digits inside the account number (Belgium, Bosnia and Herzegovina, Czechia, Estonia, France, Monaco, Montenegro, North Macedonia, Norway, Poland, Portugal, Serbia, Slovakia, Slovenia and Spain), which catch an IBAN made from a mistyped account number. It cannot tell whether the account exists or is open: only the bank can. Spaces and an “IBAN” label in front are ignored; lower case is accepted, with a warning. Check digits 00, 01 and 99 are refused, though the arithmetic alone would allow them. Territories that use another country’s IBANs are named: accounts in Jersey start with GB, in Réunion with FR. Paste a list, one per line, to check many at once. Nothing you type leaves your device.",
+        "inputLabel": "IBAN",
+        "params": {
+          "national": {
+            "label": "Check national check digits where known"
+          }
+        }
+      },
       "table-query": {
         "title": "Filter and sort a table",
         "summary": "Keep the rows that match a condition, sort by a column, and choose which columns to keep.",
@@ -1491,6 +1502,13 @@
         "validCsv": "Valid CSV.",
         "validCsvWarnings": "Valid CSV, with warnings below.",
         "invalidCsv": "Not valid CSV: see the problems below.",
+        "validIban": "Valid IBAN.",
+        "validIbanWarning": "Valid IBAN, with a warning below.",
+        "invalidIban": "Not a valid IBAN: see below.",
+        "invalidIbans_one": "{{count}} of {{total}} IBANs is not valid.",
+        "invalidIbans_other": "{{count}} of {{total}} IBANs are not valid.",
+        "validIbans_one": "The IBAN is valid.",
+        "validIbans_other": "All {{count}} IBANs are valid.",
         "makeTableJson": "To make a table, the JSON must be an object, a list of objects or a list of lists.",
         "noColumn": "{{what}}: there is no column “{{column}}”. Columns: {{columns}}.",
         "filter": "Filter",
@@ -1498,6 +1516,46 @@
         "unknownCondition": "Unknown condition “{{operator}}”.",
         "sort": "Sort",
         "columns": "Columns"
+      },
+      "iban": {
+        "iban": "IBAN",
+        "aDigit": "a digit",
+        "aLetter": "a capital letter",
+        "aLetterOrDigit": "a letter or a digit",
+        "lowerCase": "Written in lower case: IBANs are written in capitals, and some systems refuse lower case.",
+        "badCharacter": "IBANs have only letters and digits, not “{{char}}”.",
+        "noCountry": "An IBAN starts with a two-letter country code, such as DE or FR.",
+        "usesOther": "IBANs for {{place}} start with {{code}}, not {{given}}.",
+        "unknownCountry": "{{code}} is not a country in the IBAN registry.",
+        "wrongLength_one": "IBANs starting with {{code}} have {{count}} character; this one has {{given}}.",
+        "wrongLength_other": "IBANs starting with {{code}} have {{count}} characters; this one has {{given}}.",
+        "wrongKind": "Character {{position}} should be {{kind}}, not “{{char}}”.",
+        "checkNotDigits": "Characters 3 and 4 are the check digits, and should be digits.",
+        "checkImpossible": "The check digits are never {{digits}}: they are always between 02 and 98.",
+        "checkWrong": "The check digits don’t match: a character is probably mistyped, or two are swapped.",
+        "nationalWrong": "The IBAN’s check digits match, but the national check digits in the account number don’t: the IBAN was probably made from a mistyped account number.",
+        "enterSome": "Enter an IBAN, or a list of IBANs, one per line.",
+        "line": "Line {{line}}",
+        "valid": "Valid",
+        "correct": "Correct",
+        "notValid": "Not valid",
+        "problem": "Problem",
+        "warning": "Warning",
+        "country": "Country",
+        "checkDigits": "Check digits",
+        "wrong": "Wrong",
+        "bankCode": "Bank code",
+        "branchCode": "Branch code",
+        "accountNumber": "Account number",
+        "nationalCheck": "National check digits",
+        "inAccountNumber": "In the account number",
+        "notChecked": "Not checked",
+        "qrIban": "QR-IBAN",
+        "qrIbanText": "Yes: for Swiss QR-bills that carry a QR reference, and only for them.",
+        "sepa": "SEPA",
+        "yes": "Yes",
+        "no": "No",
+        "electronic": "Electronic format"
       },
       "dates": {
         "date": "Date",
@@ -2144,6 +2202,9 @@
     },
     "EFF_20Large_20Wordlist": {
       "usedFor": "Passphrase generator"
+    },
+    "schwifty_20IBAN_20registry_20data": {
+      "usedFor": "IBAN validator"
     }
   },
   "library": {

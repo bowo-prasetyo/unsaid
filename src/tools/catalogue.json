@@ -216,6 +216,15 @@
   "output": "summary"
  },
  {
+  "id": "data.iban-validate",
+  "slug": "iban-validator",
+  "category": "data",
+  "title": "IBAN validator",
+  "summary": "Check an IBAN, or a list of them, and see its country, bank code and account number.",
+  "input": "text",
+  "output": "summary"
+ },
+ {
   "id": "data.table-query",
   "slug": "table-filter-sort",
   "category": "data",

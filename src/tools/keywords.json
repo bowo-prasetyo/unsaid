@@ -156,6 +156,14 @@
   "csv format check",
   "tsv validator"
  ],
+ "data.iban-validate": [
+  "iban checker",
+  "iban check",
+  "validate iban",
+  "bank account number",
+  "bban",
+  "sepa"
+ ],
  "data.table-query": [
   "csv filter",
   "sort csv",

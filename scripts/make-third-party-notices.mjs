@@ -61,6 +61,15 @@ const CATALOGUE = [
     note: 'Copied unchanged into src/tools/wordlists/eff-large.ts from the npm package @wordlist/english-eff 1.0.1.',
     texts: ['scripts/licenses/eff-large-wordlist.txt'],
   },
+  {
+    name: 'schwifty IBAN registry data',
+    version: '2026.11.4',
+    license: 'MIT',
+    source: 'https://github.com/mdomke/schwifty',
+    usedFor: 'IBAN validator',
+    note: 'The countries’ IBAN formats and the positions of their bank codes, branch codes, account numbers and national check digits in src/tools/impl/iban.ts are taken from schwifty’s copy of the SWIFT IBAN Registry (schwifty/iban_registry, generated from the registry), not its code.',
+    texts: ['scripts/licenses/schwifty.txt'],
+  },
 ];
 
 /** npm package names the catalogue covers. */
