@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './ui/App';
-import { pageFor } from './ui/pages';
+import { loadRecipePage, pageFor } from './ui/pages';
 import { catalogue, loadRecipeTools, loadTool } from './ui/registry';
 import { parseRoute } from './ui/router';
 import './ui/styles.css';
@@ -41,7 +41,7 @@ const app = (
 async function start() {
   const route = parseRoute(window.location.pathname);
   const entry = route.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
-  await Promise.all([pageFor(route)?.preload(), entry && (entry.recipe ? loadRecipeTools(entry) : loadTool(entry.id))]).catch(() => undefined);
+  await Promise.all([pageFor(route)?.preload(), entry && (entry.recipe ? Promise.all([loadRecipeTools(entry), loadRecipePage()]) : loadTool(entry.id))]).catch(() => undefined);
   if (root.dataset.route === window.location.pathname) {
     hydrateRoot(root, app);
   } else {

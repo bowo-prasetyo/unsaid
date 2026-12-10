@@ -212,6 +212,12 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
             <Failure message={state.message} previous={state.previous} label={resultLabel} />
           ) : shown ? (
             <>
+              {tool.verdict && (
+                <p className="verdict">
+                  <span aria-hidden="true">✓ </span>
+                  {tool.verdict()}
+                </p>
+              )}
               <ValueView value={shown} label={resultLabel} />
               <div className="actions">
                 {tool.random && (
@@ -225,7 +231,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           ) : (
             <p className="muted">{valid ? t('toolPage.resultHere') : t('toolPage.fixSettings')}</p>
           )}
-          <Announce text={state.status === 'error' ? t('toolPage.error', { message: state.message }) : ''} />
+          <Announce text={state.status === 'error' ? t('toolPage.error', { message: state.message }) : shown && tool.verdict ? tool.verdict() : ''} />
         </section>
         <ResultJump panel={resultPanel} heading={resultHeading} active={state.status === 'error' || shown !== undefined} error={state.status === 'error'} />
       </div>

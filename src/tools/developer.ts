@@ -31,10 +31,88 @@ export const jsonFormatter = defineTool({
     },
     { key: 'sortKeys', type: 'boolean', label: 'Sort keys', default: false },
   ],
-  run: async (text, params) => {
-    const indent = params.indent === 'minify' ? '' : params.indent === 'tab' ? '\t' : ' '.repeat(Number(params.indent));
-    return (await impl()).formatJson(text, indent, params.sortKeys === true);
-  },
+  verdict: () => tm('tools.code.developer.validJson', 'Valid JSON.'),
+  run: async (text, params) => (await impl()).formatJson(text, indentText(params.indent), params.sortKeys === true),
+});
+
+/** The indentation setting of the formatters as text: spaces, a tab, or nothing to minify. */
+const indentText = (value: unknown) => (value === 'minify' ? '' : value === 'tab' ? '\t' : ' '.repeat(Number(value)));
+
+export const xmlFormatter = defineTool({
+  id: 'developer.xml-format',
+  slug: 'xml-formatter',
+  category: 'developer',
+  title: 'XML formatter',
+  summary: 'Check that XML is well-formed, then pretty-print or minify it, with errors pointing to the line and column.',
+  about:
+    'Only whitespace that no XML reader gives meaning to is changed: between the declaration, the DOCTYPE, comments and the root element, between elements that hold only other elements, and between attributes. An element with text in it, such as <p>a <b>b</b> c</p>, a CDATA section or xml:space="preserve" is kept exactly as written, so the formatted XML means the same as the original. Comments, entity references, quotes and empty elements (<a></a> or <a/>) are kept as written, and line breaks become a plain line feed, as every XML reader reads them. Well-formed means the XML follows XML’s own rules: one root element, matching tags, quoted attributes, and only entities that are defined. It is not checked against a DTD or an XML Schema.',
+  keywords: ['xml validator', 'xml beautifier', 'xml pretty print', 'xml minifier', 'xml lint'],
+  input: 'text',
+  output: 'text',
+  inputLabel: 'XML',
+  example:
+    '<?xml version="1.0" encoding="UTF-8"?><!-- Two books --><catalog lang="en"><book id="b1"><title>Emma</title><price currency="GBP">08.95</price></book><book id="b2"><title>Dune &amp; more</title><blurb>A <em>desert</em> planet.</blurb></book></catalog>',
+  params: [
+    {
+      key: 'indent',
+      type: 'select',
+      label: 'Indentation',
+      default: '2',
+      options: [
+        { value: '2', label: '2 spaces' },
+        { value: '4', label: '4 spaces' },
+        { value: 'tab', label: 'Tabs' },
+        { value: 'minify', label: 'Minify (no whitespace)' },
+      ],
+    },
+    { key: 'removeComments', type: 'boolean', label: 'Remove comments', default: false },
+  ],
+  verdict: () => tm('tools.code.developer.wellFormedXml', 'Well-formed XML.'),
+  run: async (text, params) => (await import('./impl/xmlformat')).formatXml(text, { indent: indentText(params.indent), removeComments: params.removeComments === true }),
+});
+
+export const yamlValidator = defineTool({
+  id: 'developer.yaml-format',
+  slug: 'yaml-validator',
+  category: 'developer',
+  title: 'YAML validator and formatter',
+  summary: 'Check YAML for errors and duplicate keys, then re-indent it, keeping comments and every value as written.',
+  about:
+    'Follows YAML 1.2, as current parsers do, and reports syntax errors, duplicate keys and aliases with no anchor, with the line and column. Formatting keeps comments, anchors, tags, document markers and how every value was written: 010, 1.50 and yes stay as they are, quoted text keeps its quotes, and { } and [ ] stay on one line unless you choose to expand them. Long lines are never folded. YAML 1.1, which PyYAML, Go’s yaml.v2 and many older tools still read, gives some plain values another meaning: yes, no, on and off are true or false, 010 is 8, 1:30 is 90 and 2026-01-01 is a date, which is how the country code NO turns into false. With “Make it mean the same to YAML 1.1 parsers”, text that YAML 1.1 would read as something else gets quotes, and numbers are written so that both read the same value (010 becomes 10). Merge keys (<<) are left alone.',
+  keywords: ['yaml lint', 'yaml checker', 'yml validator', 'yaml formatter', 'yaml beautifier', 'yaml pretty print'],
+  input: 'text',
+  output: 'text',
+  inputLabel: 'YAML',
+  example: '# A deployment\nname:   web\nreplicas: 3\nports: [80, 443]\nenv:\n- name: COUNTRY\n  value: NO     # Norway\n- name: DEBUG\n  value: off\nversion: 010\n',
+  params: [
+    {
+      key: 'indent',
+      type: 'select',
+      label: 'Indentation',
+      default: '2',
+      options: [
+        { value: '2', label: '2 spaces' },
+        { value: '4', label: '4 spaces' },
+      ],
+    },
+    { key: 'indentLists', type: 'boolean', label: 'Indent lists under a key', default: true },
+    { key: 'expandFlow', type: 'boolean', label: 'Write { } and [ ] as indented blocks', default: false },
+    {
+      key: 'yaml11',
+      type: 'boolean',
+      label: 'Make it mean the same to YAML 1.1 parsers',
+      default: false,
+      help: 'For PyYAML, Go’s yaml.v2 and other tools that read YAML 1.1: quotes yes, no, on, off, 1:30 and dates, and writes 010 as 10.',
+    },
+  ],
+  verdict: () => tm('tools.code.developer.validYaml', 'Valid YAML.'),
+  run: async (text, params) =>
+    (await import('./impl/yaml')).formatYaml(text, {
+      indent: Number(params.indent),
+      indentLists: params.indentLists === true,
+      expandFlow: params.expandFlow === true,
+      yaml11: params.yaml11 === true,
+    }),
 });
 
 export const base64 = defineTool({
@@ -222,4 +300,4 @@ export const numberBaseConverter = defineTool({
 });
 
 /** This category's tools, in catalogue order. */
-export default [jsonFormatter, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];
+export default [jsonFormatter, xmlFormatter, yamlValidator, base64, urlEncoder, regexTester, jwtDecoder, uuidGenerator, numberBaseConverter];

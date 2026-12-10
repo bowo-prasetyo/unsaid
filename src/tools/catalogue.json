@@ -124,6 +124,39 @@
   "output": "text"
  },
  {
+  "id": "developer.xml-format",
+  "slug": "xml-formatter",
+  "category": "developer",
+  "title": "XML formatter",
+  "summary": "Check that XML is well-formed, then pretty-print or minify it, with errors pointing to the line and column.",
+  "keywords": [
+   "xml validator",
+   "xml beautifier",
+   "xml pretty print",
+   "xml minifier",
+   "xml lint"
+  ],
+  "input": "text",
+  "output": "text"
+ },
+ {
+  "id": "developer.yaml-format",
+  "slug": "yaml-validator",
+  "category": "developer",
+  "title": "YAML validator and formatter",
+  "summary": "Check YAML for errors and duplicate keys, then re-indent it, keeping comments and every value as written.",
+  "keywords": [
+   "yaml lint",
+   "yaml checker",
+   "yml validator",
+   "yaml formatter",
+   "yaml beautifier",
+   "yaml pretty print"
+  ],
+  "input": "text",
+  "output": "text"
+ },
+ {
   "id": "developer.base64",
   "slug": "base64-encode-decode",
   "category": "developer",

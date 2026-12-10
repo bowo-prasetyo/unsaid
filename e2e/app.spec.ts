@@ -50,6 +50,35 @@ test('JSON formatter formats as you type and reports errors with position', asyn
   expect(errors).toEqual([]);
 });
 
+test('XML formatter says the XML is well-formed, and keeps text as written', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('xml-formatter');
+  const input = page.getByRole('textbox', { name: 'XML', exact: true });
+  await input.fill('<a><!-- c --><p>a <b>b</b> c</p><e/></a>');
+  await expect(page.getByLabel('XML formatter result')).toHaveText('<a>\n  <!-- c -->\n  <p>a <b>b</b> c</p>\n  <e/>\n</a>');
+  await expect(page.locator('p.verdict')).toHaveText('✓ Well-formed XML.');
+  await expect(page.getByRole('status').filter({ hasText: 'Well-formed XML.' })).toHaveCount(1);
+  await input.fill('<x/><y/>');
+  await expect(page.locator('p.error')).toContainText('XML has one root element, and <y> is a second one (line 1, column 5)');
+  await expect(page.locator('p.verdict')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('YAML validator keeps values as written, and can make them mean the same to YAML 1.1', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('yaml-validator');
+  const input = page.getByRole('textbox', { name: 'YAML', exact: true });
+  await input.fill('country:   NO  # Norway\nversion: 010\nlist:\n- a\n');
+  const result = page.getByLabel('YAML validator and formatter result');
+  await expect(result).toHaveText('country: NO # Norway\nversion: 010\nlist:\n  - a\n');
+  await expect(page.locator('p.verdict')).toHaveText('✓ Valid YAML.');
+  await page.getByLabel('Make it mean the same to YAML 1.1 parsers').check();
+  await expect(result).toHaveText('country: "NO" # Norway\nversion: 10\nlist:\n  - a\n');
+  await input.fill('a: 1\na: 2\n');
+  await expect(page.locator('p.error')).toContainText('Map keys must be unique (line 2, column 1)');
+  expect(errors).toEqual([]);
+});
+
 test('regex tester runs in a worker and stops catastrophic patterns', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('regex-tester');
@@ -149,12 +178,12 @@ test('works offline after the first visit', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-for (const path of ['./', 'json-formatter', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
+for (const path of ['./', 'json-formatter', 'xml-formatter', 'contrast-checker', 'percentage-calculator', 'workflow', 'licences']) {
   for (const scheme of ['light', 'dark'] as const) {
     test(`${path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);
-      if (path === 'json-formatter') await page.getByRole('button', { name: 'Try an example' }).click();
+      if (path === 'json-formatter' || path === 'xml-formatter') await page.getByRole('button', { name: 'Try an example' }).click();
       if (path === 'workflow') await page.getByRole('button', { name: 'CSV → JSON' }).click();
       await page.waitForTimeout(300);
       await expectAccessible(page);

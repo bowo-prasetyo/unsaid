@@ -206,6 +206,11 @@ export interface ToolDef<I extends ValueType | null, O extends ValueType> {
    * them under tools.<id>.words.<key> (scripts/make-messages.mjs); the code looks them up with tm.
    */
   words?: Readonly<Record<string, string>>;
+  /**
+   * For tools that also check their input (validators): what a result means, e.g. "Well-formed XML.",
+   * shown above the result and announced once. A function, so it is read in the page's language.
+   */
+  verdict?: () => string;
   /** A one-line hint computed from the parameters, e.g. a password's entropy. */
   hint?: (params: ParamValues) => string | null;
   run: (input: I extends ValueType ? ValueMap[I] : null, params: ParamValues, ctx: RunContext) => ValueMap[O] | Promise<ValueMap[O]>;

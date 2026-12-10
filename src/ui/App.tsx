@@ -6,13 +6,12 @@ import { Logo } from './Logo';
 import { UNSENT_URL } from './sister';
 import { InstrumentsLink } from './Instruments';
 import { pageMeta } from './meta';
-import { RecipePage } from './RecipePage';
 import { catalogue, loadedTool, loadRecipeTools, loadTool } from './registry';
 import type { CatalogueEntry } from '../core/registry';
 import { CommandPalette, openCommandPalette } from './CommandPalette';
 import { homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
 import { ToolPage } from './ToolPage';
-import { LibraryPage, LicencesPage, WorkflowPage } from './pages';
+import { LibraryPage, LicencesPage, loadedRecipePage, loadRecipePage, WorkflowPage } from './pages';
 import { startLanguage, useLanguage, useT } from '../i18n/i18n';
 import { LanguageMenu } from './LanguageMenu';
 import { T } from './T';
@@ -159,16 +158,16 @@ function ToolRoute({ id }: { id: string }) {
   );
 }
 
-/** A recipe page, once the definitions of the tools it uses have loaded (preloaded before hydration, like tool pages). */
+/** A recipe page, once its code and the definitions of the tools it uses have loaded (preloaded before hydration, like tool pages). */
 function RecipeRoute({ entry }: { entry: CatalogueEntry }) {
   const t = useT();
-  const ready = () => entry.recipe!.steps.every((s) => loadedTool(s.tool));
+  const ready = () => loadedRecipePage() !== undefined && entry.recipe!.steps.every((s) => loadedTool(s.tool));
   const [loaded, setLoaded] = useState(ready);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (loaded) return;
     let live = true;
-    loadRecipeTools(entry).then(
+    Promise.all([loadRecipeTools(entry), loadRecipePage()]).then(
       () => live && setLoaded(true),
       () => live && setFailed(true),
     );
@@ -176,7 +175,8 @@ function RecipeRoute({ entry }: { entry: CatalogueEntry }) {
       live = false;
     };
   }, [entry, loaded]);
-  if (loaded) return <RecipePage entry={entry} />;
+  const RecipePage = loadedRecipePage();
+  if (loaded && RecipePage) return <RecipePage entry={entry} />;
   return (
     <p className={failed ? 'error' : 'muted'} role={failed ? 'alert' : 'status'}>
       {failed ? t('app.pageFailed') : t('app.loading')}

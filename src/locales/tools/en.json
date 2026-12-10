@@ -224,6 +224,51 @@
           }
         }
       },
+      "xml-format": {
+        "title": "XML formatter",
+        "summary": "Check that XML is well-formed, then pretty-print or minify it, with errors pointing to the line and column.",
+        "about": "Only whitespace that no XML reader gives meaning to is changed: between the declaration, the DOCTYPE, comments and the root element, between elements that hold only other elements, and between attributes. An element with text in it, such as <p>a <b>b</b> c</p>, a CDATA section or xml:space=\"preserve\" is kept exactly as written, so the formatted XML means the same as the original. Comments, entity references, quotes and empty elements (<a></a> or <a/>) are kept as written, and line breaks become a plain line feed, as every XML reader reads them. Well-formed means the XML follows XML’s own rules: one root element, matching tags, quoted attributes, and only entities that are defined. It is not checked against a DTD or an XML Schema.",
+        "inputLabel": "XML",
+        "params": {
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces",
+              "tab": "Tabs",
+              "minify": "Minify (no whitespace)"
+            }
+          },
+          "removeComments": {
+            "label": "Remove comments"
+          }
+        }
+      },
+      "yaml-format": {
+        "title": "YAML validator and formatter",
+        "summary": "Check YAML for errors and duplicate keys, then re-indent it, keeping comments and every value as written.",
+        "about": "Follows YAML 1.2, as current parsers do, and reports syntax errors, duplicate keys and aliases with no anchor, with the line and column. Formatting keeps comments, anchors, tags, document markers and how every value was written: 010, 1.50 and yes stay as they are, quoted text keeps its quotes, and { } and [ ] stay on one line unless you choose to expand them. Long lines are never folded. YAML 1.1, which PyYAML, Go’s yaml.v2 and many older tools still read, gives some plain values another meaning: yes, no, on and off are true or false, 010 is 8, 1:30 is 90 and 2026-01-01 is a date, which is how the country code NO turns into false. With “Make it mean the same to YAML 1.1 parsers”, text that YAML 1.1 would read as something else gets quotes, and numbers are written so that both read the same value (010 becomes 10). Merge keys (<<) are left alone.",
+        "inputLabel": "YAML",
+        "params": {
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces"
+            }
+          },
+          "indentLists": {
+            "label": "Indent lists under a key"
+          },
+          "expandFlow": {
+            "label": "Write { } and [ ] as indented blocks"
+          },
+          "yaml11": {
+            "label": "Make it mean the same to YAML 1.1 parsers",
+            "help": "For PyYAML, Go’s yaml.v2 and other tools that read YAML 1.1: quotes yes, no, on, off, 1:30 and dates, and writes 010 as 10."
+          }
+        }
+      },
       "base64": {
         "title": "Base64 encoder and decoder",
         "summary": "Encode text to Base64 or decode Base64 to text, including the URL-safe variant.",
@@ -1340,6 +1385,9 @@
         "sunday": "Sunday"
       },
       "developer": {
+        "validJson": "Valid JSON.",
+        "wellFormedXml": "Well-formed XML.",
+        "validYaml": "Valid YAML.",
         "badPercent": "Cannot decode: \"%\" at position {{position}} is not followed by two hex digits.",
         "notUtf8": "Cannot decode: the percent-encoded bytes are not valid UTF-8.",
         "notBase64Character": "Not Base64: \"{{character}}\" is not a Base64 character.",
@@ -1602,13 +1650,19 @@
         "badElement": "“{{name}}” cannot be an XML element name.",
         "attributeMustSingle": "Attribute “{{name}}” must be a single value, not a list or an object.",
         "badRoot": "Root element: “{{name}}” cannot be an XML element name.",
-        "badRow": "Row element: “{{name}}” cannot be an XML element name."
+        "badRow": "Row element: “{{name}}” cannot be an XML element name.",
+        "secondRoot": "XML has one root element, and <{{name}}> is a second one",
+        "outsideRoot": "text outside the root element",
+        "noRoot": "Invalid XML: there is no root element.",
+        "undefinedEntity": "“&{{name}};” is not defined: without a DOCTYPE, XML has only &amp; &lt; &gt; &quot; &apos; and numeric references such as &#160;",
+        "cdataEnd": "“]]>” can only end a CDATA section; write “]]&gt;” in text"
       },
       "yaml": {
         "suchInfNan": "{{value}} (such as .inf or .nan in YAML) has no JSON equivalent.",
-        "enterSomeYaml": "Enter some YAML.",
         "couldReadYaml": "Could not read this YAML.",
-        "invalidYamlLine": "Invalid YAML: {{problem}} (line {{line}}, column {{column}})."
+        "invalidYamlLine": "Invalid YAML: {{problem}} (line {{line}}, column {{column}}).",
+        "enterSomeYaml": "Enter some YAML.",
+        "noAnchor": "the alias *{{name}} has no anchor &{{name}} before it"
       },
       "csv": {
         "invalidCsvQuoted": "Invalid CSV: a quoted field that starts on line {{line}} is never closed."

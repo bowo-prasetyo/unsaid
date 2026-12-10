@@ -83,7 +83,7 @@ test('the command palette opens with Ctrl+K and goes to a tool', async ({ page }
   await expect(dialog.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
   await box.press('ArrowUp');
   await box.press('Enter');
-  await expect(page).toHaveURL(/\/unsaid\/yaml-to-json$/);
+  await expect(page).toHaveURL(/\/unsaid\/yaml-validator$/);
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: /Search/ }).click();
   await expect(dialog).toBeVisible();
