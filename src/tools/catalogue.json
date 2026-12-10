@@ -526,10 +526,7 @@
       "detectTypes": true
      }
     }
-   ],
-   "about": "Reads the CSV with the CSV viewer (delimiter detected, quoted fields handled, first row as the header), then writes each row as a JSON object with Table to JSON. Numbers, true and false become JSON values; codes with leading zeros such as 00123 stay text.",
-   "example": "id,name,active\n00123,Ada,true\n00124,Grace,false",
-   "inputLabel": "CSV"
+   ]
   }
  },
  {
@@ -552,10 +549,7 @@
       "delimiter": "comma"
      }
     }
-   ],
-   "about": "Every key becomes a column, in the order it first appears; nested values are kept as compact JSON in their cell; numbers are kept exactly as written. Fields that contain commas, quotes or line breaks are quoted as RFC 4180 describes.",
-   "example": "[\n  {\"id\": \"00123\", \"name\": \"Ada, Countess\", \"score\": 98.50},\n  {\"id\": \"00124\", \"name\": \"Grace\", \"tags\": [\"navy\"]}\n]",
-   "inputLabel": "JSON"
+   ]
   }
  },
  {
@@ -590,10 +584,7 @@
       "delimiter": "comma"
      }
     }
-   ],
-   "about": "Converts the XML to JSON, picks the repeated elements with a path, makes a table and writes CSV. Each element directly inside the root is one row, whether there is one or many; open the recipe in the workflow builder to pick a different level, for example catalog[*].book[*]. Attributes become columns named @name.",
-   "example": "<catalog>\n  <book id=\"b1\"><title>Emma</title><price>8.95</price></book>\n  <book id=\"b2\"><title>Dune</title><price>12.50</price></book>\n</catalog>",
-   "inputLabel": "XML"
+   ]
   }
  },
  {
@@ -622,10 +613,7 @@
       "delimiter": "comma"
      }
     }
-   ],
-   "about": "Reads the YAML (YAML 1.2, so yes and no stay text), turns the list of records into a table, then writes CSV. Integers of any size stay exact.",
-   "example": "- name: Ada\n  born: 1815\n- name: Grace\n  born: 1906",
-   "inputLabel": "YAML"
+   ]
   }
  },
  {
@@ -650,10 +638,7 @@
       "indent": "2"
      }
     }
-   ],
-   "about": "Converts the XML to JSON (attributes as @name, repeated elements as lists, every value as text), then writes it as YAML, quoting values that YAML would otherwise read differently.",
-   "example": "<config env=\"prod\">\n  <port>08080</port>\n  <debug>false</debug>\n</config>",
-   "inputLabel": "XML"
+   ]
   }
  },
  {
@@ -681,10 +666,7 @@
       "row": "item"
      }
     }
-   ],
-   "about": "Reads the CSV with the CSV viewer (delimiter detected, quoted fields handled, first row as the header), then writes each row as an <item> element with Table to XML, one child element per column. Headers that cannot be XML names are adjusted (“first name” becomes first_name). Every value stays text, so codes with leading zeros such as 00123 keep them.",
-   "example": "id,first name,city\n00123,Ada,\"London, UK\"\n00124,Grace,New York",
-   "inputLabel": "CSV"
+   ]
   }
  },
  {
@@ -716,10 +698,7 @@
       "indent": "2"
      }
     }
-   ],
-   "about": "Reads the CSV with the CSV viewer, writes each row as a JSON object with Table to JSON, then writes YAML. Numbers, true and false become YAML values; codes with leading zeros such as 00123 are quoted, so they stay text when the YAML is read back.",
-   "example": "id,name,active\n00123,Ada,true\n00124,Grace,false",
-   "inputLabel": "CSV"
+   ]
   }
  },
  {
@@ -772,10 +751,7 @@
       "removeEmpty": true
      }
     }
-   ],
-   "about": "Matches addresses with a deliberately simple pattern (something@domain.tld), keeps only the matched address, and removes duplicates ignoring case. It finds addresses in text; it does not check that they exist.",
-   "example": "Contact ada@example.com or Grace@Example.org.\nCc: ada@example.com, team+tools@example.co.uk",
-   "inputLabel": "Text"
+   ]
   }
  },
  {
@@ -828,10 +804,7 @@
       "removeEmpty": true
      }
     }
-   ],
-   "about": "Matches http:// and https:// addresses and leaves out punctuation that usually ends a sentence rather than the address (a final full stop, comma or closing bracket). Duplicates are removed.",
-   "example": "Docs are at https://example.com/docs, and the API at https://api.example.com/v2?x=1.\nSee (https://example.com/docs) again.",
-   "inputLabel": "Text"
+   ]
   }
  }
 ]

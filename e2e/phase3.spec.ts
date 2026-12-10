@@ -103,6 +103,12 @@ test('recipes are catalogue entries with their own pages', async ({ page, reques
   const errors = watchErrors(page);
   const html = await (await request.get('xml-to-csv')).text();
   expect(html).toContain('<title>XML to CSV: free and private · Unsaid</title>');
+  // Its about text comes with the recipe page's chunk (src/tools/recipe-texts.json), and is still pre-rendered.
+  expect(html).toContain('Attributes become columns named @name.');
+  await open(page, 'xml-to-csv');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await expect(page.getByRole('textbox', { name: 'XML' })).toHaveValue(/<title>Emma<\/title>/);
+  await expect(page.getByLabel('XML to CSV result')).toContainText('Emma');
 
   await open(page, './');
   await page.getByLabel('Find a tool').fill('extract');

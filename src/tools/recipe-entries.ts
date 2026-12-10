@@ -1,26 +1,37 @@
 /** Catalogue entries for every tool and recipe (written to catalogue.json and keywords.json by scripts/make-catalogue.mjs). */
-import { toEntry, type CatalogueEntry } from '../core/registry';
+import { toEntry, type CatalogueEntry, type RecipeText } from '../core/registry';
 import { checkSteps } from '../core/pipeline';
 import { createRegistry, TOOLS } from '.';
 import { RECIPES } from './recipes';
 
 export const RECIPES_COUNT = RECIPES.length;
 
+/** A catalogue entry with everything about it, a recipe's words included. */
+export type FullCatalogueEntry = Omit<CatalogueEntry, 'recipe'> & { recipe?: CatalogueEntry['recipe'] & RecipeText };
+
 /**
- * The catalogue as the page bundle carries it, and the search keywords apart from it (by id), which
- * only search needs: they load the first time someone searches (src/ui/useKeywords.ts).
+ * The catalogue as the page bundle carries it, and what only some pages need, apart from it (by id):
+ * the search keywords, which load the first time someone searches (src/ui/useKeywords.ts), and the
+ * recipes' words, which load with the recipe page (src/ui/RecipePage.tsx).
  */
-export function catalogueFiles(): { catalogue: CatalogueEntry[]; keywords: Record<string, readonly string[]> } {
+export function catalogueFiles(): {
+  catalogue: CatalogueEntry[];
+  keywords: Record<string, readonly string[]>;
+  recipeTexts: Record<string, RecipeText>;
+} {
   const entries = catalogueEntries();
   return {
-    catalogue: entries.map(({ keywords: _, ...entry }) => entry),
+    catalogue: entries.map(({ keywords: _, recipe, ...entry }) => (recipe ? { ...entry, recipe: { steps: recipe.steps } } : entry)),
     keywords: Object.fromEntries(entries.filter((e) => e.keywords?.length).map((e) => [e.id, e.keywords!])),
+    recipeTexts: Object.fromEntries(
+      entries.flatMap(({ id, recipe: r }) => (r ? [[id, { about: r.about, example: r.example, inputLabel: r.inputLabel }]] : [])),
+    ),
   };
 }
 
-export function catalogueEntries(): CatalogueEntry[] {
+export function catalogueEntries(): FullCatalogueEntry[] {
   const registry = createRegistry();
-  const recipes = RECIPES.map((r): CatalogueEntry => {
+  const recipes = RECIPES.map((r): FullCatalogueEntry => {
     const errors = checkSteps(r.steps, registry).filter(Boolean);
     if (errors.length) throw new Error(`Recipe ${r.slug}: ${errors.join('; ')}`);
     return {
@@ -35,5 +46,6 @@ export function catalogueEntries(): CatalogueEntry[] {
       recipe: { steps: r.steps, about: r.about, example: r.example, inputLabel: r.inputLabel },
     };
   });
-  return [...TOOLS.map(toEntry), ...recipes];
+  // A tool's entry has no recipe.
+  return [...TOOLS.map((t) => toEntry(t) as Omit<CatalogueEntry, 'recipe'>), ...recipes];
 }

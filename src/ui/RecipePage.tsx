@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { runIsolated } from '../core/isolate';
 import { runSteps, type StepResult } from '../core/pipeline';
-import type { CatalogueEntry } from '../core/registry';
+import type { CatalogueEntry, RecipeText } from '../core/registry';
 import { encodeFragment, toDocument } from '../core/share';
 import { fromText, jsonAsText } from '../tools/adapters';
 import { MAX_INPUT, readDraft, useDraft } from './drafts';
@@ -19,6 +19,8 @@ import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './Val
 import { receiveFile, takeReceiveToken } from '../family/handoff';
 import { useT } from '../i18n/i18n';
 import { recipeAbout, recipeInputLabel, toolSummary, toolTitle } from '../i18n/toolText';
+// Only this page shows a recipe's about, example and input label, so they come with its chunk, not the page bundle.
+import recipeTexts from '../tools/recipe-texts.json';
 
 const stepTitle = (toolId: string) => {
   const tool = catalogue.get(toolId);
@@ -29,8 +31,9 @@ const stepTitle = (toolId: string) => {
 export function RecipePage({ entry }: { entry: CatalogueEntry }) {
   const t = useT();
   const recipe = entry.recipe!;
+  const text = (recipeTexts as Record<string, RecipeText>)[entry.id]!;
   const title = toolTitle(entry);
-  const inputLabel = recipeInputLabel(entry);
+  const inputLabel = recipeInputLabel(entry.id, text);
   const resultLabel = t('toolPage.resultLabel', { tool: title });
   const [input, setInput] = useState('');
   const [showSteps, setShowSteps] = useState(false);
@@ -131,8 +134,8 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
             <button
               type="button"
               onClick={() => {
-                undo.replacing(recipe.example, t('toolPage.replacedExample'));
-                setInput(recipe.example);
+                undo.replacing(text.example, t('toolPage.replacedExample'));
+                setInput(text.example);
               }}
             >
               {t('toolPage.tryExample')}
@@ -203,7 +206,7 @@ export function RecipePage({ entry }: { entry: CatalogueEntry }) {
           <Link href={workflowLink}>{t('recipe.openBuilder')}</Link>
         </div>
         <h2>{t('recipe.about')}</h2>
-        <p>{recipeAbout(entry)}</p>
+        <p>{recipeAbout(entry.id, text)}</p>
       </section>
       <UnsentLinkNote slug={entry.slug} />
     </article>
