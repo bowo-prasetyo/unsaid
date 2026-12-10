@@ -97,6 +97,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   const resultPanel = useRef<HTMLElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const shown = state.status === 'done' ? state.value : state.status === 'running' ? state.previous : undefined;
+  const verdict = shown && tool.verdict ? tool.verdict(shown.value) : undefined;
   const title = toolTitle(tool);
   const inputLabel = toolInputLabel(tool);
   const about = toolAbout(tool);
@@ -212,10 +213,10 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
             <Failure message={state.message} previous={state.previous} label={resultLabel} />
           ) : shown ? (
             <>
-              {tool.verdict && (
-                <p className="verdict">
-                  <span aria-hidden="true">✓ </span>
-                  {tool.verdict()}
+              {verdict && (
+                <p className={verdict.ok ? 'verdict' : 'verdict fail'}>
+                  <span aria-hidden="true">{verdict.ok ? '✓ ' : '✗ '}</span>
+                  {verdict.text}
                 </p>
               )}
               <ValueView value={shown} label={resultLabel} />
@@ -231,7 +232,7 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
           ) : (
             <p className="muted">{valid ? t('toolPage.resultHere') : t('toolPage.fixSettings')}</p>
           )}
-          <Announce text={state.status === 'error' ? t('toolPage.error', { message: state.message }) : shown && tool.verdict ? tool.verdict() : ''} />
+          <Announce text={state.status === 'error' ? t('toolPage.error', { message: state.message }) : verdict ? verdict.text : ''} />
         </section>
         <ResultJump panel={resultPanel} heading={resultHeading} active={state.status === 'error' || shown !== undefined} error={state.status === 'error'} />
       </div>

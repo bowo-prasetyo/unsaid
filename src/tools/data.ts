@@ -1,5 +1,7 @@
 import { defineTool } from '../core/types';
 import { tableToCsv } from '../core/values';
+import { tm } from '../i18n/messages';
+import { verdictFromTones } from './verdict';
 
 /** The implementations, loaded on first use so the catalogue stays small (docs/SPEC.md §5.5). */
 const impl = () => import('./impl/data');
@@ -45,6 +47,33 @@ export const csvToTable = defineTool({
     { key: 'header', type: 'boolean', label: 'First row is a header', default: true },
   ],
   run: async (text, params) => (await impl()).csvToTable(text, params.delimiter === 'auto' ? null : DELIMITERS[params.delimiter as keyof typeof DELIMITERS], params.header === true),
+});
+
+export const csvValidator = defineTool({
+  id: 'data.csv-validate',
+  slug: 'csv-validator',
+  category: 'data',
+  title: 'CSV validator',
+  summary: 'Check CSV for unclosed quotes, stray quotes and rows with the wrong number of fields, with every problem listed by line.',
+  about:
+    'Reads CSV strictly, as RFC 4180 describes, and lists every problem with its line instead of stopping at the first: a quoted field that is never closed, text after a closing quote, a quote inside a field that does not start with one, a space before an opening quote, and rows with a different number of fields than the header (or the first row), reported on the line where the row starts. It also warns about what is valid but read differently by different tools: blank lines, a byte order mark, mixed line endings, empty or repeated column names, and spaces around values. Line breaks inside quoted fields are allowed. The delimiter is detected from the first lines unless you choose one. To see the data as a table, use the CSV viewer, which reads the same text leniently.',
+  keywords: ['csv checker', 'csv lint', 'validate csv', 'csv format check', 'tsv validator'],
+  input: 'text',
+  output: 'summary',
+  inputLabel: 'CSV',
+  example: 'id,name,city\n00123,Ada,"London, UK"\n00124,Grace,New "York"\n00125,Linus\n',
+  params: [
+    { key: 'delimiter', type: 'select', label: 'Delimiter', default: 'auto', options: [{ value: 'auto', label: 'Detect' }, ...delimiterOptions] },
+    { key: 'header', type: 'boolean', label: 'First row is a header', default: true },
+  ],
+  verdict: (items) =>
+    verdictFromTones(items, {
+      valid: () => tm('tools.code.data.validCsv', 'Valid CSV.'),
+      warnings: () => tm('tools.code.data.validCsvWarnings', 'Valid CSV, with warnings below.'),
+      invalid: () => tm('tools.code.data.invalidCsv', 'Not valid CSV: see the problems below.'),
+    }),
+  run: async (text, params) =>
+    (await import('./impl/validate')).checkCsv(text, { delimiter: params.delimiter === 'auto' ? null : DELIMITERS[params.delimiter as keyof typeof DELIMITERS], header: params.header === true }),
 });
 
 export const tableToCsvTool = defineTool({
@@ -239,4 +268,4 @@ export const tableToXmlTool = defineTool({
 });
 
 /** This category's tools, in catalogue order. */
-export default [jsonQuery, jsonToTableTool, csvToTable, tableQuery, tableToCsvTool, tableToJsonTool, tableToXmlTool, yamlToJsonTool, jsonToYamlTool, xmlToJsonTool, jsonToXmlTool];
+export default [jsonQuery, jsonToTableTool, csvToTable, csvValidator, tableQuery, tableToCsvTool, tableToJsonTool, tableToXmlTool, yamlToJsonTool, jsonToYamlTool, xmlToJsonTool, jsonToXmlTool];

@@ -393,6 +393,9 @@ button.primary:hover:not(:disabled) {
   font-weight: 600;
   margin: 0 0 0.6rem;
 }
+.verdict.fail {
+  color: var(--danger);
+}
 /* The last good result under an error: full contrast, set apart by a dashed rule and a caption. */
 .stale {
   margin-top: 0.75rem;
@@ -549,16 +552,19 @@ th {
   grid-column: 1 / -1;
 }
 
-.summary-code {
+.summary-code,
+.summary-prose {
   flex-direction: column;
   gap: 0.35rem !important;
 }
-.summary-code dd {
+.summary-code dd,
+.summary-prose dd {
   text-align: left;
   font-weight: 400;
   align-items: flex-start;
 }
-.summary-code .summary-value {
+.summary-code .summary-value,
+.summary-prose .summary-value {
   flex: 1;
 }
 .summary-code pre {

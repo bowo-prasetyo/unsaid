@@ -124,6 +124,22 @@
   "output": "text"
  },
  {
+  "id": "developer.json-validate",
+  "slug": "json-validator",
+  "category": "developer",
+  "title": "JSON validator",
+  "summary": "Check whether JSON is valid, with the line and column of any error, and catch duplicate keys and numbers that JavaScript would change.",
+  "keywords": [
+   "json checker",
+   "json lint",
+   "validate json",
+   "json syntax checker",
+   "duplicate keys"
+  ],
+  "input": "text",
+  "output": "summary"
+ },
+ {
   "id": "developer.xml-format",
   "slug": "xml-formatter",
   "category": "developer",
@@ -289,6 +305,22 @@
   ],
   "input": "text",
   "output": "table"
+ },
+ {
+  "id": "data.csv-validate",
+  "slug": "csv-validator",
+  "category": "data",
+  "title": "CSV validator",
+  "summary": "Check CSV for unclosed quotes, stray quotes and rows with the wrong number of fields, with every problem listed by line.",
+  "keywords": [
+   "csv checker",
+   "csv lint",
+   "validate csv",
+   "csv format check",
+   "tsv validator"
+  ],
+  "input": "text",
+  "output": "summary"
  },
  {
   "id": "data.table-query",

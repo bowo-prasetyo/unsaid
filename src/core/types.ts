@@ -28,10 +28,12 @@ export interface SummaryItem {
   value: string;
   /** Optional note shown next to the value, e.g. "Pass" or "Fail". */
   note?: string;
-  /** Colours the note: a check that passed or failed. */
-  tone?: 'pass' | 'fail';
+  /** Colours the note: a check that passed or failed, or a warning (valid, but some readers differ). */
+  tone?: 'pass' | 'fail' | 'warn';
   /** Show the value in a monospace block, keeping line breaks (JSON, code). */
   code?: boolean;
+  /** The value is a sentence or more (a validator's problem): shown under its label, as ordinary text. */
+  prose?: boolean;
   /** A CSS color to show as a swatch next to the value. */
   swatch?: string;
 }
@@ -207,18 +209,26 @@ export interface ToolDef<I extends ValueType | null, O extends ValueType> {
    */
   words?: Readonly<Record<string, string>>;
   /**
-   * For tools that also check their input (validators): what a result means, e.g. "Well-formed XML.",
-   * shown above the result and announced once. A function, so it is read in the page's language.
+   * For tools that also check their input (validators): what a result means, e.g. "Well-formed XML."
+   * or "Not valid CSV: see the problems below.", shown above the result and announced once. A function
+   * of the result, so it is read in the page's language and agrees with what the result lists.
    */
-  verdict?: () => string;
+  verdict?: (output: ValueMap[O]) => Verdict;
   /** A one-line hint computed from the parameters, e.g. a password's entropy. */
   hint?: (params: ParamValues) => string | null;
   run: (input: I extends ValueType ? ValueMap[I] : null, params: ParamValues, ctx: RunContext) => ValueMap[O] | Promise<ValueMap[O]>;
 }
 
+/** What a validator's result means: valid or not, in words. */
+export interface Verdict {
+  ok: boolean;
+  text: string;
+}
+
 /** A tool with its types erased, as the registry stores it. */
-export interface AnyTool extends Omit<ToolDef<ValueType | null, ValueType>, 'run'> {
+export interface AnyTool extends Omit<ToolDef<ValueType | null, ValueType>, 'run' | 'verdict'> {
   run: (input: unknown, params: ParamValues, ctx: RunContext) => unknown;
+  verdict?: (output: unknown) => Verdict;
 }
 
 /** Define a tool with full type checking of `run`, then erase its types for the registry. */

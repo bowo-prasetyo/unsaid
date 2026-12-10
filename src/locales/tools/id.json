@@ -224,6 +224,12 @@
           }
         }
       },
+      "json-validate": {
+        "title": "Validator JSON",
+        "summary": "Periksa apakah JSON valid, dengan baris dan kolom setiap galat, serta temukan kunci ganda dan angka yang akan diubah JavaScript.",
+        "about": "Memeriksa JSON terhadap RFC 8259, standar JSON. Galat menyebutkan apa yang salah dan di mana, dengan kata-kata yang sama di setiap peramban: komentar, koma di akhir, dan kutip tunggal bukan JSON. JSON yang valid dijelaskan (apa yang ada di tingkat teratas, seberapa dalam susunannya, berapa banyak nilai setiap jenis) dan diperiksa untuk hal-hal yang valid tetapi dibaca berbeda oleh perangkat lunak yang berbeda. Kunci ganda: JSON mengizinkannya, tetapi kebanyakan parser memakai nilai terakhir, sebagian yang pertama, dan sebagian menolak JSON-nya. Angka yang akan diubah JavaScript: JSON.parse hanya menyimpan sekitar 16 digit signifikan, sehingga 12345678901234567890 menjadi 12345678901234567000. String yang bukan Unicode valid, seperti separuh pasangan surrogate yang ditulis sebagai \\uD800. Dan byte order mark di awal, yang ditolak sebagian parser. Lokasi ditulis sebagai path seperti $.items[0].id. Untuk merapikan atau memperkecil JSON, gunakan pemformat JSON.",
+        "inputLabel": "JSON"
+      },
       "xml-format": {
         "title": "Pemformat XML",
         "summary": "Periksa apakah XML tersusun dengan benar, lalu rapikan atau perkecil, dengan galat yang menunjukkan baris dan kolomnya.",
@@ -401,6 +407,27 @@
         "title": "Penampil CSV",
         "summary": "Baca CSV atau teks yang dipisahkan tab menjadi tabel yang dapat Anda periksa, salin, atau konversi.",
         "about": "Menangani kolom berkutip, kutip di dalam kutip, dan jeda baris di dalam kolom (RFC 4180). Pemisah dideteksi dari baris-baris pertama kecuali Anda memilihnya. Setiap nilai tetap berupa teks, sehingga kode seperti 00123 mempertahankan nol di depannya.",
+        "inputLabel": "CSV",
+        "params": {
+          "delimiter": {
+            "label": "Pemisah",
+            "options": {
+              "auto": "Deteksi",
+              "comma": "Koma ( , )",
+              "semicolon": "Titik koma ( ; )",
+              "tab": "Tab",
+              "pipe": "Garis tegak ( | )"
+            }
+          },
+          "header": {
+            "label": "Baris pertama adalah header"
+          }
+        }
+      },
+      "csv-validate": {
+        "title": "Validator CSV",
+        "summary": "Periksa CSV dari kutip yang tidak ditutup, kutip yang salah tempat, dan baris dengan jumlah kolom yang salah, dengan setiap masalah dicantumkan per baris.",
+        "about": "Membaca CSV secara ketat, seperti yang dijelaskan RFC 4180, dan mencantumkan setiap masalah beserta barisnya alih-alih berhenti pada yang pertama: kolom berkutip yang tidak pernah ditutup, teks setelah kutip penutup, kutip di dalam kolom yang tidak diawali kutip, spasi sebelum kutip pembuka, dan baris yang jumlah kolomnya berbeda dari header (atau baris pertama), dilaporkan pada baris tempat baris data itu dimulai. Alat ini juga memperingatkan hal-hal yang valid tetapi dibaca berbeda oleh alat yang berbeda: baris kosong, byte order mark, akhir baris yang bercampur, nama kolom yang kosong atau berulang, dan spasi di sekitar nilai. Jeda baris di dalam kolom berkutip diperbolehkan. Pemisah dideteksi dari baris-baris pertama kecuali Anda memilihnya. Untuk melihat datanya sebagai tabel, gunakan penampil CSV, yang membaca teks yang sama dengan longgar.",
         "inputLabel": "CSV",
         "params": {
           "delimiter": {
@@ -1427,7 +1454,9 @@
         "bits": "{{bits}} bit",
         "validJson": "JSON valid.",
         "wellFormedXml": "XML tersusun dengan benar.",
-        "validYaml": "YAML valid."
+        "validYaml": "YAML valid.",
+        "validJsonWarnings": "JSON valid, dengan peringatan di bawah.",
+        "invalidJson": "JSON tidak valid."
       },
       "calc": {
         "factorialWhole": "faktorial memerlukan bilangan bulat paling sedikit 0",
@@ -1453,7 +1482,10 @@
         "notNumber": "“{{text}}” bukan angka, sehingga tidak dapat dibandingkan dengan {{operator}}.",
         "unknownCondition": "Kondisi “{{operator}}” tidak dikenal.",
         "sort": "Urutkan",
-        "columns": "Kolom"
+        "columns": "Kolom",
+        "validCsv": "CSV valid.",
+        "validCsvWarnings": "CSV valid, dengan peringatan di bawah.",
+        "invalidCsv": "CSV tidak valid: lihat masalah di bawah."
       },
       "datetime": {
         "years_other": "{{n}} tahun",
@@ -1691,6 +1723,65 @@
       "units": {
         "unknownUnit": "Satuan “{{unit}}” tidak dikenal.",
         "belowAbsoluteZero": "{{value}} {{symbol}} di bawah nol mutlak (0 K), sehingga tidak mungkin ada."
+      },
+      "validate": {
+        "error": "Galat",
+        "warning": "Peringatan",
+        "comma": "Koma ( , )",
+        "semicolon": "Titik koma ( ; )",
+        "tab": "Tab",
+        "pipe": "Garis tegak ( | )",
+        "enterSomeCsv": "Masukkan CSV.",
+        "blankLine": "Baris kosong, yang dilewati kebanyakan pembaca tetapi dibaca sebagian pembaca sebagai baris dengan satu kolom kosong.",
+        "unclosed": "Kolom berkutip dimulai di kolom teks {{column}} dan tidak pernah ditutup, sehingga sisa teks dibaca sebagai bagiannya.",
+        "afterQuote": "Ada teks setelah kutip penutup, di kolom teks {{column}}. Kutip di dalam kolom berkutip ditulis dua kali (\"\").",
+        "spaceBeforeQuote": "Ada spasi sebelum kutip pembuka di kolom teks {{column}}, sehingga kutipnya dibaca sebagai bagian dari nilai.",
+        "quoteInField": "Ada kutip di kolom teks {{column}} dalam kolom yang tidak diawali kutip. Kutip seluruh kolom dan tulis kutipnya dua kali (\"\").",
+        "fieldsHeader_other": "{{count}} kolom, padahal header memiliki {{expected}}.",
+        "fieldsFirst_other": "{{count}} kolom, padahal baris pertama memiliki {{expected}}.",
+        "delimiter": "Pemisah",
+        "detected": "{{name}}, terdeteksi",
+        "columns": "Kolom",
+        "rows": "Baris data",
+        "lineEndings": "Akhir baris",
+        "mixedEndings": "Bercampur: {{counts}}. Kebanyakan pembaca menerima semuanya, tetapi campuran biasanya berarti baris-baris ditempel dari berkas yang berbeda.",
+        "crlf": "CRLF (Windows, seperti kata RFC 4180)",
+        "lf": "LF (Unix dan macOS)",
+        "cr": "CR (Mac OS klasik)",
+        "bomLabel": "Byte order mark",
+        "csvBom": "Teks diawali byte order mark. Excel menulisnya; sebagian alat membacanya sebagai bagian dari nama kolom pertama.",
+        "emptyName": "Kolom {{column}} tidak bernama.",
+        "duplicateName": "“{{name}}” menamai kolom {{columns}}.",
+        "headerLabel": "Header",
+        "spacesLabel": "Spasi di sekitar nilai",
+        "spaces_other": "{{count}} nilai diawali atau diakhiri spasi (yang pertama di baris {{line}}). Spasi itu tetap menjadi bagian dari nilai; sebagian alat memangkasnya.",
+        "line": "Baris {{line}}",
+        "moreLabel": "Baris lainnya",
+        "more_other": "{{count}} baris lagi memiliki masalah.",
+        "andMore_other": "dan {{count}} lagi",
+        "keyAt": "sebuah kunci di {{path}}",
+        "duplicateKey": "“{{key}}” {{count}} kali di {{path}}",
+        "numberAt": "{{raw}} di {{path}} dibaca sebagai {{js}}",
+        "topObject_other": "Objek dengan {{count}} kunci",
+        "topArray_other": "Daftar berisi {{count}} item",
+        "topString": "String",
+        "topNumber": "Angka",
+        "topBoolean": "true atau false",
+        "topLevel": "Tingkat teratas",
+        "depth": "Kedalaman susunan",
+        "objects": "Objek",
+        "lists": "Daftar",
+        "strings": "String",
+        "numbers": "Angka",
+        "booleans": "True atau false",
+        "bytes": "Ukuran dalam UTF-8 (byte)",
+        "jsonBom": "RFC 8259 menyatakan JSON tidak boleh diawali byte order mark. Kebanyakan parser melewatinya; sebagian, seperti json.loads milik Python, menolaknya.",
+        "duplicatesLabel": "Kunci ganda",
+        "duplicates": "JSON mengizinkannya, tetapi parser tidak sepakat: kebanyakan memakai nilai terakhir, sebagian yang pertama, dan sebagian menolak JSON-nya.",
+        "numbersLabel": "Angka yang diubah JavaScript",
+        "numbersNote": "JSON.parse milik JavaScript dan banyak parser lain menyimpan angka sebagai floating point 64-bit, yang memuat sekitar 16 digit signifikan. Kirim nilai seperti itu sebagai string jika harus tetap tepat.",
+        "unicodeLabel": "Unicode tidak valid",
+        "unicode": "String ini memuat separuh pasangan surrogate (\\uD800 sampai \\uDFFF yang berdiri sendiri), yang bukan karakter. Banyak alat menolaknya atau menggantinya dengan �."
       }
     },
     "params": {
