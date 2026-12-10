@@ -1,0 +1,4 @@
+{
+ "about": "Identifier styles (camelCase, snake_case and so on) convert each line separately, so a list of names stays a list. Words are split at spaces, punctuation and camelCase boundaries: “parseHTTPResponse” becomes parse, HTTP, Response.",
+ "example": "the quick brown fox\nparseHTTPResponse\nuser_first_name"
+}

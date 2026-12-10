@@ -1,0 +1,3 @@
+{
+ "about": "Years and months are calendar months, not 30-day blocks. A month after a day that a shorter month lacks is that month’s last day, so from 31 January to 28 February is 1 month, and from 31 January to 31 March is 2 months. By default the end date is not counted (from Monday to Friday is 4 days); tick “Include the end date” to count it. Leave a date empty for today."
+}

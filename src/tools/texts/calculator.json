@@ -1,0 +1,4 @@
+{
+ "about": "Each line is worked out and its result shown after “=”. Powers bind tighter than a minus sign, as in maths (−2^2 is −4), and group from the right (2^3^2 is 512). “50%” is 0.5, “5!” is a factorial, “7 mod 3” a remainder. Write “r = 2” to name a value and use it on later lines; “ans” is the previous result. Functions: sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, sqrt, cbrt, ln, log (base 10), log2, exp, abs, round, floor, ceil, sign, min, max. Constants: pi, e, tau, phi. Text after # is a comment. Results show up to 12 significant digits.",
+ "example": "2 + 3 * 4\nr = 2.5  # radius\npi r^2\nsin(30) + 15%\n10!\nans / 1e6"
+}

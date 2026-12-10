@@ -1,0 +1,4 @@
+{
+ "about": "Plain text and whole-word modes replace exactly what you type. In regular expression mode the replacement can use $1, $2… for groups, $<name> for named groups and $& for the whole match. Matching runs in a separate worker and stops after 2 seconds, so a runaway pattern cannot freeze the page.",
+ "example": "Color, color and more color. Colorful!"
+}

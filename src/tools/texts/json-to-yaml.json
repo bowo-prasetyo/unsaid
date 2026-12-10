@@ -1,0 +1,4 @@
+{
+ "about": "Strings that YAML would otherwise read as something else (“true”, “1.0”, “null”, “2026-01-01”) are quoted so the YAML means exactly what the JSON did. Whole numbers of any size stay exact; long lines are never folded.",
+ "example": "{\"name\":\"everyday-tools\",\"version\":\"1.0\",\"id\":12345678901234567890,\"tags\":[\"data\",\"yaml\"],\"nested\":{\"enabled\":true,\"note\":null}}"
+}

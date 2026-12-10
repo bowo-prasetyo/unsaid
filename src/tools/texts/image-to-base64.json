@@ -1,0 +1,4 @@
+{
+ "about": "The media type in the data URL comes from the image’s content, not its file name. Base64 makes files about a third larger, so data URLs suit small images such as icons; larger images are better served as files.",
+ "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAHElEQVR4nGPgz475H395z38QEJOS/8+AzAFJAgBbdxQZagVWyQAAAABJRU5ErkJggg=="
+}

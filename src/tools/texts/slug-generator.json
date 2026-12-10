@@ -1,0 +1,4 @@
+{
+ "about": "Accents are removed (“Crème brûlée” becomes “creme-brulee”), common letters are spelled out (ß as ss, æ as ae, ø as o), apostrophes are dropped and everything else that is not a letter or digit becomes a separator. Each line becomes its own slug.",
+ "example": "My First Post: Hello, World!\nCrème brûlée — the 10 best recipes\nStraße & Øresund"
+}

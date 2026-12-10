@@ -1,0 +1,4 @@
+{
+ "about": "Follows YAML 1.2, so “yes” and “no” stay text, as in modern parsers. Integers of any size stay exact. Several documents separated by --- become a JSON list. Anchors and aliases are expanded (at most 1,000, so a “billion laughs” file cannot exhaust memory).",
+ "example": "name: everyday-tools\nversion: 2\nid: 12345678901234567890\nsteps:\n  - checkout\n  - run: npm test\n    env: { CI: true }\nenabled: yes"
+}

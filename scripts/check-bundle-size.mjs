@@ -10,11 +10,12 @@
  * page that matters most.
  *
  * - Home page: the entry script and the modules it preloads.
- * - Tool page: those, the tool page's code and the tool's category
- *   definitions. Checked for every category; the largest must stay within
+ * - Tool page: those, the tool page's code, the tool's category
+ *   definitions and the tool's own about and example (assets/texts-…/<slug>.json).
+ *   Checked for every tool, shown by category; the largest must stay within
  *   the budget.
- * - Recipe page: those, the recipe page's code and the categories of the
- *   recipe's steps. Checked for every recipe.
+ * - Recipe page: those and the recipe page's code. The definitions of the
+ *   recipe's tools load after it is interactive, to run it. Checked for every recipe.
  * - Every other chunk (tool implementations, libraries, other pages, loaded
  *   when needed) must stay within CHUNK_BUDGET on its own.
  *
@@ -26,9 +27,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-// Home and tool pages share one budget: the home page is not special, and tool pages are where most visitors arrive. Recipe pages
-// load the definitions of every category their steps use (up to three), so they get more.
-export const BUDGETS = { home: 110 * 1024, tool: 110 * 1024, recipe: 120 * 1024 };
+// Every kind of page has the same budget: the home page is not special, and tool pages are where most visitors arrive. Recipe pages
+// had more while they waited for the definitions of every category their steps use; they no longer do.
+export const BUDGETS = { home: 110 * 1024, tool: 110 * 1024, recipe: 110 * 1024 };
 export const CHUNK_BUDGET = 60 * 1024;
 
 const dir = process.argv[2] ?? 'dist';
@@ -73,24 +74,42 @@ function chunkOf(source) {
 
 const size = (set) => [...set].reduce((n, f) => n + gz(f), 0);
 const catalogue = JSON.parse(readFileSync('src/tools/catalogue.json', 'utf8'));
-const categoryOf = new Map(catalogue.map((e) => [e.id, e.category]));
 const categories = [...new Set(catalogue.filter((e) => !e.recipe).map((e) => e.category))];
 const definitions = (category) => chunkOf(`src/tools/${category}.ts`);
 
 const toolPage = chunkOf('src/ui/ToolPage.tsx');
 const recipePage = chunkOf('src/ui/RecipePage.tsx');
+
+// Each tool's about and example, which its page fetches (vite.config.ts). None of them may be left in the code.
+const textDir = readdirSync(join(dir, 'assets')).find((f) => /^texts-\w+$/.test(f));
+if (!textDir) throw new Error('No assets/texts-…/ folder in the build');
+const toolText = (slug) => (existsSync(join(dir, 'assets', textDir, `${slug}.json`)) ? gz(`assets/${textDir}/${slug}.json`) : 0);
+// The chunks with tool definitions: the pages' and the isolated worker's (a recipe's words may repeat a tool's, so not every chunk).
+const definitionChunks = files.filter((f) => sourcesOf.get(f)?.some((src) => categories.some((c) => src === `src/tools/${c}.ts`)));
+const textCopies = [];
+for (const f of readdirSync(join(dir, 'assets', textDir))) {
+  const { about } = JSON.parse(readFileSync(join(dir, 'assets', textDir, f), 'utf8'));
+  // A stretch of plain words, which minifying leaves as it is.
+  const words = about?.match(/[\w ,]{24,}/)?.[0];
+  for (const file of definitionChunks) if (words && code.get(file).includes(words)) textCopies.push(`${file} still has the about of ${f.replace(/\.json$/, '')}`);
+}
+
+const tools = catalogue.filter((e) => !e.recipe);
+const largest = (list) => list.reduce((a, b) => (b.size > a.size ? b : a));
 const pages = {
   home: [{ name: 'home', size: size(home) }],
-  tool: categories.map((c) => ({ name: c, size: size(closure([...entry, toolPage, definitions(c)])) })),
-  recipe: catalogue
-    .filter((e) => e.recipe)
-    .map((e) => ({ name: e.slug, size: size(closure([...entry, recipePage, ...new Set(e.recipe.steps.map((s) => definitions(categoryOf.get(s.tool))))])) })),
+  tool: categories.map((c) => {
+    const base = size(closure([...entry, toolPage, definitions(c)]));
+    const worst = largest(tools.filter((e) => e.category === c).map((e) => ({ name: e.slug, size: base + toolText(e.slug) })));
+    return { name: `${c} (${worst.name})`, size: worst.size };
+  }),
+  recipe: catalogue.filter((e) => e.recipe).map((e) => ({ name: e.slug, size: size(closure([...entry, recipePage])) })),
 };
 
-const failures = [];
+const failures = [...textCopies];
 const titles = { home: 'Home page', tool: 'Tool pages, by category', recipe: 'Recipe pages' };
 for (const [kind, list] of Object.entries(pages)) {
-  const worst = list.reduce((a, b) => (b.size > a.size ? b : a));
+  const worst = largest(list);
   console.log(`${titles[kind]}: up to ${kb(worst.size)} gzipped before interactive (budget ${kb(BUDGETS[kind])})`);
   if (list.length > 1) for (const p of [...list].sort((a, b) => b.size - a.size)) console.log(`  ${p.name}  ${kb(p.size)}`);
   for (const p of list) if (p.size > BUDGETS[kind]) failures.push(`${kind === 'home' ? 'the home page' : `the ${p.name} ${kind} page`} loads ${kb(p.size)} before it is interactive, over the ${kb(BUDGETS[kind])} budget`);

@@ -6,7 +6,7 @@ import { Logo } from './Logo';
 import { UNSENT_URL } from './sister';
 import { InstrumentsLink } from './Instruments';
 import { pageMeta } from './meta';
-import { catalogue, loadedTool, loadRecipeTools, loadTool } from './registry';
+import { catalogue, loadedTool, loadedToolText, loadToolPage } from './registry';
 import type { CatalogueEntry } from '../core/registry';
 import { CommandPalette, openCommandPalette } from './CommandPalette';
 import { homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
@@ -131,18 +131,18 @@ export function App({ path }: { path?: string }) {
 }
 
 /**
- * A tool page. Its category's definitions are loaded before hydration
+ * A tool page. Its category's definitions and its own texts are loaded before hydration
  * (main.tsx) and before pre-rendering, so this renders the page at once;
  * after client-side navigation it may wait a moment for them.
  */
 function ToolRoute({ id }: { id: string }) {
   const t = useT();
-  const [tool, setTool] = useState(() => loadedTool(id));
+  const [tool, setTool] = useState(() => (loadedToolText(id) ? loadedTool(id) : undefined));
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (tool) return;
     let live = true;
-    loadTool(id).then(
+    loadToolPage(id).then(
       (t) => live && setTool(t),
       () => live && setFailed(true),
     );
@@ -158,16 +158,15 @@ function ToolRoute({ id }: { id: string }) {
   );
 }
 
-/** A recipe page, once its code and the definitions of the tools it uses have loaded (preloaded before hydration, like tool pages). */
+/** A recipe page, once its code has loaded (preloaded before hydration). Its tools' definitions it loads itself, to run. */
 function RecipeRoute({ entry }: { entry: CatalogueEntry }) {
   const t = useT();
-  const ready = () => loadedRecipePage() !== undefined && entry.recipe!.steps.every((s) => loadedTool(s.tool));
-  const [loaded, setLoaded] = useState(ready);
+  const [loaded, setLoaded] = useState(() => loadedRecipePage() !== undefined);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (loaded) return;
     let live = true;
-    Promise.all([loadRecipeTools(entry), loadRecipePage()]).then(
+    loadRecipePage().then(
       () => live && setLoaded(true),
       () => live && setFailed(true),
     );

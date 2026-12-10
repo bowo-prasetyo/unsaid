@@ -1,0 +1,3 @@
+{
+ "about": "Columns can be named (in any case) or numbered from 1. Numbers are compared and sorted by value, so 9 comes before 10; text is compared without regard to case. Empty cells always sort last. Use it in a workflow after the CSV viewer or JSON to table, then save the result as CSV or JSON."
+}

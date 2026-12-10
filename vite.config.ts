@@ -1,8 +1,9 @@
 /// <reference types="vitest/config" />
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, runnerImport, type Plugin } from 'vite';
+import { stripToolTexts } from './src/build/stripToolTexts';
 
 /**
  * Public path the app is served from. "/" by default; set BASE_PATH=/unsaid/
@@ -51,6 +52,61 @@ function thirdPartyNotices(): Plugin {
     apply: 'build',
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: readFileSync(new URL('./THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8') });
+    },
+  };
+}
+
+/**
+ * Leaves the tools' about and example out of the category definitions the browser loads: each
+ * tool page loads its own (src/build/stripToolTexts.ts). In the browser build and the dev server
+ * only: pre-rendering and the scripts load the definitions without this config, and tests skip it,
+ * so they all see the whole definitions.
+ */
+function stripToolTextsPlugin(): Plugin {
+  const categories = [...readFileSync(new URL('./src/tools/load.ts', import.meta.url), 'utf8').matchAll(/import\('\.\/(\w+)'\)/g)].map((m) => m[1]);
+  const file = new RegExp(`/src/tools/(${categories.join('|')})\\.ts$`);
+  return {
+    name: 'strip-tool-texts',
+    enforce: 'pre',
+    transform(code, id, options) {
+      if (process.env.VITEST || options?.ssr || !file.test(id)) return;
+      const out = stripToolTexts(code, id);
+      // The same length and lines: the source map stays as it was.
+      return out === undefined ? undefined : { code: out, map: null };
+    },
+  };
+}
+
+/**
+ * Serves each tool's about and example (src/tools/texts/<slug>.json, written by
+ * scripts/make-catalogue.mjs) at assets/texts-<hash>/<slug>.json, for its page to fetch
+ * (src/ui/registry.ts). The folder is named after their content, so a new version has new URLs.
+ * The service worker caches them with the rest of the build.
+ */
+function toolTexts(): Plugin {
+  const dir = new URL('./src/tools/texts/', import.meta.url);
+  const read = () =>
+    readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .sort()
+      .map((f) => [f, readFileSync(new URL(f, dir), 'utf8')] as const);
+  const hash = createHash('sha256').update(JSON.stringify(read())).digest('hex').slice(0, 10);
+  const path = `assets/texts-${hash}/`;
+  return {
+    name: 'tool-texts',
+    config: () => ({ define: { __TOOL_TEXTS__: JSON.stringify(BASE + path) } }),
+    configureServer(server) {
+      // In development, read them afresh: make-catalogue may have changed them since the server started.
+      server.middlewares.use((req, res, next) => {
+        const slug = req.url?.startsWith(BASE + path) ? /^([\w-]+)\.json$/.exec(req.url.slice((BASE + path).length))?.[1] : undefined;
+        const text = slug && read().find(([f]) => f === `${slug}.json`)?.[1];
+        if (!text) return next();
+        res.setHeader('Content-Type', 'application/json');
+        res.end(text);
+      });
+    },
+    generateBundle() {
+      for (const [f, text] of read()) this.emitFile({ type: 'asset', fileName: path + f, source: JSON.stringify(JSON.parse(text)) });
     },
   };
 }
@@ -129,8 +185,9 @@ function offlineServiceWorker(): Plugin {
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), contentSecurityPolicy(), thirdPartyNotices(), prerenderPages(), offlineServiceWorker()],
-  worker: { format: 'es' },
+  plugins: [react(), stripToolTextsPlugin(), toolTexts(), contentSecurityPolicy(), thirdPartyNotices(), prerenderPages(), offlineServiceWorker()],
+  // The isolated worker runs the tools, so it does not need their about and example either.
+  worker: { format: 'es', plugins: () => [stripToolTextsPlugin()] },
   build: { target: 'es2022', sourcemap: true },
   test: { include: ['src/**/*.test.ts'], environment: 'node' },
 });

@@ -1,0 +1,4 @@
+{
+ "about": "Both standard deviations are shown and labelled: the sample one (dividing by n − 1) estimates a larger population from your data; the population one (dividing by n) describes exactly the values given. Quartiles use linear interpolation, the same as Excel’s QUARTILE.INC and R’s default. Numbers can be separated by spaces, line breaks, commas or semicolons; choose a decimal comma for numbers written like 3,5.",
+ "example": "4, 8, 15, 16, 23, 42\n8 15 4"
+}

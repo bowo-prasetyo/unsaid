@@ -1,0 +1,4 @@
+{
+ "about": "Every key becomes a column, in the order it first appears; missing keys leave empty cells. Nested objects and lists are kept as compact JSON in their cell. Numbers are kept exactly as written.",
+ "example": "[\n  {\"id\": \"00123\", \"name\": \"Ada\", \"score\": 98.50},\n  {\"id\": \"00124\", \"name\": \"Grace\", \"tags\": [\"navy\", \"cobol\"]}\n]"
+}

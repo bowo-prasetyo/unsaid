@@ -1,0 +1,3 @@
+{
+ "about": "Accepts the CSS forms: #rgb, #rrggbb (with optional alpha), rgb(), hsl() and oklch(), in both the modern space-separated and the older comma syntax. OKLCH is a perceptual colour space: equal steps in lightness look equal, which makes it good for palettes. Colours outside the sRGB range are clipped and marked. Contrast ratios follow WCAG 2.x and ignore transparency."
+}

@@ -1,0 +1,4 @@
+{
+ "about": "Works with integers of any size, exactly (BigInt), so 2^128 converts without rounding. With “Detect”, a 0x prefix means hexadecimal, 0b binary and 0o octal; anything else is decimal. Spaces, underscores and apostrophes between digits are ignored.",
+ "example": "0xFF_FF"
+}

@@ -1,0 +1,4 @@
+{
+ "about": "Paths use a small part of JSONPath: keys (items.name or [\"key with spaces\"]), indexes (items[0], items[-1] for the last), every element (items[*]), slices (items[1:3], end not included) and “..id” for every id at any depth. A leading $ is optional. A path with *, .. or a slice gives a list of all matches; a plain path gives the one value it names, or says where it stopped. Numbers are kept exactly as written. In a workflow, follow it with JSON to table to get a table.",
+ "example": "{\"store\":{\"books\":[{\"title\":\"Emma\",\"price\":8.95,\"id\":\"b1\"},{\"title\":\"Dune\",\"price\":12.50,\"id\":\"b2\"}],\"owner\":{\"name\":\"Ada\",\"id\":\"o1\"}}}"
+}

@@ -9,7 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { App } from './ui/App';
 import { headTags, pageMeta } from './ui/meta';
 import { preloadAllPages } from './ui/pages';
-import { catalogue, loadRegistry } from './ui/registry';
+import { catalogue, loadAllToolTexts, loadedTool, loadRegistry, setToolTextSource } from './ui/registry';
 import { parseRoute, withBase } from './ui/router';
 
 export interface PrerenderedPage {
@@ -35,7 +35,13 @@ export function routes(): { path: string; file: string }[] {
 }
 
 // Load the on-demand pages now: Vite's module runner closes once this module is imported.
+// This runs without the page build's config, so the definitions still have each tool's about and example (vite.config.ts).
+setToolTextSource(async (id) => {
+  const { about, example } = loadedTool(id)!;
+  return { ...(about ? { about } : {}), ...(example ? { example } : {}) };
+});
 await Promise.all([preloadAllPages(), loadRegistry()]);
+await loadAllToolTexts();
 
 export function prerender(siteUrl: string): PrerenderedPage[] {
   return routes().map(({ path, file }) => {

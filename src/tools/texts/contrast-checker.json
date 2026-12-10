@@ -1,0 +1,3 @@
+{
+ "about": "Uses the WCAG 2.x contrast ratio. The ratio is truncated, never rounded up, so 4.499 shows as 4.49 and fails the 4.5 : 1 requirement as it should. Large text means at least 24 px, or 18.66 px bold."
+}

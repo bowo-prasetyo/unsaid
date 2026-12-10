@@ -1,0 +1,4 @@
+{
+ "about": "Uses Myers’ difference algorithm, the one behind git diff, so the result is the smallest set of changes. Removed text is struck through and added text underlined, so the result does not rely on colour alone. Copying gives a unified diff (lines starting with + and -) or, for words and letters, [-removed-]{+added+} markers. Very different texts (more than 3,000 separate changes) are shown as one replacement.",
+ "example": "The quick brown fox\njumps over the lazy dog.\nThe end."
+}

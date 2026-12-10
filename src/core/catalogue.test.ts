@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import catalogue from '../tools/catalogue.json';
 import keywords from '../tools/keywords.json';
@@ -9,6 +10,8 @@ import { RECIPES } from '../tools/recipes';
 import { runSteps } from './pipeline';
 import { CATEGORY_LOADERS } from '../tools/load';
 import { Catalogue } from './registry';
+import { publicParams } from './params';
+import { toDocument } from './share';
 
 describe('catalogue', () => {
   it('is up to date with the tool definitions (run node scripts/make-catalogue.mjs)', () => {
@@ -16,6 +19,9 @@ describe('catalogue', () => {
     expect(catalogue).toEqual(files.catalogue);
     expect(keywords).toEqual(files.keywords);
     expect(recipeTexts).toEqual(files.recipeTexts);
+    const dir = new URL('../tools/texts/', import.meta.url);
+    const texts = Object.fromEntries(readdirSync(dir).map((f) => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(new URL(f, dir), 'utf8'))]));
+    expect(texts).toEqual(files.toolTexts);
   });
 
   it('carries only the steps of each recipe; its words are in recipe-texts.json', () => {
@@ -41,6 +47,14 @@ describe('catalogue', () => {
   it.each(RECIPES.map((r) => [r.slug, r] as const))('recipe %s runs on its example', async (_slug, recipe) => {
     const results = await runSteps(recipe.example, recipe.steps, createRegistry(), { signal: new AbortController().signal, adapters: { fromText, jsonAsText } });
     expect(results.every((r) => r.status === 'ok'), JSON.stringify(results.find((r) => r.status !== 'ok'))).toBe(true);
+  });
+
+  it('recipes pin no secret settings, so their workflow link is the same before their tools load', () => {
+    const registry = createRegistry();
+    for (const r of RECIPES) {
+      for (const s of r.steps) expect(publicParams(registry.get(s.tool)!.params, s.params), `${r.slug}: ${s.tool}`).toEqual(s.params);
+      expect(toDocument(r.steps, { get: () => undefined })).toEqual(toDocument(r.steps, registry));
+    }
   });
 
   it('recipes give the expected results', async () => {

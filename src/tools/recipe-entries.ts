@@ -1,5 +1,5 @@
 /** Catalogue entries for every tool and recipe (written to catalogue.json and keywords.json by scripts/make-catalogue.mjs). */
-import { toEntry, type CatalogueEntry, type RecipeText } from '../core/registry';
+import { toEntry, type CatalogueEntry, type RecipeText, type ToolText } from '../core/registry';
 import { checkSteps } from '../core/pipeline';
 import { createRegistry, TOOLS } from '.';
 import { RECIPES } from './recipes';
@@ -11,13 +11,15 @@ export type FullCatalogueEntry = Omit<CatalogueEntry, 'recipe'> & { recipe?: Cat
 
 /**
  * The catalogue as the page bundle carries it, and what only some pages need, apart from it (by id):
- * the search keywords, which load the first time someone searches (src/ui/useKeywords.ts), and the
- * recipes' words, which load with the recipe page (src/ui/RecipePage.tsx).
+ * the search keywords, which load the first time someone searches (src/ui/useKeywords.ts), the
+ * recipes' words, which load with the recipe page (src/ui/RecipePage.tsx), and each tool's about and
+ * example by slug, which load with that tool's page (src/ui/ToolPage.tsx).
  */
 export function catalogueFiles(): {
   catalogue: CatalogueEntry[];
   keywords: Record<string, readonly string[]>;
   recipeTexts: Record<string, RecipeText>;
+  toolTexts: Record<string, ToolText>;
 } {
   const entries = catalogueEntries();
   return {
@@ -25,6 +27,9 @@ export function catalogueFiles(): {
     keywords: Object.fromEntries(entries.filter((e) => e.keywords?.length).map((e) => [e.id, e.keywords!])),
     recipeTexts: Object.fromEntries(
       entries.flatMap(({ id, recipe: r }) => (r ? [[id, { about: r.about, example: r.example, inputLabel: r.inputLabel }]] : [])),
+    ),
+    toolTexts: Object.fromEntries(
+      TOOLS.filter((t) => t.about || t.example).map((t) => [t.slug, { ...(t.about ? { about: t.about } : {}), ...(t.example ? { example: t.example } : {}) }]),
     ),
   };
 }

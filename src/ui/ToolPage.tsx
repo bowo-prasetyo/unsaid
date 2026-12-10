@@ -13,6 +13,7 @@ import { UnsentLinkNote } from './sister';
 import { categoryTitle } from './meta';
 import { ParamForm } from './ParamForm';
 import { homePath, workflowPath } from './router';
+import { loadedToolText } from './registry';
 import { recordRecent, toggleFavourite, useLibrary } from './storage';
 import { useLiveResult } from './useLiveResult';
 import { Announce, Failure, sendsToUnsent, ValueActions, ValueView } from './ValueView';
@@ -100,7 +101,9 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
   const verdict = shown && tool.verdict ? tool.verdict(shown.value) : undefined;
   const title = toolTitle(tool);
   const inputLabel = toolInputLabel(tool);
-  const about = toolAbout(tool);
+  // Its about and example come apart from the definition, with this page (registry.ts); they have loaded before it renders (App.tsx).
+  const { about: aboutText, example } = loadedToolText(tool.id) ?? {};
+  const about = toolAbout({ id: tool.id, about: aboutText });
   const resultLabel = t('toolPage.resultLabel', { tool: title });
   const workflowLink = workflowPath(encodeFragment(toDocument([{ tool: tool.id, params: publicParams(tool.params, params) }], { get: (id) => (id === tool.id ? tool : undefined) })));
 
@@ -124,11 +127,11 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
             <>
               <BytesInput label={inputLabel ?? t('toolPage.file')} value={bytes} onChange={setBytes} />
               <div className="actions">
-                {tool.example && (
+                {example && (
                   <button
                     type="button"
                     onClick={() => {
-                      const next = fromDataUrl(tool.example!, 'example');
+                      const next = fromDataUrl(example, 'example');
                       undoBytes.replacing(next, t('toolPage.replacedExample'));
                       setBytes(next);
                     }}
@@ -168,11 +171,11 @@ export function ToolPage({ tool }: { tool: AnyTool }) {
                 {...textFile.dropProps}
               />
               <div className="actions">
-                {tool.example && (
+                {example && (
                   <button
                     type="button"
                     onClick={() => {
-                      const next = { input: tool.example!, params: tool.exampleParams ? { ...params, ...tool.exampleParams } : params };
+                      const next = { input: example, params: tool.exampleParams ? { ...params, ...tool.exampleParams } : params };
                       undoInput.replacing(next, t('toolPage.replacedExample'));
                       setInput(next.input);
                       setParams(next.params);

@@ -1,0 +1,4 @@
+{
+ "about": "Words and sentences are found with the browser’s own language rules (Intl.Segmenter), so text in languages written without spaces, such as Chinese or Japanese, is counted too. Characters are counted as people see them: an emoji or an accented letter counts once, even when it is made of several code points.",
+ "example": "The quick brown fox jumps over the lazy dog. Then it sleeps.\n\nA new paragraph starts here 👋🏽."
+}
