@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, runnerImport, type Plugin } from 'vite';
 import { stripToolTexts } from './src/build/stripToolTexts';
+import { PAGE_LANGUAGES } from './src/i18n/pageLanguages';
 
 /**
  * Public path the app is served from. "/" by default; set BASE_PATH=/unsaid/
@@ -114,7 +115,9 @@ function toolTexts(): Plugin {
 /**
  * Pre-render every route to static HTML (home, workflow builder, licences,
  * one page per tool, 404.html), so GitHub Pages serves a real page for every URL and
- * the app hydrates it. Also writes robots.txt and, with SITE_URL, sitemap.xml.
+ * the app hydrates it; and the home page and tool pages again in each other
+ * language, in its folder (/ja/json-formatter: docs/i18n-family.md §7). Also
+ * writes robots.txt and, with SITE_URL, sitemap.xml.
  */
 function prerenderPages(): Plugin {
   return {
@@ -126,9 +129,10 @@ function prerenderPages(): Plugin {
       if (!index || index.type !== 'asset') throw new Error('index.html missing from bundle');
       const shell = String(index.source);
       const { module } = await runnerImport<typeof import('./src/entry-prerender')>('./src/entry-prerender.tsx', { configFile: false, base: BASE, logLevel: 'error' });
-      const pages = module.prerender(SITE_URL);
+      const pages = await module.prerender(SITE_URL);
       for (const page of pages) {
         const html = shell
+          .replace(/<html lang="[^"]*">/, `<html lang="${page.lang}">`)
           // Replacement functions, not strings: in a replacement string "$$" means "$", and page text can hold $$ (PostgreSQL's quotes).
           .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)}</title>`)
           .replace(/(<meta name="description" content=")[^"]*(")/, (_, open: string, close: string) => `${open}${escapeHtml(page.description)}${close}`)
@@ -139,11 +143,7 @@ function prerenderPages(): Plugin {
       }
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n${SITE_URL ? `Sitemap: ${SITE_URL}sitemap.xml\n` : ''}` });
       if (SITE_URL) {
-        const urls = pages
-          .filter((p) => p.indexable)
-          .map((p) => `  <url><loc>${escapeHtml(SITE_URL + p.path.replace(/^\//, ''))}</loc></url>`)
-          .join('\n');
-        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: module.sitemapXml(pages, SITE_URL) });
       } else {
         this.warn('SITE_URL is not set: no canonical links or sitemap.xml were generated.');
       }
@@ -153,7 +153,7 @@ function prerenderPages(): Plugin {
 
 /**
  * Emits a service worker that precaches every built file and every
- * pre-rendered page, so the whole app works offline after the first visit.
+ * pre-rendered English page (not their copies in other languages), so the whole app works offline after the first visit.
  * The cache name is derived from the file list, so each deploy gets a fresh
  * cache and old ones are dropped. Runs after prerenderPages, so it sees the pages.
  */
@@ -163,7 +163,8 @@ function offlineServiceWorker(): Plugin {
     apply: 'build',
     enforce: 'post',
     generateBundle(_options, bundle) {
-      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== '404.html' && f !== 'robots.txt' && f !== 'sitemap.xml');
+      // Not the pages in other languages (docs/i18n-family.md §7.8): offline, the app renders those in their language.
+      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== '404.html' && f !== 'robots.txt' && f !== 'sitemap.xml' && !PAGE_LANGUAGES.includes(f.split('/')[0]!));
       // Pages are cached under the URL people visit: "json-formatter.html" is served at /json-formatter.
       const urls = files.map((f) => BASE + (f === 'index.html' ? '' : f.replace(/\.html$/, '')));
       // The icons in public/, so the installed app and its favicon work offline. The social image is only for link previews.

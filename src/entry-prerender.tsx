@@ -3,23 +3,35 @@
  * and writes one static HTML file per route, so every tool page ships its
  * real content to search engines and to the first paint, and GitHub Pages
  * (which has no single-page-app fallback) serves a real page for every URL.
+ *
+ * The home page and the tool pages are also rendered in each language of
+ * PAGE_LANGUAGES, in its folder (/ja/json-formatter), so search engines find
+ * them in that language (docs/i18n-family.md §7).
  */
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
+import { applyLanguage, registerCatalogs } from './i18n/i18n';
+import type { Messages } from './i18n/messages';
+import { PAGE_LANGUAGES, inLanguage } from './i18n/pageLanguages';
 import { App } from './ui/App';
-import { headTags, pageMeta } from './ui/meta';
+import { headTags, pageMeta, type PageMeta } from './ui/meta';
 import { preloadAllPages } from './ui/pages';
 import { catalogue, loadAllToolTexts, loadedTool, loadRegistry, setToolTextSource } from './ui/registry';
-import { parseRoute, withBase } from './ui/router';
+import { hasLanguageCopies, parseRoute, setRenderPath, withBase } from './ui/router';
 
 export interface PrerenderedPage {
+  /** App path, e.g. "/json-formatter" or "/ja/json-formatter". */
   path: string;
+  /** Output file relative to the build directory. */
   file: string;
+  /** The language it is in: its folder, or "en". */
+  lang: string;
   html: string;
   title: string;
   description: string;
   head: string;
-  indexable: boolean;
+  /** Its canonical address and copies, for sitemap.xml. */
+  meta: PageMeta;
 }
 
 export function routes(): { path: string; file: string }[] {
@@ -43,16 +55,45 @@ setToolTextSource(async (id) => {
 await Promise.all([preloadAllPages(), loadRegistry()]);
 await loadAllToolTexts();
 
-export function prerender(siteUrl: string): PrerenderedPage[] {
-  return routes().map(({ path, file }) => {
-    const urlPath = withBase(path);
-    const route = parseRoute(urlPath);
-    const meta = pageMeta(route);
-    const html = renderToString(
-      <StrictMode>
-        <App path={urlPath} />
-      </StrictMode>,
-    );
-    return { path, file, html, title: meta.title, description: meta.description, head: headTags(meta, siteUrl, route), indexable: meta.canonicalPath === path };
-  });
+/**
+ * The routes of a language's folder: the pages that have a copy in each language. Its home page
+ * is "/ja/", served from ja/index.html (as GitHub Pages answers /ja with a redirect to /ja/).
+ */
+export function languageRoutes(lang: string): { path: string; file: string }[] {
+  return routes()
+    .filter(({ path }) => path !== '/404' && hasLanguageCopies(parseRoute(withBase(path, '/'), '/')))
+    .map(({ path, file }) => ({ path: inLanguage(path, lang), file: `${lang}/${file}` }));
 }
+
+// The translations, read at build time (in the browser they load when chosen: main.tsx).
+const langOf = (path: string) => path.match(/([^/]+)\.json$/)![1]!;
+const uiCatalogs = import.meta.glob<Messages>(['./locales/*.json', '!./locales/en.json'], { eager: true, import: 'default' });
+const toolCatalogs = import.meta.glob<Messages>(['./locales/tools/*.json', '!./locales/tools/en.json'], { eager: true, import: 'default' });
+const toolCatalog = (lang: string) => Object.entries(toolCatalogs).find(([path]) => langOf(path) === lang)?.[1];
+
+export async function prerender(siteUrl: string): Promise<PrerenderedPage[]> {
+  registerCatalogs(Object.fromEntries(Object.entries(uiCatalogs).map(([path, ui]) => [langOf(path), async () => ({ ...toolCatalog(langOf(path)), ...ui })])));
+  const pages: PrerenderedPage[] = [];
+  for (const lang of ['', ...PAGE_LANGUAGES]) {
+    // The interface's words and the tools' (tm), in this language, with its number format.
+    const using = await applyLanguage(lang || 'en', [], '', '');
+    if (using !== (lang || 'en')) throw new Error(`The ${lang} translation could not be loaded for the pre-rendered pages.`);
+    for (const { path, file } of lang ? languageRoutes(lang) : routes()) {
+      const urlPath = withBase(path);
+      setRenderPath(urlPath);
+      const route = parseRoute(urlPath);
+      const meta = pageMeta(route, lang);
+      const html = renderToString(
+        <StrictMode>
+          <App path={urlPath} />
+        </StrictMode>,
+      );
+      pages.push({ path, file, lang: lang || 'en', html, title: meta.title, description: meta.description, head: headTags(meta, siteUrl, route), meta });
+    }
+  }
+  await applyLanguage('en', [], '', '');
+  setRenderPath('/');
+  return pages;
+}
+
+export { sitemapXml } from './ui/meta';

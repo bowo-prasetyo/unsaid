@@ -1,5 +1,5 @@
 import { familyUrl } from '../family/handoff';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Home } from './Home';
 import { Link } from './Link';
 import { Logo } from './Logo';
@@ -9,10 +9,10 @@ import { pageMeta } from './meta';
 import { catalogue, loadedTool, loadedToolText, loadToolPage } from './registry';
 import type { CatalogueEntry } from '../core/registry';
 import { CommandPalette, openCommandPalette } from './CommandPalette';
-import { homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
+import { currentPageLanguage, homePath, libraryPath, licencesPath, parseRoute, usePathname, workflowPath } from './router';
 import { ToolPage } from './ToolPage';
 import { LibraryPage, LicencesPage, loadedRecipePage, loadRecipePage, WorkflowPage } from './pages';
-import { startLanguage, useLanguage, useT } from '../i18n/i18n';
+import { followAddress, startLanguage, useLanguage, useT } from '../i18n/i18n';
 import { LanguageMenu } from './LanguageMenu';
 import { T } from './T';
 
@@ -23,8 +23,18 @@ export function App({ path }: { path?: string }) {
   const route = parseRoute(pathname);
   const entry = route.page === 'tool' ? catalogue.bySlugName(route.slug) : undefined;
 
+  // Moving to a page in another language folder (/unsaid/ja/…) and back turns the interface to
+  // that page's language (docs/i18n-family.md §7.5).
+  const folder = currentPageLanguage();
+  const firstFolder = useRef(folder);
   useEffect(() => {
-    document.title = pageMeta(route).title;
+    if (folder === firstFolder.current) return;
+    firstFolder.current = folder;
+    void followAddress();
+  }, [folder]);
+
+  useEffect(() => {
+    document.title = pageMeta(route, folder).title;
   }, [pathname, lang]);
 
   // A file dropped outside a drop target would make the browser open it, leaving the page and
