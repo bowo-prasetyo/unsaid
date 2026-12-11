@@ -65,7 +65,7 @@
     "opened": "{{name}} dibuka.",
     "handoffFailed": "Berkas tidak dapat dibawa dari Unsent (tabnya mungkin sudah ditutup). Buka berkas itu di sini saja.",
     "resultLabel": "Hasil {{tool}}",
-    "breadcrumb": "Navigasi jejak",
+    "breadcrumb": "Jejak navigasi",
     "allTools": "Semua alat",
     "favourite": "Favorit",
     "addFavourite": "Tambahkan ke favorit",
